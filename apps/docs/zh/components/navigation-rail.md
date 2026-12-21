@@ -154,7 +154,7 @@ const items: NavigationRailItem[] = [
 - `presentation="standard"` 在布局内展开。`presentation="modal"` 在展开时增加遮罩和对话框语义。
 - `density="compact"` 是项目扩展，减少纵向间距：顶部 16 px、标题间距 8 px、收起行约 56 px、展开行 48 px。它不会缩窄 96/220 px 的 rail；用于纵向容纳更多目的地，而不是回收横向工作区。
 - 展开宽度上限为 360 px。目的地超出较短的 rail 时，导航列表滚动，菜单按钮和 FAB 保持可用。
-- 菜单按钮暴露 `aria-expanded` 并控制目的地区域。`menuLabel` 与 `closeLabel` 可覆盖内置名称。
+- 菜单按钮暴露 `aria-expanded` 并控制目的地区域。`menuLabel` 与 `closeLabel` 可覆盖内置名称。可选的 `fab` 插槽内容由消费方样式化；导航轨不会强制 FAB 高度或将其变形为扩展 FAB。
 
 ### 响应式与 RTL
 

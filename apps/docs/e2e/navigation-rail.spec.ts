@@ -174,7 +174,17 @@ test('modal expansion traps focus and closes on Escape or scrim', async ({ page 
   const rail = page.getByTestId('navigation-rail')
   await rail.getByRole('button', { name: 'Expand navigation' }).click()
   await expect(rail.locator('[role="dialog"]')).toHaveAttribute('aria-modal', 'true')
-  await expect(rail.locator('.yam3x-navigation-rail__scrim')).toBeVisible()
+  const scrim = rail.locator('.yam3x-navigation-rail__scrim')
+  await expect(scrim).toBeVisible()
+  const viewport = page.viewportSize()!
+  const scrimBox = (await scrim.boundingBox())!
+  expect(scrimBox.width).toBeGreaterThanOrEqual(viewport.width - 1)
+  expect(
+    await page.evaluate(() => {
+      const target = document.elementFromPoint(500, 300)
+      return Boolean(target?.closest('.yam3x-navigation-rail__scrim'))
+    }),
+  ).toBe(true)
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden')
   await rail.getByRole('link', { name: 'Settings' }).focus()
   await page.keyboard.press('Tab')
@@ -373,6 +383,7 @@ test('component colors follow the official expressive rail roles and geometry', 
         inactiveLabel: getComputedStyle(inactive.querySelector('.yam3x-navigation-rail__label')!)
           .color,
         inactiveRole: color('on-surface-variant'),
+        stateRole: color('on-secondary-container'),
         badge: getComputedStyle(badge).backgroundColor,
         badgeRole: color('error'),
         badgeContent: getComputedStyle(badge).color,
@@ -397,9 +408,9 @@ test('component colors follow the official expressive rail roles and geometry', 
       return { color: style.backgroundColor, opacity: style.opacity }
     })
   await inactive.hover()
-  expect(await stateLayer(inactive)).toEqual({ color: colors.inactiveRole, opacity: '0.08' })
+  expect(await stateLayer(inactive)).toEqual({ color: colors.stateRole, opacity: '0.08' })
   await inactive.focus()
-  expect(await stateLayer(inactive)).toEqual({ color: colors.inactiveRole, opacity: '0.1' })
+  expect(await stateLayer(inactive)).toEqual({ color: colors.stateRole, opacity: '0.1' })
   await active.hover()
   expect(await stateLayer(active)).toEqual({ color: colors.activeIconRole, opacity: '0.08' })
   await active.focus()
@@ -500,4 +511,23 @@ test('expanded rail exposes named child pages and maps child selection to its pa
     'aria-labelledby',
     (await home.locator('.yam3x-navigation-rail__label').getAttribute('id')) ?? '',
   )
+})
+
+test('center alignment keeps destinations centered while menu and FAB remain at the top', async ({
+  page,
+}) => {
+  await page.getByRole('combobox', { name: 'Navigation rail destination alignment' }).click()
+  await page.getByRole('option', { name: 'Center' }).click()
+  const rail = page.getByTestId('navigation-rail')
+  const geometry = await rail.evaluate((element) => {
+    const destinations = element.querySelector<HTMLElement>('.yam3x-navigation-rail__destinations')!
+    const top = element.querySelector<HTMLElement>('.yam3x-navigation-rail__top')!
+    return {
+      justify: getComputedStyle(destinations).justifyContent,
+      destinationsTop: destinations.getBoundingClientRect().top,
+      topTop: top.getBoundingClientRect().top,
+    }
+  })
+  expect(geometry.justify).toBe('center')
+  expect(geometry.destinationsTop).toBeGreaterThanOrEqual(geometry.topTop)
 })

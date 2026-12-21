@@ -475,7 +475,7 @@ watch(
   --_yam3x-navigation-rail-color-indicator: var(--md-sys-color-secondary-container);
   --_yam3x-navigation-rail-color-badge: var(--md-sys-color-error);
   --_yam3x-navigation-rail-color-badge-content: var(--md-sys-color-on-error);
-  --_yam3x-navigation-rail-color-state-inactive: var(--_yam3x-navigation-rail-color-inactive);
+  --_yam3x-navigation-rail-color-state-inactive: var(--md-sys-color-on-secondary-container);
   --_yam3x-navigation-rail-color-state-active: var(--_yam3x-navigation-rail-color-active-icon);
   --_yam3x-navigation-rail-color-disabled: var(--md-sys-color-on-surface);
   --_yam3x-navigation-rail-color-scrim: var(--md-sys-color-scrim);
@@ -990,6 +990,7 @@ watch(
   inset: 0;
   z-index: var(--_yam3x-navigation-rail-layer-z, 1000);
   inline-size: auto;
+  max-inline-size: none;
   block-size: auto;
 }
 .yam3x-navigation-rail--modal .yam3x-navigation-rail__scrim {

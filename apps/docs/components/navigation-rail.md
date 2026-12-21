@@ -148,7 +148,7 @@ With `hide-when-collapsed`, the rail is hidden until the external trigger sets `
 - `presentation="standard"` expands within the layout. `presentation="modal"` adds a scrim and dialog semantics while expanded.
 - `density="compact"` is a project extension that reduces vertical spacing: a 16 px top inset, an 8 px header gap, a roughly 56 px collapsed row, and a 48 px expanded row. It does not narrow the 96/220 px rail; use it to fit more destinations vertically, not to reclaim horizontal workspace.
 - Expanded width is capped at 360 px. When the destinations overflow a short rail, the navigation list scrolls while the menu button and FAB stay available.
-- The menu button exposes `aria-expanded` and controls the destination region. `menuLabel` and `closeLabel` override the built-in names.
+- The menu button exposes `aria-expanded` and controls the destination region. `menuLabel` and `closeLabel` override the built-in names. The optional `fab` slot content is consumer-styled; the rail does not enforce FAB elevation or morph it into an extended FAB.
 
 ### Responsive and RTL
 
