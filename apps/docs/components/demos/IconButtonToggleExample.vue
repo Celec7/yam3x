@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { IconToggleButton } from '@registry/components/icon-button'
 import { Icon } from '@registry/components/icon'
 import { useDemoLocale } from './use-demo-locale'
 
 const { t } = useDemoLocale()
+const alignment = ref('start')
 
 const sizes = [
   { value: 'extra-small', label: t('Extra small', '超小') },
@@ -19,6 +21,22 @@ const sizes = [
     class="yam3x-demo yam3x-demo__stack"
     data-testid="icon-button-toggles"
   >
+    <div
+      role="radiogroup"
+      aria-label="Alignment"
+      class="yam3x-demo__row"
+    >
+      <IconToggleButton
+        v-for="option in ['start', 'center']"
+        :key="option"
+        role="radio"
+        :checked="alignment === option"
+        :aria-label="`Align ${option}`"
+        @update:checked="alignment = option"
+      >
+        <Icon :name="option === 'start' ? 'format_italic' : 'format_bold'" />
+      </IconToggleButton>
+    </div>
     <div
       v-for="size in sizes"
       :key="size.value"

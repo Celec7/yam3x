@@ -141,7 +141,7 @@ A radio-style toggle never clears itself when activated again; the application u
 
 - `IconToggleButton` binds `v-model:checked` and exposes `aria-pressed` by default.
 - With `role="radio"`, it exposes `aria-checked` and does not deselect when activated again. The component does not provide group navigation; supply the `radiogroup` container and roving focus yourself.
-- Selection changes use the specification's corner mapping: a selected round toggle takes the square corner, and a selected square toggle becomes fully rounded. The pressed state adds its own morph.
+- Selection changes use the specification's corner mapping: a selected round toggle takes the square corner, and a selected square toggle becomes fully rounded. Pressed shapes use 8/8/12/16/16 px radii from extra-small through extra-large, and focused icon/state-layer colors follow the variant and selection state.
 - Activating a link toggle is not supported: `href` is not part of the toggle API and a toggle always renders a button.
 
 ### Sizes, widths, and targets
@@ -153,7 +153,7 @@ A radio-style toggle never clears itself when activated again; the application u
 ### Links, disabled states, and forms
 
 - `href` renders a native link with link semantics. A disabled link keeps `role="link"`, exposes `aria-disabled`, removes `href`, and leaves the tab order; a `disabledInteractive` link stays focusable and suppresses navigation.
-- `disabledInteractive` on a button keeps it focusable, exposes `aria-disabled="true"`, and suppresses activation and state feedback.
+- `disabledInteractive` on a button keeps it focusable, exposes `aria-disabled="true"`, and suppresses activation and state feedback. Disabled outlined buttons keep their outline-variant boundary; density never reduces the 48 × 48 px target.
 - `type`, `id`, `name`, `value`, and `form` apply in button mode. A toggle with `type="submit"` and `name`/`value` submits like a native button; `aria-pressed` alone adds no form value. The toggle never renders a link, so `href` is not available on `IconToggleButton`.
 
 ## API

@@ -99,6 +99,30 @@ const docsHref = t('/components/', '/zh/components/')
     <Tooltip for="icon-button-docs">{{ t('Open components', '打开组件') }}</Tooltip>
 
     <IconButton
+      id="icon-button-link-disabled"
+      variant="standard"
+      :href="docsHref"
+      disabled
+      :aria-label="t('Disabled link', '禁用链接')"
+    >
+      <Icon
+        name="arrow_forward"
+        filled
+      />
+    </IconButton>
+    <IconButton
+      id="icon-button-link-disabled-interactive"
+      variant="standard"
+      :href="docsHref"
+      disabled-interactive
+      :aria-label="t('Unavailable link', '暂不可用链接')"
+    >
+      <Icon
+        name="arrow_forward"
+        filled
+      />
+    </IconButton>
+    <IconButton
       id="icon-button-disabled-interactive"
       disabled-interactive
       :aria-label="t('Sign in to add to favorites', '收藏需要登录')"

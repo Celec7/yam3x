@@ -116,6 +116,10 @@ function onClick(event: MouseEvent) {
   --_yam3x-icon-button-fast-effects: var(--md-sys-motion-spring-fast-effects);
   --_yam3x-icon-button-focus-ring-color: var(--md-sys-color-secondary);
   --_yam3x-icon-button-disabled-color: var(--md-sys-color-on-surface);
+  --_yam3x-icon-button-focus-unselected-icon-color: var(--_yam3x-icon-button-icon-color);
+  --_yam3x-icon-button-focus-unselected-state-layer-color: var(--_yam3x-icon-button-icon-color);
+  --_yam3x-icon-button-focus-selected-icon-color: var(--_yam3x-icon-button-icon-color);
+  --_yam3x-icon-button-focus-selected-state-layer-color: var(--_yam3x-icon-button-icon-color);
   --_yam3x-icon-button-focus-ring-thickness: var(--yam3x-focus-ring-thickness, 3px);
   --_yam3x-icon-button-focus-ring-outward-offset: var(--yam3x-focus-ring-outward-offset, 2px);
   --_yam3x-icon-button-focus-ring-duration: var(--yam3x-focus-ring-duration, 500ms);
@@ -410,6 +414,12 @@ function onClick(event: MouseEvent) {
   background: color-mix(in srgb, var(--_yam3x-icon-button-disabled-color) 10%, transparent);
   color: color-mix(in srgb, var(--_yam3x-icon-button-disabled-color) 38%, transparent);
   cursor: not-allowed;
+}
+.yam3x-icon-button--outlined:is(:disabled, [aria-disabled='true']):not(
+    [aria-pressed='true'],
+    [aria-checked='true']
+  ) {
+  outline-color: var(--md-sys-color-outline-variant);
 }
 
 @media (forced-colors: active) {

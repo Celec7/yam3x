@@ -219,3 +219,86 @@ test('filled toggles and outlined defaults use the current light and dark color 
     if (theme === 0) await modeSwitch.click()
   }
 })
+
+test('toggle focus-visible uses state icon colors and disabled outlined keeps its outline', async ({
+  page,
+}) => {
+  const favorite = page.getByRole('button', { name: 'Favorite', exact: true })
+  await favorite.focus()
+  const expectedUnselected = await favorite.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = getComputedStyle(element).getPropertyValue(
+      '--md-sys-color-on-secondary-container',
+    )
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(favorite).toHaveCSS('color', expectedUnselected)
+  await page.keyboard.press('Space')
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  const expectedSelected = await favorite.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = getComputedStyle(element).getPropertyValue('--md-sys-color-on-secondary')
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(favorite).toHaveCSS('color', expectedSelected)
+
+  const details = page.locator('#icon-button-details')
+  await details.evaluate((element) => {
+    ;(element as HTMLButtonElement).disabled = true
+  })
+  const outline = await details.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = getComputedStyle(element).getPropertyValue('--md-sys-color-outline-variant')
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(details).toHaveCSS('outline-color', outline)
+})
+
+test('icon button radio semantics, disabled links, and native form submission work', async ({
+  page,
+}) => {
+  const alignStart = page.getByRole('radio', { name: 'Align start' })
+  const alignCenter = page.getByRole('radio', { name: 'Align center' })
+  await expect(alignStart).toHaveAttribute('aria-checked', 'true')
+  await expect(alignStart).not.toHaveAttribute('aria-pressed')
+  await alignStart.click()
+  await expect(alignStart).toHaveAttribute('aria-checked', 'true')
+  await alignCenter.click()
+  await expect(alignCenter).toHaveAttribute('aria-checked', 'true')
+  await expect(alignStart).toHaveAttribute('aria-checked', 'false')
+
+  const disabledLink = page.getByRole('link', { name: 'Disabled link' })
+  await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
+  await expect(disabledLink).not.toHaveAttribute('href')
+  await expect(disabledLink).toHaveAttribute('tabindex', '-1')
+  const interactiveLink = page.getByRole('link', { name: 'Unavailable link' })
+  await expect(interactiveLink).toHaveAttribute('aria-disabled', 'true')
+  await expect(interactiveLink).not.toHaveAttribute('href')
+  await expect(interactiveLink).toHaveAttribute('tabindex', '0')
+
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('#icon-button-more')!
+    const form = document.createElement('form')
+    form.id = 'native-icon-form'
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      form.dataset.submitted = 'true'
+    })
+    button.setAttribute('type', 'submit')
+    form.append(button)
+    document.body.append(form)
+  })
+  await page
+    .locator('#native-icon-form button')
+    .evaluate((element) => (element as HTMLButtonElement).click())
+  await expect(page.locator('#native-icon-form')).toHaveAttribute('data-submitted', 'true')
+})
