@@ -194,7 +194,7 @@ test('selected navigation colors follow semantic roles in both themes', async ({
   await page.setViewportSize({ width: 1280, height: 844 })
   await expect(current).toHaveCSS('display', 'flex')
   const expanded = await colors(current)
-  expect(expanded.label).toBe(await colorForRole(page, 'secondary'))
+  expect(expanded.label).toBe(await colorForRole(page, 'on-secondary-container'))
   expect(expanded.icon).toBe(await colorForRole(page, 'on-secondary-container'))
 })
 

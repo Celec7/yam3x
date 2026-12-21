@@ -18,8 +18,8 @@ A navigation bar switches between three to five stable top-level destinations. I
 
 ## Project decisions
 
-- Selection changes label color and icon treatment, not label weight.
-- Use `surface-container` for the container; use `secondary-container` for the active indicator, `on-secondary-container` for the active icon and horizontal label, `secondary` for the active vertical label, and `on-surface-variant` for inactive content.
+- Selection changes label color and icon treatment, not label weight. This intentionally keeps Label Medium weight (500) instead of the official Accessibility suggestion of a bold selected label; color and the filled icon carry the selection affordance.
+- Use `surface-container` for the container; use `secondary-container` for the active indicator, `on-secondary-container` for the active icon and horizontal label, `secondary` for the active vertical label, and `on-surface-variant` for inactive content. Inactive state layers use `on-secondary-container` per the official Common state-layer token; active state layers use the same role.
 - Use the container color without a shadow.
 - `navigation-bar.motion.selection`: Animate the indicator from the item center. Material shows expressive motion but leaves the Web transition implementation to the project.
 - Destinations retain native link semantics. The application owns routing and whether destination state is preserved.
@@ -28,5 +28,6 @@ A navigation bar switches between three to five stable top-level destinations. I
 - `mode="auto"` uses the compact item layout below 600 px and horizontal items from 600 px. This threshold is separate from the 840 px bar-to-rail threshold.
 - Horizontal items keep the fixed 144 px width from the measurement target. `fitHorizontal` is a project extension for five-destination medium bars: it lets items shrink to a 48 px inline target and wrap labels, deviating from Material's fixed-width horizontal items. `safe center` keeps the start edge reachable when fixed items overflow. The 48 px block target applies in both modes.
 - Disabled content uses `on-surface` at 38% opacity because the selector has no disabled mapping.
+- Scroll-hide/reveal behavior, FAB placement above the bar, and search-keyboard overlays are owned by the consuming layout; the component renders only the bar and never hides itself from assistive technology.
 
 Current API details belong to the component source and the public [Navigation bar page](../../../apps/docs/components/navigation-bar.md).

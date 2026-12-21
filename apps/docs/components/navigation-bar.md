@@ -115,7 +115,7 @@ function guardNavigation(destination: { value: string }, event: MouseEvent) {
 
 ### Focus and activation
 
-- The selected item uses `aria-current="page"`, a bold label, and the filled icon or `#selected-icon` you provide.
+- The selected item uses `aria-current="page"`, a selected label color, and the filled icon or `#selected-icon` you provide. Label weight stays Label Medium (500) as a project decision rather than becoming bold.
 - Disabled items render `aria-disabled="true"`, omit `href`, `target`, `rel`, and `download`, and cannot be activated.
 - `navigate` is not emitted for modifier-clicks, non-primary buttons, or already-prevented events. In those cases `v-model` does not change.
 

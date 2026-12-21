@@ -61,9 +61,10 @@ provide(navigationBarContextKey, { modelValue, activate })
   --_yam3x-navigation-bar-inactive-color: var(--md-sys-color-on-surface-variant);
   --_yam3x-navigation-bar-active-icon-color: var(--md-sys-color-on-secondary-container);
   --_yam3x-navigation-bar-active-label-color: var(--md-sys-color-secondary);
+  --_yam3x-navigation-bar-active-horizontal-label-color: var(--md-sys-color-on-secondary-container);
   --_yam3x-navigation-bar-active-indicator-color: var(--md-sys-color-secondary-container);
   --_yam3x-navigation-bar-active-state-layer-color: var(--md-sys-color-on-secondary-container);
-  --_yam3x-navigation-bar-inactive-state-layer-color: var(--md-sys-color-on-surface-variant);
+  --_yam3x-navigation-bar-inactive-state-layer-color: var(--md-sys-color-on-secondary-container);
   --_yam3x-navigation-bar-disabled-color: var(--md-sys-color-on-surface);
   --_yam3x-navigation-bar-indicator-shape: var(--md-sys-shape-corner-full);
   --_yam3x-navigation-bar-motion-effects: var(--md-sys-motion-spring-fast-effects);
@@ -310,6 +311,11 @@ provide(navigationBarContextKey, { modelValue, activate })
   .yam3x-navigation-bar[data-layout='auto'] .yam3x-navigation-bar__label {
     transform: none;
   }
+  .yam3x-navigation-bar[data-layout='auto']
+    .yam3x-navigation-bar__item[aria-current='page']
+    .yam3x-navigation-bar__label {
+    color: var(--_yam3x-navigation-bar-active-horizontal-label-color);
+  }
   .yam3x-navigation-bar[data-layout='auto'] .yam3x-navigation-bar__indicator {
     top: calc(50% - 20px);
     left: var(--_yam3x-navigation-bar-horizontal-indicator-inset);
@@ -345,6 +351,11 @@ provide(navigationBarContextKey, { modelValue, activate })
 }
 .yam3x-navigation-bar[data-layout='horizontal'] .yam3x-navigation-bar__label {
   transform: none;
+}
+.yam3x-navigation-bar[data-layout='horizontal']
+  .yam3x-navigation-bar__item[aria-current='page']
+  .yam3x-navigation-bar__label {
+  color: var(--_yam3x-navigation-bar-active-horizontal-label-color);
 }
 .yam3x-navigation-bar[data-layout='horizontal'] .yam3x-navigation-bar__indicator {
   top: calc(50% - var(--_yam3x-navigation-bar-horizontal-indicator-height) / 2);

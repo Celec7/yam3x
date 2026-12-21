@@ -115,7 +115,7 @@ function guardNavigation(destination: { value: string }, event: MouseEvent) {
 
 ### 焦点与激活
 
-- 选中项使用 `aria-current="page"`、加粗标签，以及你提供的填充图标或 `#selected-icon`。
+- 选中项使用 `aria-current="page"`、选中标签颜色，以及你提供的填充图标或 `#selected-icon`。作为项目决策，标签字重保持 Label Medium（500），不改为粗体。
 - 禁用项渲染 `aria-disabled="true"`，省略 `href`、`target`、`rel` 和 `download`，且无法激活。
 - 修饰键点击、非主键点击或已被阻止的事件不会发出 `navigate`；此时 `v-model` 也不会改变。
 
