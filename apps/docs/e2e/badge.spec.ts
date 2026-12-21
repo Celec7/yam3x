@@ -78,6 +78,7 @@ test('badge variant follows dynamically rendered default slot content', async ({
   await content.evaluate((element) => element.append(document.createTextNode('7')))
   await expect(dot).toHaveClass(/yam3x-badge--large/)
   await expect(dot).toHaveText('7')
+  await expect(dot).toHaveAttribute('aria-label', '7')
   await content.evaluate((element) => {
     element.textContent = '123'
   })

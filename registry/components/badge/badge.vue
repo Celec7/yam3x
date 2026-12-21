@@ -54,10 +54,13 @@ const position = computed<BadgePosition>(() =>
   validPositions.includes(props.position) ? props.position : 'above-after',
 )
 const badgeSize = ref<'small' | 'large'>('small')
+const contentText = ref('')
 const accessibleName = computed(
   () =>
     props.ariaLabel ||
-    (badgeSize.value === 'small' ? actionMessages.value.newNotification : undefined),
+    (badgeSize.value === 'small'
+      ? actionMessages.value.newNotification
+      : contentText.value.trim() || undefined),
 )
 const badgeElement = ref<HTMLSpanElement>()
 const longLabel = ref(false)
@@ -98,6 +101,7 @@ function measureLabel() {
   })
   badgeSize.value = hasContent ? 'large' : 'small'
   const text = content?.textContent?.replace(/\s/g, '') ?? ''
+  contentText.value = content?.textContent ?? ''
   longLabel.value = text.length > 3
 }
 

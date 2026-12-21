@@ -120,7 +120,7 @@ Badge does not count, clamp, or abbreviate values. Keep large-badge content to f
 - Large badges use the 11 px label metrics for one to three characters. Four characters, including `+`, use the 10 px compact metrics and a 4 px inline padding to stay within the 16 × 34 dp maximum.
 - Badge does not truncate or reformat content. Longer text keeps the compact metrics and can grow beyond the intended count shape, so abbreviate in the application.
 - `0` is ordinary content. The component does not hide zero counts; set `hidden` when the count reaches zero.
-- The badge has `role="img"` and no focus target. Its content is hidden from assistive technology for the dot form.
+- The badge has `role="img"` and no focus target. Its content is hidden from assistive technology for the dot form; a large badge without an explicit `aria-label` uses its rendered text as the accessible name.
 
 ### Placement and RTL
 

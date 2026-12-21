@@ -23,4 +23,7 @@ Badges show a notification, count, or short status associated with an icon or na
 The following are project decisions.
 
 - The component supports additional logical placements for non-navigation layouts; a Material-mapped navigation or icon badge keeps the official upper-trailing placement.
+- The component does not truncate, clamp, or reformat badge content; labels longer than four characters keep the compact metrics and may grow beyond the 16×34dp count shape, so the application must abbreviate. `0` is ordinary content and the application owns hiding zero counts.
+- `for` anchors to the DOM target element's bounds; for Material navigation/icon placement, target the icon bounds (or a positioned icon wrapper) so the badge sits inside the icon's upper-trailing area. A missing target leaves the badge unattached until the target appears.
+- The badge inherits the surrounding System font family; no separate Roboto font file or SVG-specific targeting is applied. The app owns announcements alongside navigation and the read-state reset.
 - One- to three-character labels use the official 11/16/500/0.5 label metrics. Four-character labels use 10/16/500/0.1 so the container stays within the official 16 × 34 dp maximum with the 4 dp inline padding; Web font metrics otherwise exceed the maximum width.
