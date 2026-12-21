@@ -91,7 +91,7 @@ import { Icon } from './components/yam3x/icon'
 
 ### 尺寸与字体
 
-- `small` 使用 56 px 容器和 title-medium 字体，`medium` 使用 80 px 和 title-large，`large` 使用 96 px 和 headline-small。默认值为 `medium`。
+- `small` 使用 56 px 容器和 title-medium 字体，`medium` 使用 80 px 和 title-large，`large` 使用 96 px 和 headline-small。默认值为 `medium`。展开的 Extended FAB 最小宽度为 80 px；折叠后的 small FAB 保持 56 px。
 - Expressive small 尺寸使用 56 px 容器；旧的 baseline Extended FAB 与 surface 样式已不再推荐。
 - 图标是可选的。只有图标而没有可见标签时属于 FAB，而不是 Extended FAB，因此必须保留标签。
 
@@ -103,7 +103,7 @@ import { Icon } from './components/yam3x/icon'
 
 ### 展开与较低高度
 
-- `expanded` 默认为 `true`。设为 `false` 时，带图标的 FAB 会在视觉上把标签折叠为纯图标形式；无障碍名称仍包含标签。纯文字 Extended FAB 会忽略折叠并保持展开。
+- `expanded` 默认为 `true`。设为 `false` 时，带图标的 FAB 会在视觉上把标签折叠为纯图标形式；宽度、形状和标签透明度会使用共享弹簧 token 过渡，减少动态效果时立即切换。无障碍名称仍包含标签。纯文字 Extended FAB 会忽略折叠并保持展开。
 - 组件只渲染一个 button 或链接；展开与折叠不会创建第二个控件，也不会改变无障碍名称。
 - `lowered` 是项目扩展：静止、focus 和 pressed 时使用 level 1 高度，hover 时使用 level 2。
 - 操作不可用时应省略控件。Material 不定义禁用的 Extended FAB。

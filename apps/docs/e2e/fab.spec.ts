@@ -76,6 +76,7 @@ test('Extended FAB geometry and typography follow the three expressive size role
   page,
 }) => {
   await page.goto('/components/extended-fab')
+  await expect(page.locator('#extended-fab-example-small')).toHaveCSS('min-width', '80px')
   for (const [id, height, iconSize, radius, spacing, fontSize, fontWeight, tokenLineHeight] of [
     ['extended-fab-example-small', '56px', '24px', '16px', '16px', '16px', '500', 24],
     ['extended-fab-example-medium', '80px', '28px', '20px', '26px', '22px', '400', 28],
@@ -168,6 +169,21 @@ test('Extended FAB collapses its label visually while keeping the action name av
   await expect(fab).toHaveClass(/yam3x-extended-fab--collapsed/)
   await expect(fab).toHaveAccessibleName('Create')
   await expect(fab.locator('.yam3x-fab__label')).toHaveCSS('width', '1px')
+  await expect(fab.locator('.yam3x-fab__label')).toHaveCSS('opacity', '0')
+  await expect
+    .poll(() =>
+      fab.evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [
+          style.transitionProperty.includes('max-inline-size'),
+          style.transitionProperty.includes('border-radius'),
+          getComputedStyle(element.querySelector('.yam3x-fab__label')!).transitionProperty.includes(
+            'opacity',
+          ),
+        ]
+      }),
+    )
+    .toEqual([true, true, true])
   const textOnlyFab = page.locator('#extended-fab-example-no-icon')
   await expect(textOnlyFab.locator('.yam3x-fab__icon')).toHaveCount(0)
   await expect(textOnlyFab).toHaveClass(/yam3x-extended-fab--expanded/)
@@ -189,4 +205,42 @@ test('the Extended FAB catalog entry opens its bilingual page', async ({ page })
     )
     await expect(page.getByRole('heading', { name: 'Extended FABs' })).toBeVisible()
   }
+})
+
+test('Extended FAB participates in native forms and cancels prevented navigation', async ({
+  page,
+}) => {
+  await page.goto('/components/extended-fab')
+  await page.locator('#extended-fab-example-small').waitFor()
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>(
+      'button.yam3x-extended-fab:not(:disabled)',
+    )!
+    const form = document.createElement('form')
+    form.id = 'native-fab-form'
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      form.dataset.submitted = 'true'
+    })
+    button.setAttribute('type', 'submit')
+    form.append(button)
+    document.body.append(form)
+  })
+  await page
+    .locator('#native-fab-form button')
+    .evaluate((element) => (element as HTMLButtonElement).click())
+  await expect(page.locator('#native-fab-form')).toHaveAttribute('data-submitted', 'true')
+
+  await page.goto('/components/fab')
+  const anchor = page.locator('a.yam3x-floating-action-button').first()
+  await anchor.waitFor()
+  const url = page.url()
+  await anchor.evaluate((element) => {
+    element.addEventListener('click', (event) => event.preventDefault(), {
+      once: true,
+      capture: true,
+    })
+  })
+  await anchor.click()
+  expect(page.url()).toBe(url)
 })

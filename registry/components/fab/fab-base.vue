@@ -298,6 +298,7 @@ function onClick(event: MouseEvent) {
   --_yam3x-fab-line-height-scale: var(--md-sys-typescale-line-height-scale, 1.07);
   --_yam3x-fab-fast-effects: var(--md-sys-motion-spring-fast-effects);
   --_yam3x-fab-default-effects: var(--md-sys-motion-spring-default-effects);
+  --_yam3x-fab-extended-motion: var(--md-sys-motion-spring-fast-spatial);
   --_yam3x-fab-focus-indicator-color: var(--md-sys-color-secondary);
   --_yam3x-fab-focus-indicator-thickness: 3px;
   --_yam3x-fab-focus-indicator-offset: 2px;
@@ -325,7 +326,9 @@ function onClick(event: MouseEvent) {
   transition:
     background-color var(--_yam3x-fab-fast-effects),
     box-shadow var(--_yam3x-fab-default-effects),
-    color var(--_yam3x-fab-fast-effects);
+    color var(--_yam3x-fab-fast-effects),
+    border-radius var(--_yam3x-fab-default-effects),
+    max-inline-size var(--_yam3x-fab-extended-motion);
 }
 
 .yam3x-fab__content {
@@ -340,6 +343,19 @@ function onClick(event: MouseEvent) {
 .yam3x-extended-fab .yam3x-fab__content {
   gap: calc(var(--_yam3x-fab-icon-label-space) * var(--_yam3x-fab-spacing-scale));
 }
+.yam3x-extended-fab--expanded {
+  min-inline-size: max(
+    80px,
+    calc(var(--_yam3x-fab-container-height) * var(--_yam3x-fab-container-scale))
+  );
+  max-inline-size: 100vw;
+}
+.yam3x-extended-fab--collapsed {
+  max-inline-size: calc(var(--_yam3x-fab-container-height) * var(--_yam3x-fab-container-scale));
+}
+.yam3x-extended-fab .yam3x-fab__label {
+  transition: opacity var(--_yam3x-fab-fast-effects);
+}
 .yam3x-extended-fab--collapsed .yam3x-fab__label {
   position: absolute;
   width: 1px;
@@ -347,6 +363,7 @@ function onClick(event: MouseEvent) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  opacity: 0;
 }
 .yam3x-fab__icon svg {
   width: var(--_yam3x-fab-icon-size);
@@ -499,7 +516,8 @@ function onClick(event: MouseEvent) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.yam3x-floating-action-button, .yam3x-extended-fab) {
+  :is(.yam3x-floating-action-button, .yam3x-extended-fab),
+  .yam3x-extended-fab .yam3x-fab__label {
     transition: none;
   }
 }

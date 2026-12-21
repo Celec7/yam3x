@@ -85,13 +85,13 @@ import { Icon } from './components/yam3x/icon'
 
 :::
 
-The consuming layout owns placement. Keep one FAB-family control per screen and omit it when the action is unavailable.
+The consuming layout owns placement and applies Material's recommended 16 px screen margins. Keep one FAB-family control per screen and omit it when the action is unavailable.
 
 ## Behavior and accessibility
 
 ### Size and typography
 
-- `small` uses a 56 px container and title-medium type, `medium` uses 80 px and title-large, and `large` uses 96 px and headline-small. `medium` is the default.
+- `small` uses a 56 px container and title-medium type, `medium` uses 80 px and title-large, and `large` uses 96 px and headline-small. `medium` is the default. Expanded Extended FABs have an 80 px minimum width; a collapsed small FAB stays 56 px.
 - The expressive small size uses a 56 px container; the older baseline Extended FAB and the surface style are no longer recommended.
 - The icon is optional. An icon without a visible label is a FAB, not an Extended FAB, so always keep the label.
 
@@ -103,7 +103,7 @@ The consuming layout owns placement. Keep one FAB-family control per screen and 
 
 ### Expanded and lowered states
 
-- `expanded` defaults to `true`. Setting it to `false` visually collapses the label of an icon-bearing FAB into the icon-only form; the accessible name still includes the label. A text-only Extended FAB ignores the collapse and stays expanded.
+- `expanded` defaults to `true`. Setting it to `false` visually collapses the label of an icon-bearing FAB into the icon-only form; width, shape, and label opacity transition with the shared spring tokens, and reduced motion changes state immediately. The accessible name still includes the label. A text-only Extended FAB ignores the collapse and stays expanded.
 - The component renders one button or link; expanding and collapsing do not create a second control or change the accessible name.
 - `lowered` is a project extension that uses level 1 elevation at rest, focus, and pressed, and level 2 on hover.
 - Omit the control while its action is unavailable. Material does not define a disabled Extended FAB.
