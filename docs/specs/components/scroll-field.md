@@ -24,6 +24,7 @@ Scroll fields select numeric values and measurements from a vertically scrolling
 ### Interaction and accessibility
 
 - `scroll-field.selection.keyboard`: The field exposes one adjustable control. Up and Down select the value above or below, Page Up and Page Down move five values, and Home and End jump to the first or last value. Tapping a visible value selects it. See [Scroll fields accessibility](https://m3.material.io/components/scroll-fields/accessibility).
+- Focus uses the official 3 dp `secondary` focus indicator with a 2 dp outer offset around the field. The active text-input outline uses the 2 dp `primary` outline and caret treatment.
 - `scroll-field.a11y.spinbutton`: Expose the field as a `spinbutton` with its label, value, range, and formatted value text so assistive technology can report the current selection. See [Scroll fields accessibility](https://m3.material.io/components/scroll-fields/accessibility).
 - Every scroll field must also allow text entry with a keyboard. Pair the field with a labeled mode toggle; the input uses the numeric keyboard and the active outline, value, and caret treatment. See [Support keyboard input](https://m3.material.io/components/scroll-fields/guidelines).
 - `scroll-field.state.disabled`: Keep targets usable: each value row keeps at least a 48 dp target even when it extends beyond the container. Disabled fields keep the 38% content opacity and do not respond to pointer or keyboard input. See [Scroll fields accessibility](https://m3.material.io/components/scroll-fields/accessibility).

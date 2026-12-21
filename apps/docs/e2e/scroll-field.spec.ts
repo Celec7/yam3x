@@ -70,6 +70,12 @@ test('the wheel is one spinbutton with keyboard selection and value text', async
   await expect(viewport).toHaveAttribute('aria-valuetext', '30 minutes')
 
   await viewport.focus()
+  await expect(viewport).toHaveCSS('outline-style', 'solid')
+  await expect(viewport).toHaveCSS('outline-width', '3px')
+  await expect(viewport).toHaveCSS('outline-offset', '2px')
+  expect(rgb(await viewport.evaluate((element) => getComputedStyle(element).outlineColor))).toEqual(
+    rgb(await colorForRole(page, 'secondary')),
+  )
   await page.keyboard.press('ArrowUp')
   await expect.poll(() => viewport.getAttribute('aria-valuenow')).toBe('29')
   await page.keyboard.press('ArrowDown')
