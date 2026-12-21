@@ -29,6 +29,8 @@ const props = defineProps<{
   selected: Record<string, string>
   dense: boolean
   activePanelId: string | null
+  hasLeadingSlot: boolean
+  hasTrailingSlot: boolean
   hasIconSlot: boolean
   hasTrailingIconSlot: boolean
 }>()
@@ -40,6 +42,8 @@ const emit = defineEmits<{
   closeComplete: []
 }>()
 defineSlots<{
+  leading?(props: { item: MenuItem }): unknown
+  trailing?(props: { item: MenuItem }): unknown
   icon?(props: { item: MenuItem }): unknown
   'trailing-icon'?(props: { item: MenuItem }): unknown
 }>()
@@ -321,11 +325,23 @@ function onKeydown(event: KeyboardEvent) {
 }
 async function updatePosition() {
   if (!panel.value) return
+  const parentPanel = props.depth ? props.anchor.closest<HTMLElement>('.yam3x-menu__panel') : null
+  const reference =
+    parentPanel &&
+    ({
+      contextElement: props.anchor,
+      getBoundingClientRect() {
+        const item = props.anchor.getBoundingClientRect()
+        const parent = parentPanel.getBoundingClientRect()
+        const x = rtl.value ? parent.left : parent.right
+        return new DOMRect(x, item.top, 0, item.height)
+      },
+    } as const)
   const {
     x,
     y,
     placement: resolvedPlacement,
-  } = await computePosition(props.anchor, panel.value, {
+  } = await computePosition(reference || props.anchor, panel.value, {
     strategy: 'fixed',
     placement: placement.value,
     middleware: [
@@ -511,11 +527,28 @@ watch(
           <span
             v-if="hasLeadingIcon(item)"
             class="yam3x-menu__leading"
+            :class="{
+              'yam3x-menu__leading--custom':
+                hasLeadingSlot &&
+                item.type !== 'checkbox' &&
+                item.type !== 'radio' &&
+                'leadingIcon' in item &&
+                item.leadingIcon === true,
+            }"
             aria-hidden="true"
             ><Icon
               v-if="isSelected(item)"
               class="yam3x-menu__check"
               name="check" /><slot
+              v-else-if="
+                hasLeadingSlot &&
+                item.type !== 'checkbox' &&
+                item.type !== 'radio' &&
+                'leadingIcon' in item &&
+                item.leadingIcon === true
+              "
+              name="leading"
+              :item="item" /><slot
               v-else
               name="icon"
               :item="item"
@@ -548,8 +581,16 @@ watch(
           <span
             v-else-if="hasTrailingIcon(item)"
             class="yam3x-menu__trailing-icon"
+            :class="{
+              'yam3x-menu__trailing-icon--custom':
+                hasTrailingSlot && 'trailingIcon' in item && item.trailingIcon === true,
+            }"
             aria-hidden="true"
             ><slot
+              v-if="hasTrailingSlot && 'trailingIcon' in item && item.trailingIcon === true"
+              name="trailing"
+              :item="item" /><slot
+              v-else
               name="trailing-icon"
               :item="item"
           /></span>
@@ -586,6 +627,8 @@ watch(
     :dense="dense"
     :active-panel-id="activePanelId"
     :closing="closing || closingSubmenuIndex === renderedSubmenuIndex"
+    :has-leading-slot="hasLeadingSlot"
+    :has-trailing-slot="hasTrailingSlot"
     :has-icon-slot="hasIconSlot"
     :has-trailing-icon-slot="hasTrailingIconSlot"
     initial-focus="first"
@@ -595,6 +638,16 @@ watch(
     @close-self="closeSubmenu"
     @close-complete="finishSubmenuClose(renderedSubmenuIndex)"
   >
+    <template #leading="scope"
+      ><slot
+        name="leading"
+        v-bind="scope"
+    /></template>
+    <template #trailing="scope"
+      ><slot
+        name="trailing"
+        v-bind="scope"
+    /></template>
     <template #icon="scope"
       ><slot
         name="icon"

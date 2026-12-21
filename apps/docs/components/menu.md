@@ -123,13 +123,14 @@ const items: MenuItem[] = [
 - The project-defined gap creates separate group surfaces and becomes a divider in scrollable menus.
 - `{ type: 'label' }` adds a presentation-only group heading.
 - A menu item's `leadingIcon` or `trailingIcon` reserves 20px of space when the corresponding icon slot renders conditionally by item. Without icon slots, regular items leave no empty icon slot.
+- For flexible content such as images, progress indicators, or color swatches, use the `leading` or `trailing` slot together with `leadingIcon: true` or `trailingIcon: true`. The custom wrapper reserves a 48 × 48px target while keeping the item as one action; do not put interactive controls inside it.
 
 ### Placement and RTL
 
 - `position-x` and `position-y` set preferred expansion directions. The popup flips or shifts near viewport edges, and its transition expands from the trigger-facing edge.
 - Submenus open beside the parent and follow the menu's writing direction.
-- `dense` reduces vertical container padding without changing item labels or roles.
-- A menu whose content exceeds the maximum height scrolls and keeps the focused item in view.
+- `dense` reduces vertical container padding without changing item labels or roles or shortening the standard 180ms enter/exit motion; reduced-motion preference removes it.
+- A menu whose content exceeds the maximum height scrolls, shows a persistent scrollbar, and keeps the focused item in view.
 
 ## API
 
@@ -169,11 +170,13 @@ Built-in labels inherit from [LocaleProvider](/components/localization)'s `actio
 
 ### `Menu` slots
 
-| Slot            | Props                            | Description                                                          |
-| --------------- | -------------------------------- | -------------------------------------------------------------------- |
-| `trigger`       | `{ open, toggle, triggerProps }` | Replaces the built-in trigger. Bind `triggerProps` or call `toggle`. |
-| `icon`          | `{ item }`                       | Leading icon content for items that reserve the leading slot.        |
-| `trailing-icon` | `{ item }`                       | Trailing icon content for items that reserve the trailing slot.      |
+| Slot            | Props                            | Description                                                                      |
+| --------------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| `trigger`       | `{ open, toggle, triggerProps }` | Replaces the built-in trigger. Bind `triggerProps` or call `toggle`.             |
+| `leading`       | `{ item }`                       | Flexible leading content (48 × 48px target) for items reserving `leadingIcon`.   |
+| `trailing`      | `{ item }`                       | Flexible trailing content (48 × 48px target) for items reserving `trailingIcon`. |
+| `icon`          | `{ item }`                       | Leading icon content for items that reserve the leading slot.                    |
+| `trailing-icon` | `{ item }`                       | Trailing icon content for items that reserve the trailing slot.                  |
 
 ### `Menu` methods
 

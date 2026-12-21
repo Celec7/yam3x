@@ -22,6 +22,12 @@ const items: MenuItem[] = [
     badge: 3,
   },
   {
+    value: 'appearance',
+    label: t('Accent color', '强调色'),
+    leadingIcon: true,
+    trailingIcon: true,
+  },
+  {
     value: 'duplicate',
     label: t('Duplicate', '复制副本'),
     type: 'item',
@@ -74,6 +80,18 @@ function hasTrailingIcon(item: MenuItem): boolean {
       :trigger-label="t('Open document actions', '打开文档操作')"
       @select="onSelect"
     >
+      <template #leading="{ item }">
+        <span
+          v-if="item.value === 'appearance'"
+          class="menu-fields-demo__swatch"
+        />
+      </template>
+      <template #trailing="{ item }">
+        <span
+          v-if="item.value === 'appearance'"
+          class="menu-fields-demo__progress"
+        />
+      </template>
       <template #icon="{ item }">
         <span
           v-if="hasLeadingIcon(item)"
@@ -112,5 +130,18 @@ function hasTrailingIcon(item: MenuItem): boolean {
   place-items: center;
   inline-size: 20px;
   font-size: 16px;
+}
+.menu-fields-demo__swatch {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 6px;
+  background: var(--md-sys-color-tertiary);
+}
+.menu-fields-demo__progress {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 2px solid var(--md-sys-color-outline-variant);
+  border-top-color: var(--md-sys-color-primary);
+  border-radius: 50%;
 }
 </style>

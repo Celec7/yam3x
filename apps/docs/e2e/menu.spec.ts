@@ -213,8 +213,10 @@ test('scrolls long menus and scrolls focused items into view', async ({ page }) 
   const initial = await menu.evaluate((element) => ({
     height: element.clientHeight,
     scrollHeight: element.scrollHeight,
+    scrollbarWidth: (element as HTMLElement).offsetWidth - (element as HTMLElement).clientWidth,
   }))
   expect(initial.scrollHeight).toBeGreaterThan(initial.height)
+  expect(initial.scrollbarWidth).toBeGreaterThanOrEqual(8)
   await menu.getByRole('menuitem', { name: 'More actions' }).focus()
   expect(await menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
 })
@@ -723,4 +725,27 @@ test('scrollable gap groups fall back to separators', async ({ page }) => {
   await expect(menu.locator('.yam3x-menu__gap-divider')).toHaveAttribute('role', 'separator')
   await expect(menu.getByRole('separator')).toHaveCount(2)
   await expect(menu.getByRole('menuitem')).toHaveCount(4)
+})
+
+test('flexible leading and trailing slots keep a 48px target inside one action', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Open document actions' }).click()
+  const menu = page.getByRole('menu', { name: 'Document actions' })
+  await settleMenuMotion(menu)
+  const item = menu.getByRole('menuitem', { name: 'Accent color' })
+  const geometry = await item.evaluate((element) => {
+    const leading = element.querySelector<HTMLElement>('.yam3x-menu__leading')!
+    const trailing = element.querySelector<HTMLElement>('.yam3x-menu__trailing-icon')!
+    return {
+      leading: [leading.getBoundingClientRect().width, leading.getBoundingClientRect().height],
+      trailing: [trailing.getBoundingClientRect().width, trailing.getBoundingClientRect().height],
+      tag: element.tagName,
+      interactiveChildren: element.querySelectorAll('button, a, input, select, textarea').length,
+    }
+  })
+  expect(geometry.leading).toEqual([48, 48])
+  expect(geometry.trailing).toEqual([48, 48])
+  expect(geometry.tag).toBe('BUTTON')
+  expect(geometry.interactiveChildren).toBe(0)
 })

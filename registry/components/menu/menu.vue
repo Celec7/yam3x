@@ -45,6 +45,8 @@ const slots = defineSlots<{
     toggle: (anchor?: HTMLElement | MouseEvent) => void
     triggerProps: Record<string, unknown>
   }): unknown
+  leading?(props: { item: MenuItem }): unknown
+  trailing?(props: { item: MenuItem }): unknown
   icon?(props: { item: MenuItem }): unknown
   'trailing-icon'?(props: { item: MenuItem }): unknown
 }>()
@@ -333,6 +335,8 @@ defineExpose({ show, hide, toggle, root: host })
       :label="actionMessages.options"
       :active-panel-id="activePanelId"
       :closing="panelClosing"
+      :has-leading-slot="Boolean(slots.leading)"
+      :has-trailing-slot="Boolean(slots.trailing)"
       :has-icon-slot="Boolean(slots.icon)"
       :has-trailing-icon-slot="Boolean(slots['trailing-icon'])"
       @activate="selectItem"
@@ -340,6 +344,16 @@ defineExpose({ show, hide, toggle, root: host })
       @dismiss="dismiss"
       @close-complete="onPanelCloseComplete"
     >
+      <template #leading="scope"
+        ><slot
+          name="leading"
+          v-bind="scope"
+      /></template>
+      <template #trailing="scope"
+        ><slot
+          name="trailing"
+          v-bind="scope"
+      /></template>
       <template #icon="scope"
         ><slot
           name="icon"
@@ -530,6 +544,8 @@ defineExpose({ show, hide, toggle, root: host })
   max-block-size: min(var(--_yam3x-menu-container-max-height), calc(100dvh - 16px));
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_yam3x-menu-color-on-surface-variant) transparent;
   padding: calc(
       var(--_yam3x-menu-container-padding-block) * var(--_yam3x-menu-density-spacing-scale)
     )
@@ -542,6 +558,20 @@ defineExpose({ show, hide, toggle, root: host })
   transform-origin: center var(--_yam3x-menu-transform-origin, top);
   animation: yam3x-menu-enter 180ms cubic-bezier(0.2, 0, 0, 1) both;
   transition: border-radius var(--_yam3x-menu-motion-fast-spatial);
+}
+.yam3x-menu__panel::-webkit-scrollbar {
+  inline-size: 8px;
+  block-size: 8px;
+}
+.yam3x-menu__panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.yam3x-menu__panel::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--_yam3x-menu-color-on-surface-variant) 55%, transparent);
+}
+.yam3x-menu__panel--scrollable {
+  scrollbar-gutter: stable;
 }
 .yam3x-menu__panel--closing {
   pointer-events: none;
@@ -763,6 +793,14 @@ defineExpose({ show, hide, toggle, root: host })
   place-items: center;
   inline-size: var(--_yam3x-menu-item-icon-size);
   block-size: var(--_yam3x-menu-item-icon-size);
+}
+.yam3x-menu__leading--custom,
+.yam3x-menu__trailing-icon--custom {
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  margin-block: calc(
+    -1 * var(--_yam3x-menu-item-padding-block) * var(--_yam3x-menu-density-spacing-scale)
+  );
 }
 .yam3x-menu__chevron .yam3x-icon {
   inline-size: var(--_yam3x-menu-item-icon-size);
