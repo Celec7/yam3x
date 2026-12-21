@@ -32,6 +32,19 @@ const selectionState = ref<CheckboxState>('indeterminate')
       />
       <Button type="reset">{{ t('Reset form', '重置表单') }}</Button>
     </form>
+    <form
+      id="checkbox-external-form"
+      class="yam3x-demo__stack"
+      @submit.prevent
+    >
+      <Button type="reset">{{ t('Reset external form', '重置外部表单') }}</Button>
+    </form>
+    <Checkbox
+      form="checkbox-external-form"
+      :label="t('External form checkbox', '外部表单 checkbox')"
+      name="external"
+      value="yes"
+    />
     <Checkbox
       v-model="updates"
       :label="t('Receive product updates', '接收产品更新')"

@@ -36,7 +36,7 @@ The first group is a real form: `required` blocks an empty submitted value, `val
 
 :::
 
-`invalid` only applies the error presentation and `aria-invalid`; native `required` supplies validation. A disabled checkbox keeps its error treatment visible.
+`invalid` only applies the error presentation and `aria-invalid`; native `required` supplies validation. A disabled checkbox uses the disabled gray visual treatment while still exposing `aria-invalid`.
 
 ### Parent and child selection
 

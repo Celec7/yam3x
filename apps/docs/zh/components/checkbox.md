@@ -36,7 +36,7 @@ Checkbox 让用户从列表中选择一个或多个项目，或开启、关闭�
 
 :::
 
-`invalid` 只应用错误呈现和 `aria-invalid`；原生校验由 `required` 提供。禁用的 checkbox 仍保留错误呈现。
+`invalid` 只应用错误呈现和 `aria-invalid`；原生校验由 `required` 提供。禁用的 checkbox 使用禁用灰色视觉处理，同时仍暴露 `aria-invalid`。
 
 ### 父子选择
 

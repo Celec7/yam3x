@@ -212,7 +212,8 @@ function onReset(): void {
   --_yam3x-checkbox-hover-opacity: var(--md-sys-state-hover-opacity);
   --_yam3x-checkbox-focus-opacity: var(--md-sys-state-focus-opacity);
   --_yam3x-checkbox-pressed-opacity: var(--md-sys-state-pressed-opacity);
-  --_yam3x-checkbox-interaction-color: var(--md-sys-color-on-surface);
+  --_yam3x-checkbox-hover-layer: var(--md-sys-color-on-surface);
+  --_yam3x-checkbox-pressed-layer: var(--md-sys-color-primary);
   --_yam3x-checkbox-focus-indicator: var(--md-sys-color-secondary);
   --_yam3x-checkbox-focus-ring-size: 44px;
   --_yam3x-checkbox-focus-outline-width: 3px;
@@ -251,8 +252,8 @@ function onReset(): void {
 }
 .yam3x-checkbox__control {
   --yam3x-control-height: var(--_yam3x-checkbox-target-size);
-  --yam3x-state-layer-color: var(--_yam3x-checkbox-interaction-color);
-  --yam3x-ripple-color: var(--_yam3x-checkbox-interaction-color);
+  --yam3x-state-layer-color: var(--_yam3x-checkbox-hover-layer);
+  --yam3x-ripple-color: var(--_yam3x-checkbox-pressed-layer);
   position: relative;
   display: grid;
   width: var(--_yam3x-checkbox-target-size);
@@ -348,7 +349,7 @@ function onReset(): void {
     calc((var(--_yam3x-checkbox-target-size) - var(--_yam3x-checkbox-state-layer-size)) / 2)
   );
   border-radius: 50%;
-  background: var(--_yam3x-checkbox-interaction-color);
+  background: var(--_yam3x-checkbox-hover-layer);
 }
 .yam3x-checkbox__control::before {
   position: absolute;
@@ -368,18 +369,18 @@ function onReset(): void {
 }
 .yam3x-checkbox__control:active:not([aria-disabled='true'])::after,
 .yam3x-checkbox__control[data-yam3x-pressed]::after {
+  background: var(--_yam3x-checkbox-pressed-layer);
   opacity: var(--_yam3x-checkbox-pressed-opacity);
 }
 .yam3x-checkbox:is([data-state='checked'], [data-state='indeterminate']):not(
     .yam3x-checkbox--invalid
   ) {
-  --_yam3x-checkbox-interaction-color: var(--md-sys-color-primary);
+  --_yam3x-checkbox-hover-layer: var(--md-sys-color-primary);
+  --_yam3x-checkbox-pressed-layer: var(--md-sys-color-on-surface);
 }
 .yam3x-checkbox--invalid {
-  --_yam3x-checkbox-interaction-color: var(--md-sys-color-error);
-}
-.yam3x-checkbox--invalid:is([data-state='checked'], [data-state='indeterminate']) {
-  --_yam3x-checkbox-interaction-color: var(--md-sys-color-on-error);
+  --_yam3x-checkbox-hover-layer: var(--md-sys-color-error);
+  --_yam3x-checkbox-pressed-layer: var(--md-sys-color-error);
 }
 .yam3x-checkbox--invalid:is([data-state='checked'], [data-state='indeterminate'])
   .yam3x-checkbox__background {
@@ -396,7 +397,8 @@ function onReset(): void {
   color: var(--_yam3x-checkbox-error);
 }
 .yam3x-checkbox[data-disabled] {
-  --_yam3x-checkbox-interaction-color: var(--_yam3x-checkbox-label);
+  --_yam3x-checkbox-hover-layer: var(--_yam3x-checkbox-label);
+  --_yam3x-checkbox-pressed-layer: var(--_yam3x-checkbox-label);
   color: var(--_yam3x-checkbox-disabled-label);
 }
 .yam3x-checkbox[data-disabled] .yam3x-checkbox__label {
@@ -416,12 +418,6 @@ function onReset(): void {
 }
 .yam3x-checkbox[data-disabled] .yam3x-checkbox__description {
   color: inherit;
-}
-.yam3x-checkbox--invalid[data-disabled][data-state='unchecked'] .yam3x-checkbox__outline {
-  border-color: var(--_yam3x-checkbox-error);
-}
-.yam3x-checkbox--invalid[data-disabled] .yam3x-checkbox__description {
-  color: var(--_yam3x-checkbox-error);
 }
 @media (prefers-reduced-motion: reduce) {
   .yam3x-checkbox__control::after,

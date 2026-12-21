@@ -17,7 +17,7 @@ Checkboxes let people select multiple related options, show a group's partial se
 
 - Use the 18 dp container and check icon, 2 dp container corner, and 40 dp state layer shown in the [Checkbox anatomy and measurement figures](https://m3.material.io/components/checkbox/specs).
 - Map the unselected outline to `on-surface-variant`; map the selected container and check icon to `primary` and `on-primary`. Keep the adjacent label on `on-surface` across selection states. Use the state-layer roles and opacities from the [Checkbox color and state figures](https://m3.material.io/components/checkbox/specs).
-- Keep the error treatment visible with the error color roles shown in the [Checkbox state specifications](https://m3.material.io/components/checkbox/specs).
+- Keep the error treatment visible with the error color roles shown in the [Checkbox state specifications](https://m3.material.io/components/checkbox/specs). When disabled, the control uses the disabled gray treatment; error color is not retained in the disabled visual state.
 
 ### Interaction and accessibility
 
@@ -31,3 +31,5 @@ The following are project decisions.
 
 - A Checkbox represents one value and does not coordinate sibling controls. The parent form or selection owner derives an indeterminate state and applies parent changes to children, keeping group coordination with the owner of that selection.
 - Keyboard focus uses a 44 px circular `secondary` ring with a 3 px stroke, centered in the 48 px target. This follows Material Web's focus-ring mechanics and the official focus-state figure. The 40 px state layer remains for hover and pressed feedback.
+- While indeterminate, the native input omits its `name`, so the control submits no value for that state. The application owns any sentinel value or separate hidden field if it needs to submit an indeterminate marker.
+- Disabled checkboxes use the official disabled gray visual treatment even when `invalid` is set; `aria-invalid` remains exposed for assistive technology.

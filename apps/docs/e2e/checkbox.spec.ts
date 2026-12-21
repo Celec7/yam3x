@@ -207,27 +207,78 @@ test('disabled checkbox has no hover or ripple feedback, including at 2x text', 
   expect(bounds?.height).toBeGreaterThanOrEqual(48)
 })
 
-test('error treatment remains visible when a checkbox is disabled', async ({ page }) => {
+test('disabled checkboxes use disabled gray visuals even when invalid', async ({ page }) => {
   const checkbox = page.getByRole('checkbox', { name: 'Disabled and invalid' })
   const root = checkbox.locator('xpath=ancestor::div[contains(@class,"yam3x-checkbox")]')
   const outline = root.locator('.yam3x-checkbox__outline')
   const description = page.getByText('The error message remains visible', { exact: true })
-  const errorColor = await root.evaluate((element) =>
-    getComputedStyle(element).getPropertyValue('--md-sys-color-error').trim(),
-  )
-  const rgb = await page.evaluate((value) => {
+  const expected = await root.evaluate((element) => {
     const probe = document.createElement('span')
-    probe.style.color = value
-    document.body.append(probe)
+    probe.style.color = 'color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)'
+    element.append(probe)
     const color = getComputedStyle(probe).color
     probe.remove()
     return color
-  }, errorColor)
+  })
 
   await expect(checkbox).toBeDisabled()
   await expect(checkbox).toHaveAttribute('aria-invalid', 'true')
-  await expect(outline).toHaveCSS('border-top-color', rgb)
-  await expect(description).toHaveCSS('color', rgb)
+  await expect(outline).toHaveCSS('border-top-color', expected)
+  await expect(description).toHaveCSS('color', expected)
+})
+
+test('checkbox state layers use official hover and pressed color roles', async ({ page }) => {
+  const readLayer = async (name: string, phase: 'hover' | 'pressed', opacity: string) => {
+    const checkbox = page.getByRole('checkbox', { name })
+    const control = checkbox.locator('xpath=..')
+    if (phase === 'hover') {
+      await checkbox.hover()
+    } else {
+      await page.mouse.down()
+    }
+    await expect
+      .poll(() => control.evaluate((element) => getComputedStyle(element, '::after').opacity))
+      .toBe(opacity)
+    const value = await control.evaluate((element) => {
+      const style = getComputedStyle(element, '::after')
+      return { color: style.backgroundColor, opacity: style.opacity }
+    })
+    if (phase === 'pressed') await page.mouse.up()
+    return value
+  }
+  const roleColor = (role: string) =>
+    page.evaluate((token) => {
+      const probe = document.createElement('span')
+      probe.style.color = `var(--md-sys-color-${token})`
+      document.body.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }, role)
+
+  const hoverChecked = await readLayer('Receive product updates', 'hover', '0.08')
+  expect(hoverChecked).toEqual({ color: await roleColor('primary'), opacity: '0.08' })
+  const pressedChecked = await readLayer('Receive product updates', 'pressed', '0.1')
+  expect(pressedChecked).toEqual({ color: await roleColor('on-surface'), opacity: '0.1' })
+  const hoverUnchecked = await readLayer('Accept the terms of use', 'hover', '0.08')
+  expect(hoverUnchecked).toEqual({ color: await roleColor('on-surface'), opacity: '0.08' })
+  const pressedUnchecked = await readLayer('Accept the terms of use', 'pressed', '0.1')
+  expect(pressedUnchecked).toEqual({ color: await roleColor('primary'), opacity: '0.1' })
+  const hoverDisabled = await readLayer('Disabled and invalid', 'hover', '0')
+  expect(hoverDisabled.opacity).toBe('0')
+})
+
+test('external form association resets and indeterminate omits the name', async ({ page }) => {
+  const external = page.getByRole('checkbox', { name: 'External form checkbox' })
+  await external.check()
+  await expect(external).toBeChecked()
+  await page.getByRole('button', { name: 'Reset external form' }).click()
+  await expect(external).not.toBeChecked()
+
+  const indeterminate = page.getByRole('checkbox', { name: 'Indeterminate state example' })
+  await expect(indeterminate).not.toHaveAttribute('name')
+  await indeterminate.check()
+  await expect(indeterminate).toHaveJSProperty('indeterminate', false)
 })
 
 test('focus, forced colors, and reduced motion preserve a visible checkbox state', async ({
