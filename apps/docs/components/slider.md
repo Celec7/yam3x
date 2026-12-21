@@ -36,7 +36,7 @@ The controls switch among standard, centered, and range, change size and orienta
 
 :::
 
-`stops` requires `step > 1`. Values snap to the step, the value label appears on focus or hover through `labelled`, and a disabled slider removes the label and blocks keyboard and pointer input.
+`stops` requires `step > 1`. Values snap to the step, the value label appears on focus, press, or drag through `labelled`, and a disabled slider removes the label and blocks keyboard and pointer input.
 
 ### Range selection, formatting, and RTL
 
@@ -132,7 +132,7 @@ const format = (value: number) => `${value}%`
 
 ### Value indicators
 
-- `labelled` shows the current value on focus and hover. The indicator uses Label Large metrics with Body Large weight and tracking.
+- `labelled` shows the current value on focus or while pressed/dragged, not on hover. The indicator uses Label Large metrics with Body Large weight and tracking; disabled sliders suppress it.
 - `formatValue` formats the indicator and becomes `aria-valuetext`; without it the native range value is announced.
 - The default slot adds an inset icon to standard sliders in medium, large, and extra-large sizes. The icon sits on the inactive side while the active fraction is below 30%.
 
@@ -143,7 +143,7 @@ const format = (value: number) => `${value}%`
 - Holding Space while pressing an arrow moves ten steps when stops are off.
 - RTL mirrors horizontal movement: ArrowLeft increases and ArrowRight decreases.
 - Pointer drag and keyboard changes emit a cancellable `beforeinput` before the value changes, then `input`; finishing the interaction emits `change`.
-- Focus shrinks the handle to 2px while retaining a visible focus indicator. Disabled sliders do not emit updates.
+- Focus shrinks the handle to 2px while retaining a visible capsule focus indicator (20px wide, handle-length + 20px tall, 3px secondary, fully rounded). Disabled sliders do not emit updates.
 
 ### Forms and direction
 

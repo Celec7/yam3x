@@ -439,11 +439,9 @@ onBeforeUnmount(() => formElement?.removeEventListener('reset', onReset))
         '--_yam3x-slider-thumb-position':
           index === 0 ? thumbPosition(lowerFraction) : thumbPosition(upperFraction),
       }"
-      @mouseenter="activeLabel = index"
-      @mouseleave="activeLabel = null"
     >
       <span
-        v-if="labelled && activeLabel === index"
+        v-if="labelled && !disabled && activeLabel === index"
         class="yam3x-slider__label"
         aria-hidden="true"
         >{{ formatted(values[index]) }}</span
@@ -537,7 +535,9 @@ onBeforeUnmount(() => formElement?.removeEventListener('reset', onReset))
   --_yam3x-slider-icon-size: 24px;
   --_yam3x-slider-icon-size-extra-large: 32px;
   --_yam3x-slider-value-indicator-gap: 4px;
-  --_yam3x-slider-focus-shape: 12px;
+  --_yam3x-slider-focus-width: 20px;
+  --_yam3x-slider-focus-length: calc(var(--_yam3x-slider-handle-length) + 20px);
+  --_yam3x-slider-focus-shape: var(--md-sys-shape-corner-full);
   --_yam3x-slider-touch-target-size: 48px;
   --_yam3x-slider-min-length: 200px;
   --_yam3x-slider-container-height: var(--_yam3x-slider-container-height-extra-small);
@@ -762,7 +762,12 @@ onBeforeUnmount(() => formElement?.removeEventListener('reset', onReset))
 .yam3x-slider__thumb:has(.yam3x-slider__input:focus-visible)::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--_yam3x-slider-focus-width);
+  block-size: var(--_yam3x-slider-focus-length);
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
   border: var(--_yam3x-slider-focus-thickness) solid var(--_yam3x-slider-color-focus);
   border-radius: var(--_yam3x-slider-focus-shape);
   pointer-events: none;
@@ -830,6 +835,10 @@ onBeforeUnmount(() => formElement?.removeEventListener('reset', onReset))
   .yam3x-slider__thumb:has(.yam3x-slider__input:focus-visible)
   .yam3x-slider__handle {
   block-size: var(--_yam3x-slider-handle-focused-width);
+}
+.yam3x-slider--vertical .yam3x-slider__thumb:has(.yam3x-slider__input:focus-visible)::after {
+  inline-size: var(--_yam3x-slider-focus-length);
+  block-size: var(--_yam3x-slider-focus-width);
 }
 .yam3x-slider--vertical .yam3x-slider__label {
   inset-block-end: auto;

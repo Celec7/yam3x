@@ -36,7 +36,7 @@ import SliderRangeExample from '../../components/demos/SliderRangeExample.vue'
 
 :::
 
-`stops` 要求 `step > 1`。数值会吸附到步长，`labelled` 让数值标签在聚焦或悬停时出现，禁用的滑块会移除标签并阻止键盘和指针输入。
+`stops` 要求 `step > 1`。数值会吸附到步长，`labelled` 让数值标签在聚焦或按下/拖动时出现，禁用的滑块会移除标签并阻止键盘和指针输入。
 
 ### 区间选择、格式化与 RTL
 
@@ -132,7 +132,7 @@ const format = (value: number) => `${value}%`
 
 ### 数值指示
 
-- `labelled` 在聚焦和悬停时显示当前值。指示器使用 Label Large 的尺寸和行高，配合 Body Large 的字重与字距。
+- `labelled` 在聚焦或按下/拖动时显示当前值，悬停时不显示。指示器使用 Label Large 的尺寸和行高，配合 Body Large 的字重与字距；禁用的滑块会抑制指示器。
 - `formatValue` 格式化指示器并成为 `aria-valuetext`；未提供时使用原生范围值播报。
 - 默认插槽可为 medium、large 和 extra-large 的标准滑块添加内嵌图标。激活比例低于 30% 时，图标位于非激活侧。
 
@@ -143,7 +143,7 @@ const format = (value: number) => `${value}%`
 - 按住 Space 再按方向键时，在未启用停靠点的情况下移动十步。
 - RTL 会镜像横向移动：左方向键增加，右方向键减少。
 - 指针拖动和键盘更改在数值变化前发出可取消的 `beforeinput`，随后发出 `input`；交互结束时发出 `change`。
-- 聚焦时滑块收缩到 2px，同时保留可见焦点指示。禁用的滑块不发出更新。
+- 聚焦时滑块收缩到 2px，同时保留可见胶囊焦点指示（宽 20px，高为手柄长度 + 20px，3px secondary，全圆角）。禁用的滑块不发出更新。
 
 ### 表单与方向
 

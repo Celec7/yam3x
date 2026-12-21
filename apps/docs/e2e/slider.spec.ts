@@ -186,6 +186,8 @@ test('stops snap, labels show on focus, and disabled blocks input', async ({ pag
   const slider = page.getByTestId('slider')
   const input = page.getByRole('slider', { name: 'Value' })
   await expect(input).toHaveValue('50')
+  await slider.locator('.yam3x-slider__thumb').hover()
+  await expect(slider.locator('.yam3x-slider__label')).toHaveCount(0)
   await input.focus()
   const valueLabel = slider.locator('.yam3x-slider__label')
   await expect(valueLabel).toHaveText('50')
@@ -215,6 +217,7 @@ test('pointer drag emits cancelable updates and commits once', async ({ page }) 
   await page.mouse.move(rect!.x + rect!.width * 0.3, rect!.y + rect!.height / 2)
   await page.mouse.down()
   await page.mouse.move(rect!.x + rect!.width * 0.7, rect!.y + rect!.height / 2, { steps: 5 })
+  await expect(slider.locator('.yam3x-slider__label')).toBeVisible()
   await page.mouse.up()
   await expect(page.getByRole('slider', { name: 'Value' })).toHaveValue('70')
   const events = await page.evaluate(
@@ -241,6 +244,21 @@ test('focus and disabled stop indicators use their component state tokens', asyn
   const input = page.getByRole('slider', { name: 'Value' })
   await input.focus()
   await expect(slider.locator('.yam3x-slider__handle')).toHaveCSS('width', '2px')
+  const focusRing = await slider.locator('.yam3x-slider__thumb').evaluate((element) => {
+    const style = getComputedStyle(element, '::after')
+    return {
+      width: style.width,
+      height: style.height,
+      radius: style.borderRadius,
+      border: style.borderTopWidth,
+    }
+  })
+  expect(focusRing).toEqual({
+    width: '20px',
+    height: '64px',
+    radius: '9999px',
+    border: '3px',
+  })
 
   await page.getByRole('checkbox', { name: 'Show stops' }).check()
   await page.getByRole('checkbox', { name: 'Disabled' }).check()
