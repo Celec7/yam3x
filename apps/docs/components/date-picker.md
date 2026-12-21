@@ -122,7 +122,7 @@ Each prop overrides the corresponding built-in locale message.
 
 ### Calendar navigation and keyboard
 
-- Arrow keys move between dates, Home and End move to the first or last day of the month, and Page Up and Page Down change months.
+- Arrow keys move between dates, Home and End move to the first or last day of the month, and Page Up and Page Down change months. Navigation buttons expose their shortcuts through `title` and `aria-keyshortcuts`.
 - Shift+M opens month selection and Shift+Y opens year selection. Option lists support roving focus and activation with Enter or Space.
 - Docked calendars keep separate month and year controls, each with its own dropdown and range arrows. Modal calendars combine month and year into one dropdown with adjacent month arrows.
 - Weekday headers use one-character labels backed by full accessible names. Dates expose complete localized names and selection state.

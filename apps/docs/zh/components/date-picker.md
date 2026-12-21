@@ -122,7 +122,7 @@ function onInvalid(raw: string) {
 
 ### 日历导航与键盘
 
-- 方向键在日期之间移动，Home 和 End 移到当月第一天或最后一天，Page Up 和 Page Down 切换月份。
+- 方向键在日期之间移动，Home 和 End 移到当月第一天或最后一天，Page Up 和 Page Down 切换月份。导航按钮通过 `title` 和 `aria-keyshortcuts` 暴露快捷键。
 - Shift+M 打开月份选择，Shift+Y 打开年份选择。选项列表支持漫游焦点，并可用 Enter 或 Space 激活。
 - 停靠式日历将月份和年份控件分为两组，各自带下拉和前后切换箭头。模态日历把月份和年份合并为一个下拉，旁边保留月份切换箭头。
 - 星期标题使用单字符缩写，完整星期名称保留为无障碍名称。日期提供完整的本地化名称和选择状态。

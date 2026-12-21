@@ -1072,3 +1072,29 @@ test.describe('Date picker', () => {
       .toBe(12)
   })
 })
+
+test('docked range fields apply the compact 480px micro-adaptation while keeping usable targets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/components/date-picker')
+  await selectM3Option(page, page.getByLabel('Selection'), 'range')
+  await selectM3Option(page, page.getByLabel('Mode'), 'docked')
+  const fields = page.locator('.yam3x-date-picker__range-field input')
+  await expect(fields).toHaveCount(2)
+  const geometry = await fields.evaluateAll((elements) =>
+    elements.map((element) => {
+      const style = getComputedStyle(element)
+      const box = element.getBoundingClientRect()
+      return {
+        fontSize: style.fontSize,
+        paddingLeft: style.paddingLeft,
+        height: box.height,
+        width: box.width,
+      }
+    }),
+  )
+  expect(geometry.every((item) => item.fontSize === '14px')).toBe(true)
+  expect(geometry.every((item) => item.paddingLeft === '8px')).toBe(true)
+  expect(geometry.every((item) => item.height >= 48 && item.width > 0)).toBe(true)
+})

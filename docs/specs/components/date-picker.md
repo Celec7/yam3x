@@ -28,7 +28,8 @@ This guide covers Material date pickers with docked or modal presentation, singl
 ### Appearance and accessibility
 
 - Preserve the relationships among month and year controls, weekday headings, calendar grid, and confirmation actions shown in the [docked and modal anatomy figures](https://m3.material.io/components/date-pickers/specs).
-- Keep keyboard movement and selection available throughout the calendar. Expose a complete localized date name and selection state; follow the published target-size and contrast requirements in [Date picker accessibility](https://m3.material.io/components/date-pickers/accessibility).
+- Keep keyboard movement and selection available throughout the calendar. Expose a complete localized date name and selection state; follow the published target-size and contrast requirements in [Date picker accessibility](https://m3.material.io/components/date-pickers/accessibility). Navigation buttons expose their keyboard shortcuts through native `title` and `aria-keyshortcuts`; weekday headings expose the full localized name as title/accessible name.
+- The official docked measurements conflict internally (token height 456dp vs measurement figure 460dp) and the modal action visible height (36/40dp) conflicts with the 48dp target requirement. This project keeps 48dp visible text actions/targets and dynamic surface heights, accepting the resulting small height difference rather than shrinking targets.
 
 ## Project decisions
 
@@ -39,3 +40,4 @@ The choices below are project-defined.
 - At 480 px and below, range inputs reduce inline padding and use 14 px text to keep both endpoints usable. This is a project micro-adaptation, not a Material breakpoint.
 - A standalone date input is a separate [project extension](date-input.md), not a new Material date-picker variant.
 - `date-picker.behavior.locale-draft`: A language change preserves the provisional date selection, current view, and focused date. Parse pending text using its editing language, independently for each range endpoint, so translating the UI cannot reinterpret the date. Reformat untouched values and start a fresh language context after clearing.
+- Navigation shortcut hints use native `title` plus `aria-keyshortcuts` as a project implementation of the official affordance guidance; a custom tooltip/hint description is not added.
