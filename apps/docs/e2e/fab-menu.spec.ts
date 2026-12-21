@@ -59,7 +59,7 @@ test('compound FAB menu demo opens, selects an action, and restores trigger focu
         }
       ).__compoundFabMenuSamples ?? [],
   )
-  expect(samples.some(({ width }) => width > 56 && width < 80)).toBe(true)
+  expect(samples.every(({ width }) => Math.abs(width - 80) <= 1)).toBe(true)
   const opensDown = await menu.evaluate((element) =>
     element.classList.contains('yam3x-floating-action-button-menu__panel--opening-down'),
   )
@@ -71,7 +71,7 @@ test('compound FAB menu demo opens, selects an action, and restores trigger focu
   const after = await trigger.boundingBox()
   expect(before).not.toBeNull()
   expect(after).not.toBeNull()
-  expect(after!.width).toBeCloseTo(56, 0)
+  expect(after!.width).toBeCloseTo(80, 0)
   expect(Math.abs(before!.y - after!.y)).toBeLessThanOrEqual(1)
 
   await actions.nth(1).click()
@@ -220,6 +220,7 @@ test('FAB menu close button uses the 20px icon while closed triggers keep their 
 test('FAB menu presents pill stacks and baseline Web menus with distinct spacing', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 })
   await page.goto('/components/fab-menu')
   const trigger = page.getByRole('button', { name: 'Create', exact: true })
   await trigger.click()
@@ -247,10 +248,17 @@ test('FAB menu presents pill stacks and baseline Web menus with distinct spacing
   await expect(pillAction).not.toHaveCSS('box-shadow', 'none')
   await trigger.click()
   await selectM3Option(page, page.getByLabel('FAB menu presentation'), 'web-menu')
+  const triggerBefore = (await trigger.boundingBox())!
   await trigger.click()
   const webMenu = page.getByRole('menu')
   const webAction = page.getByRole('menuitem', { name: 'Take photo' })
   await expect(webMenu).toHaveClass(/panel--web-menu/)
+  await expect(trigger).not.toHaveAttribute('aria-pressed')
+  const triggerAfter = (await trigger.boundingBox())!
+  expect(triggerAfter.width).toBeCloseTo(triggerBefore.width, 0)
+  expect(triggerAfter.height).toBeCloseTo(triggerBefore.height, 0)
+  const menuBox = (await webMenu.boundingBox())!
+  expect(menuBox.y).toBeGreaterThanOrEqual(triggerAfter.y + triggerAfter.height)
   await expect(webMenu).toHaveCSS('gap', '0px')
   await expect(webMenu).toHaveCSS('min-width', '112px')
   await expect(webMenu).toHaveCSS('border-top-left-radius', '4px')

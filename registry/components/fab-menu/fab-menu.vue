@@ -324,7 +324,8 @@ async function updatePosition() {
   const availableBelow = viewportBottom - triggerRect.bottom - windowMargin
   const itemsFittingAbove = countFittingItems([...itemHeights].reverse(), availableAbove)
   const opensDown =
-    props.presentation === 'pill-stack' && itemsFittingAbove < 2 && availableBelow > 0
+    props.presentation === 'web-menu' ||
+    (props.presentation === 'pill-stack' && itemsFittingAbove < 2 && availableBelow > 0)
   const placement = opensDown
     ? props.horizontalAlignment === 'start'
       ? 'bottom-start'
@@ -469,6 +470,7 @@ defineExpose({ open: () => requestExpanded(true), close: () => requestExpanded(f
       class="yam3x-fab-menu__trigger"
       :size="triggerSize"
       :variant="variant"
+      :menu-trigger="presentation === 'web-menu'"
       :disabled="disabled"
       data-fab-menu-trigger
       :aria-label="actionMessages.moreActions"

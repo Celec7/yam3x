@@ -15,8 +15,9 @@ const props = withDefaults(
     variant?: ToggleFloatingActionButtonVariant
     disabled?: boolean
     type?: 'button' | 'submit' | 'reset'
+    menuTrigger?: boolean
   }>(),
-  { size: 'default', variant: 'primary', disabled: false, type: 'button' },
+  { size: 'default', variant: 'primary', disabled: false, type: 'button', menuTrigger: false },
 )
 const checked = defineModel<boolean>('checked', { default: false })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
@@ -86,7 +87,13 @@ function animateProgress(target: number) {
   }
   frame = requestAnimationFrame(tick)
 }
-watch(checked, (value) => animateProgress(value ? 1 : 0))
+watch(checked, (value) => {
+  if (props.menuTrigger) {
+    progress.value = 0
+    return
+  }
+  animateProgress(value ? 1 : 0)
+})
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 
 const sizePixels: Record<ToggleFloatingActionButtonSize, number> = {
@@ -101,11 +108,13 @@ const iconPixels: Record<ToggleFloatingActionButtonSize, number> = {
 }
 const dimensions = computed(() => {
   const from = sizePixels[props.size]
+  if (props.menuTrigger) return from
   const to = 56
   return from + (to - from) * progress.value
 })
 const radius = computed(() => {
   const from = ({ default: 16, medium: 24, large: 28 } as const)[props.size]
+  if (props.menuTrigger) return from
   return from + (28 - from) * progress.value
 })
 const buttonStyle = computed(() => ({
@@ -114,13 +123,17 @@ const buttonStyle = computed(() => ({
   height: `${dimensions.value}px`,
   minHeight: `${dimensions.value}px`,
   borderRadius: `${radius.value}px`,
-  '--yam3x-toggle-fab-anchor-shift': `${-((sizePixels[props.size] - 56) * progress.value)}px`,
+  '--yam3x-toggle-fab-anchor-shift': props.menuTrigger
+    ? '0px'
+    : `${-((sizePixels[props.size] - 56) * progress.value)}px`,
   '--yam3x-toggle-fab-icon-size': `${
-    iconPixels[props.size] + (20 - iconPixels[props.size]) * progress.value
+    props.menuTrigger
+      ? iconPixels[props.size]
+      : iconPixels[props.size] + (20 - iconPixels[props.size]) * progress.value
   }px`,
 }))
 const variant = computed<ToggleFabVariant>(() =>
-  checked.value ? props.variant : `${props.variant}-container`,
+  checked.value && !props.menuTrigger ? props.variant : `${props.variant}-container`,
 )
 function onClick(event: MouseEvent) {
   if (props.disabled) return
@@ -145,7 +158,7 @@ defineExpose({ element: computed(() => button.value?.$el ?? null) })
     :type="type"
     :aria-disabled="disabled || undefined"
     :tabindex="disabled ? -1 : undefined"
-    :aria-pressed="checked"
+    :aria-pressed="menuTrigger ? undefined : checked"
     @click="onClick"
   >
     <slot

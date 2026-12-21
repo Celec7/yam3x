@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useComponentLocale } from '../localization/context'
-import { autoUpdate, computePosition, offset, shift, size } from '@floating-ui/dom'
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom'
 import {
   computed,
   nextTick,
@@ -249,7 +249,8 @@ async function updatePosition() {
   const availableAbove = triggerRect.top - viewportTop - windowMargin
   const availableBelow = viewportBottom - triggerRect.bottom - windowMargin
   const itemsFittingAbove = countFittingItems([...itemHeights].reverse(), availableAbove)
-  const opensDown = itemsFittingAbove < 2 && availableBelow > 0
+  const opensDown =
+    props.presentation === 'web-menu' || (itemsFittingAbove < 2 && availableBelow > 0)
   const placement = opensDown
     ? props.horizontalAlignment === 'start'
       ? 'bottom-start'
@@ -266,6 +267,7 @@ async function updatePosition() {
     placement,
     middleware: [
       offset(props.presentation === 'pill-stack' ? 8 : 4),
+      ...(props.presentation === 'web-menu' ? [flip({ padding: windowMargin })] : []),
       shift({ padding: windowMargin }),
       size({
         padding: windowMargin,
@@ -370,6 +372,7 @@ const triggerProps = computed(() => ({
   'aria-expanded': expanded.value,
   'aria-controls': menuId,
   'data-fab-menu-trigger': '',
+  ...(props.presentation === 'web-menu' ? { menuTrigger: true } : {}),
   onKeydown: onTriggerKeydown,
 }))
 defineExpose({ open: () => requestExpanded(true), close: () => requestExpanded(false), toggle })

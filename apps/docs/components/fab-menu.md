@@ -124,7 +124,7 @@ const expanded = ref(false)
 ### Placement and responsive
 
 - The pill stack opens above by default. It opens below only when fewer than two actions fit above and there is space below; exactly two fitting actions keep it above. Placement recalculates as the page scrolls.
-- `presentation` chooses `pill-stack` or `web-menu`. This is a project decision; the layout does not switch automatically by viewport size.
+- `presentation` chooses `pill-stack` or `web-menu`. This is a project decision; the layout does not switch automatically by viewport size. The Web menu keeps the trigger's FAB appearance without a close-button morph or `aria-pressed`, opens below the trigger by default (4 px gap), and flips near viewport edges.
 - `horizontal-alignment` defaults to `end`; `start` and `center` are project positioning options.
 - The popup is teleported to `body`, mirrors the document direction, and receives System tokens from the nearest `[data-theme]` ancestor.
 - The popup reserves a 16px window margin, increased to 24px at 1200px and wider. This component-specific rule is a project decision.
