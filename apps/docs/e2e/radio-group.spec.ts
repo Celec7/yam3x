@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/components/radio-group')
@@ -510,6 +510,65 @@ test('selected, disabled, and invalid states use their System color roles', asyn
   const disabledColor = await disabledState.evaluate((element) => getComputedStyle(element).color)
   expect(disabledColor).toContain('0.38)')
   expect(disabledColor).toContain('0.2 0.203922 0.207843')
+})
+
+test('unselected radio icons use on-surface while hovered, focused, or pressed', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--md-sys-color-primary', 'rgb(101, 102, 103)')
+    document.documentElement.style.setProperty('--md-sys-color-on-surface', 'rgb(121, 122, 123)')
+    document.documentElement.style.setProperty(
+      '--md-sys-color-on-surface-variant',
+      'rgb(111, 112, 113)',
+    )
+  })
+  const stateOf = (radio: Locator) =>
+    radio
+      .locator('xpath=ancestor::div[contains(@class,"yam3x-radio-button")]')
+      .locator('.yam3x-radio-button__state')
+  const group = page.getByRole('radiogroup', { name: 'Ringtone' })
+  const selected = group.getByRole('radio', { name: 'Callisto' })
+  const unselected = group.getByRole('radio', { name: 'None' })
+  const selectedState = stateOf(selected)
+  const unselectedState = stateOf(unselected)
+
+  await expect(selectedState).toHaveCSS('color', 'rgb(101, 102, 103)')
+  await expect(unselectedState).toHaveCSS('color', 'rgb(111, 112, 113)')
+
+  await page.getByText('Callisto', { exact: true }).hover()
+  await expect(selectedState).toHaveCSS('color', 'rgb(101, 102, 103)')
+  await page.mouse.down()
+  await expect(selectedState).toHaveCSS('color', 'rgb(101, 102, 103)')
+  await page.mouse.up()
+  await page.mouse.move(0, 0)
+
+  await page.getByText('None', { exact: true }).hover()
+  await expect(unselectedState).toHaveCSS('color', 'rgb(121, 122, 123)')
+  await expect(selectedState).toHaveCSS('color', 'rgb(101, 102, 103)')
+  await page.mouse.down()
+  await expect(unselectedState).toHaveCSS('color', 'rgb(121, 122, 123)')
+  await page.mouse.up()
+  await page.mouse.move(0, 0)
+
+  const disabled = group.getByRole('radio', { name: 'Pickup (unavailable)' })
+  const disabledState = stateOf(disabled)
+  const disabledColor = await disabledState.evaluate((element) => getComputedStyle(element).color)
+  await disabled.locator('xpath=..').hover({ force: true })
+  await expect(disabledState).toHaveCSS('color', disabledColor)
+
+  const emptyGroup = page.getByRole('radiogroup', { name: 'Browser notifications' })
+  const firstOption = emptyGroup.getByRole('radio', { name: 'On' })
+  await emptyGroup.evaluate((root) => {
+    const before = document.createElement('button')
+    before.textContent = 'before empty group'
+    root.before(before)
+    before.focus()
+  })
+  await page.keyboard.press('Tab')
+  await expect(firstOption).toBeFocused()
+  await expect(firstOption).not.toBeChecked()
+  await expect(stateOf(firstOption)).toHaveCSS('color', 'rgb(121, 122, 123)')
 })
 
 test('keyboard focus and reduced motion remain visible in forced colors', async ({ page }) => {

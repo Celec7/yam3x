@@ -14,7 +14,7 @@ Radio buttons let people choose one option from a visible set. See [Radio button
 
 ### Appearance and states
 
-- Map selected and unselected radio icons to the semantic roles in the [Radio button color specifications](https://m3.material.io/components/radio-button/specs). Keep each option label on `on-surface` across states.
+- Map selected and unselected radio icons to the semantic roles in the [Radio button color specifications](https://m3.material.io/components/radio-button/specs): selected icons use `primary` in every state, while unselected icons use `on-surface-variant` at rest and `on-surface` on hover, focus, and press. Keep each option label on `on-surface` across states.
 - Use the 20 dp icon, 40 dp state layer, and 48 dp target shown in the [Radio button anatomy and measurement figures](https://m3.material.io/components/radio-button/specs).
 
 ### Interaction and accessibility

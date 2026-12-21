@@ -187,7 +187,7 @@ Neither component exposes instance methods.
 
 No public component-specific CSS custom properties exist. The components map shared System roles, so theme them at a `--md-sys-color-*`, typescale, motion, or density root.
 
-The option uses a 20px icon, a 40px state layer, and a 48px target; focus draws a 44px `secondary` ring with a 3px stroke. Selected and unselected icons map to `primary` and `on-surface-variant`, error options to `error`, and labels to Body Large with Body Medium descriptions. The group label uses Title Small and its description Body Medium.
+The option uses a 20px icon, a 40px state layer, and a 48px target; focus draws a 44px `secondary` ring with a 3px stroke. Selected icons use `primary` in every state; unselected icons use `on-surface-variant` at rest and `on-surface` on hover, focus, and press. Error options use `error`, labels use Body Large, and descriptions use Body Medium. The group label uses Title Small and its description uses Body Medium.
 
 ## Material references
 

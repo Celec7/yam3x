@@ -151,6 +151,7 @@ function onLabelPointerDown(event: PointerEvent): void {
   --_yam3x-radio-description-padding: calc(8px * var(--md-sys-density-spacing-scale, 1));
   --_yam3x-radio-icon-selected-color: var(--_yam3x-radio-color-primary);
   --_yam3x-radio-icon-unselected-color: var(--_yam3x-radio-color-on-surface-variant);
+  --_yam3x-radio-icon-unselected-active-color: var(--_yam3x-radio-color-on-surface);
   --_yam3x-radio-hover-selected-state-layer-color: var(--_yam3x-radio-color-primary);
   --_yam3x-radio-hover-unselected-state-layer-color: var(--_yam3x-radio-color-on-surface);
   --_yam3x-radio-focus-selected-state-layer-color: var(--_yam3x-radio-color-primary);
@@ -303,6 +304,23 @@ function onLabelPointerDown(event: PointerEvent): void {
     .yam3x-radio-button__input:focus-visible
   ) {
   --yam3x-state-layer-color: var(--_yam3x-radio-error-state-color);
+}
+.yam3x-radio-button[data-state='unselected']:not([data-disabled]):not([data-invalid='true'])
+  .yam3x-radio-button__label:hover
+  .yam3x-radio-button__state,
+.yam3x-radio-button[data-state='unselected']:not([data-disabled]):not([data-invalid='true'])
+  .yam3x-radio-button__target:active
+  .yam3x-radio-button__state,
+.yam3x-radio-button[data-state='unselected']:not([data-disabled]):not([data-invalid='true'])
+  .yam3x-radio-button__target[data-yam3x-pressed]
+  .yam3x-radio-button__state,
+.yam3x-radio-button[data-state='unselected']:not([data-disabled]):not([data-invalid='true'])
+  .yam3x-radio-button__label:active
+  .yam3x-radio-button__state,
+.yam3x-radio-button[data-state='unselected']:not([data-disabled]):not([data-invalid='true'])
+  .yam3x-radio-button__input:focus-visible
+  ~ .yam3x-radio-button__state {
+  color: var(--_yam3x-radio-icon-unselected-active-color);
 }
 .yam3x-radio-button__target:hover .yam3x-radio-button__state::after,
 .yam3x-radio-button__label:hover .yam3x-radio-button__state::after {

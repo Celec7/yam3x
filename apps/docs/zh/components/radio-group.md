@@ -187,7 +187,7 @@ const layout = ref<string | null>(null)
 
 没有公开的组件级 CSS 自定义属性。组件映射共享 System 角色，请在 `--md-sys-color-*`、字阶、动效或密度根节点设置主题。
 
-选项使用 20px 图标、40px 状态层和 48px 目标区域；焦点绘制 44px 的 `secondary` 圆环，描边 3px。选中与未选中图标映射到 `primary` 和 `on-surface-variant`，错误选项使用 `error`，标签使用 Body Large，说明使用 Body Medium。分组标签使用 Title Small，其说明使用 Body Medium。
+选项使用 20px 图标、40px 状态层和 48px 目标区域；焦点绘制 44px 的 `secondary` 圆环，描边 3px。选中图标在所有状态使用 `primary`；未选中图标在静止状态使用 `on-surface-variant`，在悬停、聚焦和按下时使用 `on-surface`。错误选项使用 `error`，标签使用 Body Large，说明使用 Body Medium。分组标签使用 Title Small，其说明使用 Body Medium。
 
 ## Material 参考
 
