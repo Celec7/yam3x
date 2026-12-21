@@ -150,7 +150,7 @@ function save(): void {
 ### 键盘
 
 - Tab 在两个按钮之间移动；Space 或 Enter 激活当前聚焦的按钮。
-- 只有主按钮发出 `click`；尾随按钮打开和关闭菜单或弹层。
+- 只有主按钮发出 `click`；尾随按钮打开和关闭菜单或弹层。尾随箭头始终使用展开/收起图标，打开时向内旋转（LTR 180°，RTL -180°）。
 - 由 `items` 打开的菜单遵循 [Menu](/zh/components/menu) 的键盘行为：方向键在项目间移动，Space 或 Enter 选择，Escape 关闭菜单。
 - Space 与 Enter 只激活聚焦的按钮，因此禁用其中一个按钮不会影响另一个。
 

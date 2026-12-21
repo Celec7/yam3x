@@ -139,11 +139,14 @@ test('morphs inner corners and centers the open chevron', async ({ page }) => {
   await page.mouse.move(0, 0)
   await expect(primary).toHaveCSS('border-top-right-radius', '4px')
   await expect(group).toHaveCSS('column-gap', '2px')
+  const chevron = more.locator('.yam3x-split-button__chevron')
+  await expect
+    .poll(() =>
+      chevron.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration)),
+    )
+    .toBeGreaterThan(0)
   await more.click()
-  await expect(more.locator('.yam3x-split-button__chevron')).toHaveCSS(
-    'transform',
-    'matrix(-1, 0, 0, -1, 0, 0)',
-  )
+  await expect(chevron).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)')
 })
 
 test('mirrors the controls in RTL while keeping primary-first keyboard order', async ({ page }) => {

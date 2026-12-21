@@ -191,7 +191,7 @@ defineExpose({ root })
     calc(var(--_yam3x-split-button-control-height) / 2)
   );
 }
-.yam3x-split-button__chevron {
+.yam3x-split-button :deep(.yam3x-split-button__chevron) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -200,11 +200,11 @@ defineExpose({ root })
   transition: transform var(--_yam3x-split-button-motion-duration-short)
     var(--_yam3x-split-button-motion-easing-standard);
 }
-.yam3x-split-button__chevron svg {
+.yam3x-split-button :deep(.yam3x-split-button__chevron svg) {
   display: block;
   fill: currentColor;
 }
-.yam3x-split-button__chevron .yam3x-icon {
+.yam3x-split-button :deep(.yam3x-split-button__chevron .yam3x-icon) {
   display: block;
   inline-size: var(--_yam3x-icon-button-icon-size);
   block-size: var(--_yam3x-icon-button-icon-size);
@@ -215,8 +215,17 @@ defineExpose({ root })
   .yam3x-split-button__chevron {
   transform: rotate(180deg);
 }
-@media (prefers-reduced-motion: reduce) {
+[dir='rtl']
+  .yam3x-split-button
+  :deep(.yam3x-split-button__menu[aria-expanded='true'])
+  .yam3x-split-button__chevron,
+[dir='rtl'].yam3x-split-button
+  :deep(.yam3x-split-button__menu[aria-expanded='true'])
   .yam3x-split-button__chevron {
+  transform: rotate(-180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yam3x-split-button :deep(.yam3x-split-button__chevron) {
     transition: none;
   }
 }

@@ -150,7 +150,7 @@ Provide concise primary-action text with `label` or the default slot, and use `#
 ### Keyboard
 
 - Tab moves between the two segments; Space or Enter activates the focused segment.
-- Only the leading button emits `click`; the trailing button opens and closes the menu or popup.
+- Only the leading button emits `click`; the trailing button opens and closes the menu or popup. The trailing chevron always uses expand/collapse and rotates inward on open (180° LTR, -180° RTL).
 - A menu opened from `items` follows [Menu](/components/menu) keyboard behavior: arrows move between items, Space or Enter selects, and Escape closes the menu.
 - Space and Enter activate only the focused segment, so a disabled segment does not block the other one.
 
