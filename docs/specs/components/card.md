@@ -31,3 +31,6 @@ The following are project decisions.
 - Passive cards use a neutral container so the component does not imply article semantics. Wrap one in `<article>` when the surrounding content needs that meaning.
 - Cards support vertical, horizontal, and inline layouts beyond the Material vertical card.
 - A disabled actionable card may keep a focus stop so users can discover the unavailable action. Use this only when that discovery helps.
+- Card implements the visual surface and state treatment only. Swipe, expand, pick-up, drag gestures, and collection management are app-owned; the component exposes `data-dragged` for the official dragged state styling (16% state layer and raised elevation) when an app controls a drag gesture.
+- Slotted icons are consumer content. Material card icons use the `primary` color and 24 dp size; the component does not recolor arbitrary slotted elements.
+- Official card elevation token rows are blank; the component uses elevation level1 for resting Elevated, level2 for hovered/dragged Elevated, level0 for Filled/Outlined resting, and level1 for Filled/Outlined hovered/dragged, matching the state figures qualitatively.

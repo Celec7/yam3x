@@ -121,6 +121,68 @@ test('disabledInteractive cards keep focus with native button and link semantics
   await expect(page).toHaveURL('/components/card')
 })
 
+test('disabled cards use official opacity and dragged state exposes the 16% layer and elevation', async ({
+  page,
+}) => {
+  await page.goto('/components/card')
+  const disabled = page.getByRole('button', { name: 'Processing', exact: true })
+  const disabledColors = await disabled.evaluate((element) => {
+    const probe = document.createElement('div')
+    probe.style.color = 'color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)'
+    probe.style.backgroundColor =
+      'color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)'
+    document.body.append(probe)
+    const expected = getComputedStyle(probe)
+    const style = getComputedStyle(element)
+    const result = {
+      color: style.color,
+      background: style.backgroundColor,
+      expectedColor: expected.color,
+      expectedBackground: expected.backgroundColor,
+    }
+    probe.remove()
+    return result
+  })
+  expect(disabledColors.color).toBe(disabledColors.expectedColor)
+  expect(disabledColors.background).toBe(disabledColors.expectedBackground)
+
+  const actionable = page.getByRole('button', { name: 'Open reading plan', exact: true })
+  await actionable.evaluate((element) => element.setAttribute('data-dragged', ''))
+  await expect
+    .poll(() => actionable.evaluate((element) => getComputedStyle(element, '::after').opacity))
+    .toBe('0.16')
+  await expect(actionable).not.toHaveCSS('box-shadow', 'none')
+  await actionable.evaluate((element) => element.removeAttribute('data-dragged'))
+  await expect
+    .poll(() => actionable.evaluate((element) => getComputedStyle(element, '::after').opacity))
+    .toBe('0')
+
+  // card.media: mixed direct media + text keeps text padding while media fills the edge.
+  const defaultSlot = page
+    .locator('.yam3x-demo .yam3x-card--filled')
+    .first()
+    .locator('.yam3x-card__content')
+  await defaultSlot.evaluate((element) => {
+    const media = document.createElement('img')
+    media.alt = ''
+    media.src = '/avatar-example.svg'
+    element.prepend(media)
+  })
+  await expect(defaultSlot).toHaveCSS('padding', '16px')
+  const mediaMargins = await defaultSlot.locator('img').evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { left: style.marginLeft, top: style.marginTop }
+  })
+  expect(mediaMargins).toEqual({ left: '-16px', top: '-16px' })
+
+  // card.layout: horizontal header spacing mirrors in RTL.
+  const horizontal = page.locator('.yam3x-demo .yam3x-card--horizontal')
+  await horizontal.evaluate((element) => element.setAttribute('dir', 'rtl'))
+  const header = horizontal.locator('.yam3x-card__header')
+  await expect(header).toHaveCSS('margin-right', '16px')
+  await expect(header).toHaveCSS('margin-left', '0px')
+})
+
 test('actionable cards retain native submit, reset, name, and value form behavior', async ({
   page,
 }) => {

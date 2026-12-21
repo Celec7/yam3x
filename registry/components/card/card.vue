@@ -141,8 +141,20 @@ function activate(event: MouseEvent) {
   flex: 1 1 auto;
   min-width: 0;
 }
-.yam3x-card:not(.yam3x-card--has-named-content) .yam3x-card__content:not(:has(> img, > video)) {
+.yam3x-card:not(.yam3x-card--has-named-content) .yam3x-card__content {
   padding: var(--yam3x-card-padding, var(--_yam3x-card-padding));
+}
+.yam3x-card:not(.yam3x-card--has-named-content) .yam3x-card__content > :is(img, video) {
+  display: block;
+  width: calc(100% + 2 * var(--yam3x-card-padding, var(--_yam3x-card-padding)));
+  max-width: none;
+  margin-inline: calc(-1 * var(--yam3x-card-padding, var(--_yam3x-card-padding)));
+}
+.yam3x-card:not(.yam3x-card--has-named-content) .yam3x-card__content > :is(img, video):first-child {
+  margin-block-start: calc(-1 * var(--yam3x-card-padding, var(--_yam3x-card-padding)));
+}
+.yam3x-card:not(.yam3x-card--has-named-content) .yam3x-card__content > :is(img, video):last-child {
+  margin-block-end: calc(-1 * var(--yam3x-card-padding, var(--_yam3x-card-padding)));
 }
 .yam3x-card--vertical .yam3x-card__header,
 .yam3x-card--vertical .yam3x-card__actions,
@@ -158,16 +170,15 @@ function activate(event: MouseEvent) {
     :has(.yam3x-card__header > img, .yam3x-card__header > video)
   )
   .yam3x-card__header {
-  margin: var(--yam3x-card-padding, var(--_yam3x-card-padding))
-    var(--yam3x-card-padding, var(--_yam3x-card-padding)) 0;
+  margin-block-start: var(--yam3x-card-padding, var(--_yam3x-card-padding));
+  margin-inline: var(--yam3x-card-padding, var(--_yam3x-card-padding));
 }
 .yam3x-card--horizontal.yam3x-card--has-header:not(
     :has(.yam3x-card__header > img, .yam3x-card__header > video)
   )
   .yam3x-card__header {
-  margin: var(--yam3x-card-padding, var(--_yam3x-card-padding)) 0
-    var(--yam3x-card-padding, var(--_yam3x-card-padding))
-    var(--yam3x-card-padding, var(--_yam3x-card-padding));
+  margin-block: var(--yam3x-card-padding, var(--_yam3x-card-padding));
+  margin-inline-start: var(--yam3x-card-padding, var(--_yam3x-card-padding));
 }
 .yam3x-card__header:has(> img, > video) {
   overflow: hidden;
@@ -286,16 +297,19 @@ function activate(event: MouseEvent) {
   --_yam3x-card-hover-elevation: var(--_yam3x-card-elevation-level1);
   --_yam3x-card-focus-elevation: var(--_yam3x-card-elevation-level0);
   --_yam3x-card-pressed-elevation: var(--_yam3x-card-elevation-level0);
+  --_yam3x-card-dragged-elevation: var(--_yam3x-card-elevation-level1);
 }
 .yam3x-card--elevated.yam3x-card--actionable {
   --_yam3x-card-hover-elevation: var(--_yam3x-card-elevation-level2);
   --_yam3x-card-focus-elevation: var(--_yam3x-card-elevation-level1);
   --_yam3x-card-pressed-elevation: var(--_yam3x-card-elevation-level1);
+  --_yam3x-card-dragged-elevation: var(--_yam3x-card-elevation-level2);
 }
 .yam3x-card--outlined.yam3x-card--actionable {
   --_yam3x-card-hover-elevation: var(--_yam3x-card-elevation-level1);
   --_yam3x-card-focus-elevation: var(--_yam3x-card-elevation-level0);
   --_yam3x-card-pressed-elevation: var(--_yam3x-card-elevation-level0);
+  --_yam3x-card-dragged-elevation: var(--_yam3x-card-elevation-level1);
 }
 .yam3x-card--actionable {
   --yam3x-ripple-color: var(--_yam3x-card-pressed-layer, var(--_yam3x-card-on-surface));
@@ -326,6 +340,19 @@ function activate(event: MouseEvent) {
   color: var(--_yam3x-card-pressed-text);
   box-shadow: var(--_yam3x-card-pressed-elevation);
   --md-sys-state-pressed-opacity: var(--_yam3x-card-pressed-opacity);
+}
+.yam3x-card--actionable[data-dragged]::after {
+  background: var(--_yam3x-card-dragged-layer, var(--_yam3x-card-on-surface));
+}
+.yam3x-card--actionable[data-dragged]:not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--_yam3x-card-dragged-elevation);
+  --md-sys-state-dragged-opacity: 16%;
+}
+.yam3x-card--actionable[data-dragged]:not(:disabled, [aria-disabled='true'])::after {
+  opacity: var(--md-sys-state-dragged-opacity);
+}
+.yam3x-card--outlined.yam3x-card--actionable[data-dragged]:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--_yam3x-card-outline-variant);
 }
 .yam3x-card--actionable:focus-visible {
   outline: 3px solid var(--_yam3x-card-focus-indicator);
@@ -365,13 +392,10 @@ function activate(event: MouseEvent) {
   --yam3x-elevation-color: var(--_yam3x-card-disabled-shadow-color);
   --_yam3x-card-disabled-text-color: var(
     --_yam3x-card-filled-disabled-text-color,
-    var(--_yam3x-card-disabled-text-color, var(--_yam3x-card-on-surface))
+    var(--_yam3x-card-on-surface)
   );
-  --_yam3x-card-disabled-text-opacity: var(
-    --_yam3x-card-filled-disabled-text-opacity,
-    var(--_yam3x-card-disabled-text-opacity, 38%)
-  );
-  background: color-mix(in srgb, var(--_yam3x-card-surface-variant) 38%, transparent);
+  --_yam3x-card-disabled-text-opacity: var(--_yam3x-card-filled-disabled-text-opacity, 38%);
+  background: color-mix(in srgb, var(--_yam3x-card-on-surface) 38%, transparent);
   box-shadow: none;
 }
 .yam3x-card--elevated.yam3x-card--actionable:is(:disabled, [aria-disabled='true']) {
@@ -387,12 +411,9 @@ function activate(event: MouseEvent) {
   --yam3x-elevation-color: var(--_yam3x-card-disabled-shadow-color);
   --_yam3x-card-disabled-text-color: var(
     --_yam3x-card-elevated-disabled-text-color,
-    var(--_yam3x-card-disabled-text-color, var(--_yam3x-card-on-surface))
+    var(--_yam3x-card-on-surface)
   );
-  --_yam3x-card-disabled-text-opacity: var(
-    --_yam3x-card-elevated-disabled-text-opacity,
-    var(--_yam3x-card-disabled-text-opacity, 38%)
-  );
+  --_yam3x-card-disabled-text-opacity: var(--_yam3x-card-elevated-disabled-text-opacity, 38%);
   background: color-mix(in srgb, var(--_yam3x-card-surface) 38%, transparent);
   box-shadow: var(
     --_yam3x-card-elevated-disabled-container-elevation,
@@ -417,12 +438,9 @@ function activate(event: MouseEvent) {
   --yam3x-elevation-color: var(--_yam3x-card-disabled-shadow-color);
   --_yam3x-card-disabled-text-color: var(
     --_yam3x-card-outlined-disabled-text-color,
-    var(--_yam3x-card-disabled-text-color, var(--_yam3x-card-on-surface))
+    var(--_yam3x-card-on-surface)
   );
-  --_yam3x-card-disabled-text-opacity: var(
-    --_yam3x-card-outlined-disabled-text-opacity,
-    var(--_yam3x-card-disabled-text-opacity, 38%)
-  );
+  --_yam3x-card-disabled-text-opacity: var(--_yam3x-card-outlined-disabled-text-opacity, 38%);
   box-shadow: none;
   background: transparent;
   border-color: color-mix(in srgb, var(--_yam3x-card-outline) 12%, transparent);

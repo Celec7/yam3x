@@ -99,6 +99,7 @@ function openPlan() {
 
 - Only actionable cards receive pointer and keyboard activation and a focus stop. A passive card emits no `click` event and shows no activation feedback.
 - Actionable cards use one shared state layer at the System hover, focus, and pressed opacities. Focus is a 3 px Secondary ring with a 2 px offset.
+- Set `data-dragged` on an actionable card while an app-owned drag gesture is active to show the official 16% dragged layer and raised state elevation. Swipe, expand, pick-up, and collection gestures remain app-owned.
 - Card does not intercept Enter or Space; native button activation applies. A link card keeps native link behavior, including modifier-key opening.
 
 ### Disabled states
@@ -164,7 +165,7 @@ Card exposes no instance methods.
 
 ## Styling
 
-Card exposes two project-defined custom properties. Variant colors, elevation, outline, state layer, and focus ring use shared Material roles and remain component-owned.
+Card exposes two project-defined custom properties. Variant colors, elevation, outline, state layer, and focus ring use shared Material roles and remain component-owned. Slotted icons are consumer content; use the Material `primary` color and 24 px size for card icons. Official card elevation token rows are blank, so resting/hover/dragged elevation levels follow the state figures as a documented project choice.
 
 | Property               | Default              | Use                                            |
 | ---------------------- | -------------------- | ---------------------------------------------- |
