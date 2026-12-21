@@ -221,7 +221,7 @@ defineExpose({ show: controller.show, hide: controller.hide })
   --_yam3x-rich-tooltip-elevation: var(
     --yam3x-rich-tooltip-elevation,
     var(
-      --md-sys-elevation-level3,
+      --md-sys-elevation-level2,
       0 4px 8px 3px rgb(29 27 32 / 0.08),
       0 1px 3px rgb(29 27 32 / 0.16)
     )

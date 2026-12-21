@@ -122,9 +122,9 @@ defineExpose({ show: controller.show, hide: controller.hide })
 <style scoped>
 .yam3x-tooltip__surface {
   --_yam3x-tooltip-min-width: 40px;
-  --_yam3x-tooltip-max-width: var(--yam3x-tooltip-max-width, 200px);
+  --_yam3x-tooltip-max-width: var(--yam3x-tooltip-max-width, 320px);
   --_yam3x-tooltip-min-height: 24px;
-  --_yam3x-tooltip-max-height: calc(100dvh - 16px);
+  --_yam3x-tooltip-max-height: calc(56px * var(--md-sys-density-spacing-scale, 1));
   --_yam3x-tooltip-padding-block: calc(4px * var(--md-sys-density-spacing-scale, 1));
   --_yam3x-tooltip-padding-inline: calc(8px * var(--md-sys-density-spacing-scale, 1));
   --_yam3x-tooltip-shape: var(--yam3x-tooltip-shape, var(--md-sys-shape-corner-extra-small, 4px));

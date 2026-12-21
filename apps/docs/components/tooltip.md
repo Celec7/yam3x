@@ -109,7 +109,7 @@ const open = ref(false)
 
 ### Content guidance
 
-- Plain tooltips briefly describe a UI element. Avoid wrapping text to multiple lines or including many pieces of information. Content that exceeds the viewport-safe height scrolls instead of being clipped.
+- Plain tooltips briefly describe a UI element. Avoid wrapping text to multiple lines or including many pieces of information. Plain tooltips cap at 56px height and scroll internally when content exceeds it; rich tooltips are bounded to the viewport and scroll if needed.
 - Keep rich tooltip subheads brief, ideally to one line. Use up to two text buttons, keep them side by side, and do not hide critical information in a tooltip.
 
 ## API
@@ -201,12 +201,12 @@ Tooltip styles map Material roles and type styles through component-owned tokens
 | `--yam3x-tooltip-container-color`            | Plain container       | System `inverse-surface`       |
 | `--yam3x-tooltip-supporting-text-color`      | Plain supporting text | System `inverse-on-surface`    |
 | `--yam3x-tooltip-shape`                      | Plain container       | System `corner-extra-small`    |
-| `--yam3x-tooltip-max-width`                  | Plain container       | 200px, limited by the viewport |
+| `--yam3x-tooltip-max-width`                  | Plain container       | 320px, limited by the viewport |
 | `--yam3x-rich-tooltip-container-color`       | Rich container        | System `surface-container`     |
 | `--yam3x-rich-tooltip-supporting-text-color` | Rich supporting text  | System `on-surface-variant`    |
 | `--yam3x-rich-tooltip-subhead-color`         | Rich subhead          | System `on-surface-variant`    |
 | `--yam3x-rich-tooltip-shape`                 | Rich container        | System `corner-medium`         |
-| `--yam3x-rich-tooltip-elevation`             | Rich container shadow | System elevation level 3       |
+| `--yam3x-rich-tooltip-elevation`             | Rich container shadow | System elevation level 2       |
 | `--yam3x-rich-tooltip-max-width`             | Rich container        | 320px, limited by the viewport |
 
 :::

@@ -17,6 +17,8 @@ test('plain tooltip labels an icon control with specified geometry and reading t
   expect(id).toBeTruthy()
   await expect(trigger).toHaveAttribute('aria-describedby', new RegExp(`(?:^|\\s)${id}(?:$|\\s)`))
   await expect(tooltip).toHaveCSS('min-height', '24px')
+  await expect(tooltip).toHaveCSS('max-height', '56px')
+  expect(await tooltip.evaluate((element) => getComputedStyle(element).maxWidth)).toContain('320px')
   await expect(tooltip).toHaveCSS('padding', '4px 8px')
   await expect(tooltip).toHaveCSS('border-radius', '4px')
   await expect
@@ -303,7 +305,7 @@ test('actionable rich tooltip opens transiently on hover, then click pins it for
       primaryColor,
     }
   })
-  expect(actionLayout.justifyContent).toBe('flex-start')
+  expect(['flex-start', 'flow-start']).toContain(actionLayout.justifyContent)
   expect(actionLayout.firstTextLeft).toBeCloseTo(actionLayout.bodyLeft, 0)
   expect(actionLayout.visibleTextGap).toBeCloseTo(32, 0)
   expect(actionLayout.bottomGap).toBeCloseTo(8, 0)

@@ -109,7 +109,7 @@ const open = ref(false)
 
 ### 内容指引
 
-- 普通 tooltip 简要描述界面元素。避免文字换行或包含过多信息；内容超过视口安全高度时可以滚动查看，不会被裁切。
+- 普通 tooltip 简要描述界面元素。避免文字换行或包含过多信息；普通 tooltip 最大高度为 56px，超出时在内部滚动，富 tooltip 受视口限制并在需要时滚动。
 - 富 tooltip 的子标题应简短，理想情况为一行。最多使用两个文字按钮，并尽量并排，不要把关键信息只放在 tooltip 中。
 
 ## API
@@ -201,12 +201,12 @@ Tooltip 样式通过组件自有 token 映射 Material 角色与文字样式。�
 | `--yam3x-tooltip-container-color`            | 普通提示容器   | System `inverse-surface`    |
 | `--yam3x-tooltip-supporting-text-color`      | 普通提示正文   | System `inverse-on-surface` |
 | `--yam3x-tooltip-shape`                      | 普通提示容器   | System `corner-extra-small` |
-| `--yam3x-tooltip-max-width`                  | 普通提示容器   | 200px，受视口宽度限制       |
+| `--yam3x-tooltip-max-width`                  | 普通提示容器   | 320px，受视口宽度限制       |
 | `--yam3x-rich-tooltip-container-color`       | 富提示容器     | System `surface-container`  |
 | `--yam3x-rich-tooltip-supporting-text-color` | 富提示正文     | System `on-surface-variant` |
 | `--yam3x-rich-tooltip-subhead-color`         | 富提示子标题   | System `on-surface-variant` |
 | `--yam3x-rich-tooltip-shape`                 | 富提示容器     | System `corner-medium`      |
-| `--yam3x-rich-tooltip-elevation`             | 富提示容器阴影 | System elevation level 3    |
+| `--yam3x-rich-tooltip-elevation`             | 富提示容器阴影 | System elevation level 2    |
 | `--yam3x-rich-tooltip-max-width`             | 富提示容器     | 320px，受视口宽度限制       |
 
 :::
