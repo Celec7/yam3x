@@ -293,7 +293,7 @@ test('matches dialog spacing, omits an empty body, centers the icon, and fades w
 test('keeps a floating label inside the scrollport and lets a teleported select receive pointer input', async ({
   page,
 }) => {
-  // form-field.geometry.label-notch
+  // form-field.geometry.label-placement
   await page.getByRole('button', { name: 'Open dialog with form controls', exact: true }).click()
   const dialog = page.getByRole('alertdialog', { name: 'Install extension' })
   await expect(dialog).toBeVisible()
@@ -305,15 +305,13 @@ test('keeps a floating label inside the scrollport and lets a teleported select 
   expect(labelBox).not.toBeNull()
   expect(labelBox!.y).toBeGreaterThanOrEqual(bodyBox!.y)
   await expect(label).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  const notch = await label.evaluate((element) => {
+  const labelPlacement = await label.evaluate((element) => {
     const field = element.closest<HTMLElement>('.yam3x-form-field')!
-    return [
-      Number.parseFloat(field.style.getPropertyValue('--_yam3x-form-field-notch-start')),
-      Number.parseFloat(field.style.getPropertyValue('--_yam3x-form-field-notch-end')),
-    ]
+    const container = field.querySelector<HTMLElement>('.yam3x-form-field__container')!
+    return element.getBoundingClientRect().top - container.getBoundingClientRect().top
   })
-  expect(notch[0]).toBeGreaterThan(0)
-  expect(notch[1]).toBeGreaterThan(notch[0]!)
+  expect(labelPlacement).toBeGreaterThanOrEqual(7.5)
+  expect(labelPlacement).toBeLessThanOrEqual(8.5)
 
   const trigger = dialog.locator('.yam3x-select__trigger')
   await dialog.focus()
@@ -336,4 +334,95 @@ test('keeps a floating label inside the scrollport and lets a teleported select 
   expect(panelZ).toBeGreaterThan(positionerZ)
   await panel.locator('.yam3x-option', { hasText: 'GitHub' }).click()
   await expect(trigger).toContainText('GitHub')
+})
+
+test('dialog follows document RTL direction for close placement and action order', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.locator('html').evaluate((element) => element.setAttribute('dir', 'rtl'))
+  await page.getByRole('button', { name: 'Open dialog with icon and project close button' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Delete workspace?' })
+  await expect(dialog).toHaveCSS('direction', 'rtl')
+  const dialogBox = (await dialog.boundingBox())!
+  const closeBox = (await dialog.getByRole('button', { name: /Close/ }).boundingBox())!
+  expect(closeBox.x).toBeLessThan(dialogBox.x + dialogBox.width / 2)
+  const cancelBox = (await dialog
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .boundingBox())!
+  const continueBox = (await dialog
+    .getByRole('button', { name: 'Continue', exact: true })
+    .boundingBox())!
+  expect(continueBox.x).toBeLessThan(cancelBox.x)
+})
+
+test('dialog stacks confirming actions above dismissive actions at narrow 200% text', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/components/dialog')
+  await page.getByRole('button', { name: 'Open dialog with icon and project close button' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Delete workspace?' })
+  await expect(dialog).toBeVisible()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  const actions = dialog.locator('.yam3x-dialog__actions')
+  await expect(actions).toHaveClass(/yam3x-dialog__actions--stacked/)
+  const cancelBox = (await dialog
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .boundingBox())!
+  const continueBox = (await dialog
+    .getByRole('button', { name: 'Continue', exact: true })
+    .boundingBox())!
+  expect(continueBox.y).toBeLessThan(cancelBox.y)
+})
+
+test('dialog plays observable enter and exit transitions', async ({ page }) => {
+  await page.evaluate(() => {
+    const events = { transition: 0, animation: 0 }
+    ;(window as unknown as { __dialogFade: typeof events }).__dialogFade = events
+    document.addEventListener(
+      'transitionstart',
+      (event) => {
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.classList.contains('yam3x-dialog__content')
+        )
+          events.transition += 1
+      },
+      true,
+    )
+    document.addEventListener(
+      'animationstart',
+      (event) => {
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.classList.contains('yam3x-dialog__content')
+        )
+          events.animation += 1
+      },
+      true,
+    )
+  })
+  await page.getByRole('button', { name: 'Open dialog', exact: true }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Save changes?' })
+  await expect(dialog).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __dialogFade: { transition: number } }).__dialogFade.transition,
+      ),
+    )
+    .toBeGreaterThan(0)
+  await page.keyboard.press('Escape')
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { __dialogFade: { animation: number } }).__dialogFade.animation,
+      ),
+    )
+    .toBeGreaterThan(0)
+  await expect(dialog).toBeHidden()
 })

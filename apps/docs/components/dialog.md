@@ -158,7 +158,7 @@ Dialog content keeps native form behavior. The dialog does not create a form, su
 
 - The surface is at least 280 px wide and at most 560 px wide, limited by the viewport with 24 px inset. It is centered in the viewport at every width.
 - Height is capped at 560 px and further limited by the viewport. The body scrolls while the header and actions remain visible.
-- The close target stays inside the dialog bounds at narrow widths. Text can wrap, and actions wrap instead of overflowing.
+- The close target stays inside the dialog bounds at narrow widths. Text can wrap, and actions wrap instead of overflowing; when stacked, the confirming action appears above the dismissive action.
 - The dialog follows the document's writing direction; header alignment, action order, and the close target position mirror in RTL.
 - With an icon, the icon, title, and supporting description are centered; without one, the title and description align to the start.
 

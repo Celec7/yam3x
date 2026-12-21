@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useComponentLocale } from '../localization/context'
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Dialog } from '@ark-ui/vue/dialog'
 import Icon from '../icon/icon.vue'
 import { acquireOverlayLayer, type OverlayLayer } from '../_shared/overlay-layer'
@@ -34,6 +34,16 @@ const emit = defineEmits<{
 }>()
 const host = ref<HTMLElement | null>(null)
 const layerZ = ref<number>()
+const direction = ref<'ltr' | 'rtl'>(
+  typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
+)
+const contentVisible = ref(false)
+const actionsStacked = ref(false)
+let directionObserver: MutationObserver | undefined
+let actionObserver: ResizeObserver | undefined
+let openTimer: number | undefined
+let closeTimer: number | undefined
+let openedPending = false
 let layer: OverlayLayer | undefined
 let warnedMissingDismissal = false
 
@@ -117,6 +127,15 @@ function requestOpenChange(nextOpen: boolean): boolean {
   }
   escapePending = false
 
+  if (!nextOpen && openedPending) {
+    openedPending = false
+    if (openTimer !== undefined) {
+      window.clearTimeout(openTimer)
+      openTimer = undefined
+    }
+    emit('opened', new Event('opened'))
+  }
+
   const lifecycle = dispatchLifecycle(nextOpen ? 'opening' : 'closing', true)
   if (lifecycle.defaultPrevented) return false
   expectedTransition = nextOpen
@@ -145,16 +164,112 @@ function closeWithValue(value = returnValue.value): void {
   if (!requestOpenChange(false)) returnValue.value = previousValue
 }
 
-watch(open, (nextOpen) => {
+function timeMs(value: string): number {
+  const values = value
+    .split(',')
+    .map((part) => part.trim())
+    .map((part) => (part.endsWith('ms') ? Number.parseFloat(part) : Number.parseFloat(part) * 1000))
+    .filter((part) => Number.isFinite(part))
+  return Math.max(0, ...values)
+}
+function dialogContent(): HTMLElement | null {
+  return host.value?.querySelector<HTMLElement>('.yam3x-dialog__content') ?? null
+}
+function syncActionStacking(): void {
+  const actions = host.value?.querySelector<HTMLElement>('.yam3x-dialog__actions')
+  if (!actions) {
+    actionsStacked.value = false
+    return
+  }
+  const items = [...actions.children].filter(
+    (child): child is HTMLElement => child instanceof HTMLElement,
+  )
+  if (items.length < 2) {
+    actionsStacked.value = false
+    return
+  }
+  const firstTop = items[0]!.getBoundingClientRect().top
+  actionsStacked.value = items.some(
+    (item) => Math.abs(item.getBoundingClientRect().top - firstTop) > 1,
+  )
+}
+function observeActions(): void {
+  actionObserver?.disconnect()
+  actionObserver = undefined
+  const content = dialogContent()
+  const actions = host.value?.querySelector<HTMLElement>('.yam3x-dialog__actions')
+  if (typeof ResizeObserver === 'undefined' || !content) return
+  actionObserver = new ResizeObserver(syncActionStacking)
+  actionObserver.observe(content)
+  if (actions) actionObserver.observe(actions)
+}
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()))
+}
+watch(open, async (nextOpen) => {
+  if (!nextOpen && openedPending) {
+    openedPending = false
+    emit('opened', new Event('opened'))
+  }
   if (expectedTransition === nextOpen) {
     expectedTransition = undefined
   } else {
     dispatchLifecycle(nextOpen ? 'opening' : 'closing', false)
   }
-  void nextTick(() => {
-    if (nextOpen) emit('opened', new Event('opened'))
-    else emit('closed', new Event('closed'))
-  })
+  if (openTimer !== undefined) window.clearTimeout(openTimer)
+  if (closeTimer !== undefined) window.clearTimeout(closeTimer)
+  openTimer = undefined
+  closeTimer = undefined
+  if (nextOpen) {
+    openedPending = true
+    contentVisible.value = false
+    await nextTick()
+    await nextFrame()
+    await nextFrame()
+    if (!open.value) return
+    const content = dialogContent()
+    contentVisible.value = true
+    observeActions()
+    syncActionStacking()
+    await nextTick()
+    const duration = content ? timeMs(getComputedStyle(content).transitionDuration) : 0
+    openTimer = window.setTimeout(() => {
+      openTimer = undefined
+      if (open.value) emit('opened', new Event('opened'))
+    }, duration)
+  } else {
+    openedPending = false
+    const content = dialogContent()
+    const duration = content ? timeMs(getComputedStyle(content).animationDuration) : 0
+    actionObserver?.disconnect()
+    actionObserver = undefined
+    closeTimer = window.setTimeout(() => {
+      closeTimer = undefined
+      if (!open.value) emit('closed', new Event('closed'))
+    }, duration)
+  }
+})
+function onResize(): void {
+  syncActionStacking()
+}
+onMounted(() => {
+  if (typeof MutationObserver !== 'undefined') {
+    directionObserver = new MutationObserver(() => {
+      direction.value = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+    })
+    directionObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['dir'],
+    })
+  }
+  window.addEventListener('resize', onResize)
+})
+onBeforeUnmount(() => {
+  if (openTimer !== undefined) window.clearTimeout(openTimer)
+  if (closeTimer !== undefined) window.clearTimeout(closeTimer)
+  directionObserver?.disconnect()
+  actionObserver?.disconnect()
+  window.removeEventListener('resize', onResize)
 })
 
 defineExpose({ close: closeWithValue, returnValue })
@@ -167,6 +282,7 @@ defineExpose({ close: closeWithValue, returnValue })
     :style="layerZ ? { '--_yam3x-dialog-layer-z': String(layerZ) } : undefined"
   >
     <Dialog.Root
+      :dir="direction"
       :open="open"
       role="alertdialog"
       :lazy-mount="true"
@@ -179,10 +295,15 @@ defineExpose({ close: closeWithValue, returnValue })
       @open-change="onOpenChange"
       @escape-key-down="onEscapeKeydown"
     >
-      <Dialog.Backdrop class="yam3x-dialog__backdrop" />
+      <Dialog.Backdrop
+        class="yam3x-dialog__backdrop"
+        :class="{ 'yam3x-dialog__backdrop--visible': contentVisible }"
+      />
       <Dialog.Positioner class="yam3x-dialog__positioner">
         <Dialog.Content
+          :dir="direction"
           class="yam3x-dialog__content"
+          :class="{ 'yam3x-dialog__content--visible': contentVisible }"
           :aria-hidden="!open"
           :inert="!open"
         >
@@ -232,6 +353,7 @@ defineExpose({ close: closeWithValue, returnValue })
           <footer
             v-if="$slots.actions"
             class="yam3x-dialog__actions"
+            :class="{ 'yam3x-dialog__actions--stacked': actionsStacked }"
           >
             <slot name="actions" />
           </footer>
@@ -275,11 +397,15 @@ defineExpose({ close: closeWithValue, returnValue })
   transition: opacity var(--_yam3x-dialog-motion-fade);
 }
 .yam3x-dialog__backdrop[data-state='open'] {
+  opacity: 0;
+}
+.yam3x-dialog__backdrop[data-state='open'].yam3x-dialog__backdrop--visible {
   opacity: 1;
 }
 .yam3x-dialog__backdrop[hidden] {
   display: block;
   pointer-events: none;
+  opacity: 1;
   animation: dialog-backdrop-exit var(--_yam3x-dialog-motion-exit-duration)
     var(--_yam3x-dialog-motion-exit-easing) both;
 }
@@ -350,11 +476,15 @@ defineExpose({ close: closeWithValue, returnValue })
   transition: opacity var(--_yam3x-dialog-motion-fade);
 }
 .yam3x-dialog__content[data-state='open'] {
+  opacity: 0;
+}
+.yam3x-dialog__content[data-state='open'].yam3x-dialog__content--visible {
   opacity: 1;
 }
 .yam3x-dialog__content[hidden] {
   display: flex;
   pointer-events: none;
+  opacity: 1;
   animation: dialog-exit var(--_yam3x-dialog-motion-exit-duration)
     var(--_yam3x-dialog-motion-exit-easing) both;
 }
@@ -487,14 +617,28 @@ defineExpose({ close: closeWithValue, returnValue })
   gap: var(--_yam3x-dialog-space-actions-gap);
   margin-top: var(--_yam3x-dialog-space-actions-inset);
 }
+.yam3x-dialog__actions--stacked {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
 @keyframes dialog-exit {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
   to {
     opacity: 0;
+    visibility: hidden;
   }
 }
 @keyframes dialog-backdrop-exit {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
   to {
     opacity: 0;
+    visibility: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {
