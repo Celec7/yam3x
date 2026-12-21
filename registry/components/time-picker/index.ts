@@ -10,7 +10,6 @@ export type {
   TimePickerLayoutType,
   TimePickerMode,
   TimePickerProps,
-  TimePickerVariant,
   TimePickerView,
   TimeScrollProps,
   TimeValue,

@@ -27,10 +27,9 @@ const {
     presentation: 'Presentation',
     modal: 'Modal dialog',
     docked: 'Docked panel',
-    variant: 'Dialog style',
-    standard: 'Standard',
-    vibrant: 'Vibrant',
     showSeconds: 'Show seconds',
+    disabledTrigger: 'Disabled trigger',
+    hideModeToggle: 'Hide mode toggle',
     label: 'Reminder time',
     hour: 'Hour',
     minute: 'Minute',
@@ -42,8 +41,6 @@ const {
     dialMode: 'Dial',
     inputMode: 'Input',
     scrollMode: 'Scroll',
-    dial: 'Select time',
-    input: 'Edit time',
     cancel: 'Cancel',
     confirm: 'OK',
     current: 'Current value:',
@@ -62,10 +59,9 @@ const {
     presentation: '呈现',
     modal: '模态对话框',
     docked: '停靠面板',
-    variant: '对话框样式',
-    standard: '标准',
-    vibrant: 'Vibrant',
     showSeconds: '显示秒',
+    disabledTrigger: '禁用触发按钮',
+    hideModeToggle: '隐藏模式切换',
     label: '提醒时间',
     hour: '小时',
     minute: '分钟',
@@ -77,8 +73,6 @@ const {
     dialMode: '表盘',
     inputMode: '输入',
     scrollMode: '滚动',
-    dial: '选择时间',
-    input: '编辑时间',
     cancel: '取消',
     confirm: '确定',
     current: '当前值：',
@@ -94,8 +88,9 @@ const composedValue = ref<TimeValue>({ hour: 8, minute: 30 })
 const format = ref<'12' | '24' | 'auto'>('auto')
 const presentation = ref<'modal' | 'docked'>('modal')
 const mode = ref<'dial' | 'input' | 'scroll'>('dial')
-const variant = ref<'standard' | 'vibrant'>('standard')
 const showSeconds = ref(false)
+const disabledTrigger = ref(false)
+const hideModeToggle = ref(false)
 const output = ref('')
 const minTime = { hour: 8, minute: 0 }
 const maxTime = { hour: 20, minute: 0 }
@@ -119,15 +114,15 @@ function formatDialValue({
   unit: 'hour' | 'minute' | 'second'
   max: number
 }): string {
-  const formattedValue =
-    value === 0 || unit !== 'hour' ? String(value).padStart(2, '0') : String(value)
   if (locale.value === 'zh') {
     const unitLabel =
       unit === 'hour' ? text.value.hour : unit === 'minute' ? text.value.minute : text.value.second
-    return `${formattedValue} ${unitLabel}，共 ${max} ${unitLabel}`
+    if (unit === 'hour' && max === 24) return `${value} ${unitLabel}`
+    return `${value} ${unitLabel}，共 ${max} ${unitLabel}`
   }
-  const unitLabel = unit === 'hour' ? 'hour' : unit === 'minute' ? 'minute' : 'second'
-  return `${formattedValue} ${unitLabel}${value === 1 ? '' : 's'} of ${max}`
+  if (unit === 'hour') return max === 24 ? `Hour ${value}` : `Hour ${value} of ${max}`
+  const unitLabel = unit === 'minute' ? 'Minute' : 'Second'
+  return `${unitLabel} ${value} of ${max}`
 }
 </script>
 
@@ -165,18 +160,17 @@ function formatDialValue({
             value="docked"
             :label="text.docked" /></Select
       ></label>
-      <label
-        >{{ text.variant }}
-        <Select v-model="variant"
-          ><Option
-            value="standard"
-            :label="text.standard" /><Option
-            value="vibrant"
-            :label="text.vibrant" /></Select
-      ></label>
       <Checkbox
         v-model="showSeconds"
         :label="text.showSeconds"
+      />
+      <Checkbox
+        v-model="disabledTrigger"
+        :label="text.disabledTrigger"
+      />
+      <Checkbox
+        v-model="hideModeToggle"
+        :label="text.hideModeToggle"
       />
     </div>
     <TimePickerDialog
@@ -184,8 +178,9 @@ function formatDialValue({
       v-model:mode="mode"
       :format="format"
       :presentation="presentation"
-      :variant="variant"
       :show-seconds="showSeconds"
+      :disabled="disabledTrigger"
+      :hide-mode-toggle="hideModeToggle"
       :locale="localeTag"
       :label="text.label"
       :hour-label="text.hour"
@@ -195,8 +190,6 @@ function formatDialValue({
       :use-dial-label="text.useDial"
       :use-scroll-label="text.useScroll"
       :dial-value-label="formatDialValue"
-      :dial-label="text.dial"
-      :input-label="text.input"
       :cancel-label="text.cancel"
       :confirm-label="text.confirm"
       :min-time="minTime"

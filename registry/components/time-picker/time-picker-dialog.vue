@@ -20,7 +20,6 @@ const props = withDefaults(defineProps<TimePickerDialogProps>(), {
   presentation: 'modal',
   mode: 'dial',
   orientation: 'auto',
-  variant: 'standard',
   format: 'auto',
   showSeconds: false,
   label: undefined,
@@ -29,8 +28,6 @@ const props = withDefaults(defineProps<TimePickerDialogProps>(), {
   secondLabel: undefined,
   modeToggleLabel: undefined,
   useDialLabel: undefined,
-  dialLabel: undefined,
-  inputLabel: undefined,
   hideModeToggle: false,
   cancelLabel: undefined,
   confirmLabel: undefined,
@@ -44,9 +41,9 @@ const emit = defineEmits<{
   'update:mode': [value: 'dial' | 'input' | 'scroll']
 }>()
 
-const MIN_VERTICAL_DIAL_HEIGHT = 596
-const MIN_HORIZONTAL_DIAL_WIDTH = 684
-const MIN_HORIZONTAL_DIAL_HEIGHT = 480
+const MIN_VERTICAL_DIAL_HEIGHT = 520
+const MIN_HORIZONTAL_DIAL_WIDTH = 620
+const MIN_HORIZONTAL_DIAL_HEIGHT = 424
 const { locale, messages } = useTimePickerLocale(props)
 const format = computed(() => resolveTimePickerFormat(props.format, locale.value))
 const value = computed(() => props.modelValue ?? null)
@@ -160,13 +157,14 @@ function confirm(committed: TimeValue): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    cancel()
-    return
-  }
   if (event.key !== 'Tab' || props.presentation !== 'modal') return
   if (surface.value) trapTabKey(event, surface.value)
+}
+
+function onDocumentKeydown(event: KeyboardEvent): void {
+  if (!opened.value || event.key !== 'Escape') return
+  event.preventDefault()
+  cancel()
 }
 
 function pointerOutside(event: PointerEvent): void {
@@ -253,10 +251,6 @@ function dismissDockedOutside(event: PointerEvent): void {
   if (!root.value?.contains(event.target as Node)) cancel()
 }
 
-function dismissDockedEscape(event: KeyboardEvent): void {
-  if (opened.value && props.presentation === 'docked' && event.key === 'Escape') cancel()
-}
-
 watch(
   () => props.open,
   (next) => {
@@ -305,7 +299,7 @@ onBeforeUnmount(() => {
   releasePageScrollLock?.()
   releasePageScrollLock = undefined
   document.removeEventListener('pointerdown', dismissDockedOutside, true)
-  document.removeEventListener('keydown', dismissDockedEscape)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 watch([opened, () => props.presentation], ([isOpen, presentation]) => {
   const shouldLockScroll = Boolean(isOpen && presentation === 'modal')
@@ -318,12 +312,12 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
   surfaceObserver?.disconnect()
   stopPositionUpdate?.()
   document.removeEventListener('pointerdown', dismissDockedOutside, true)
-  document.removeEventListener('keydown', dismissDockedEscape)
+  document.removeEventListener('keydown', onDocumentKeydown)
   window.removeEventListener('resize', updateDockedViewport)
   window.removeEventListener('resize', updateModalViewport)
+  if (isOpen) document.addEventListener('keydown', onDocumentKeydown)
   if (isOpen && presentation === 'docked') {
     document.addEventListener('pointerdown', dismissDockedOutside, true)
-    document.addEventListener('keydown', dismissDockedEscape)
     window.addEventListener('resize', updateDockedViewport)
   } else if (isOpen && presentation === 'modal' && typeof ResizeObserver === 'undefined') {
     window.addEventListener('resize', updateModalViewport)
@@ -375,7 +369,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
           ref="surface"
           class="yam3x-time-picker__surface yam3x-time-picker__surface--modal"
           :class="{
-            'is-vibrant': props.variant === 'vibrant',
             'is-horizontal': resolvedOrientation === 'horizontal' && currentMode !== 'scroll',
             'is-input-only': useInputOnly,
             'is-input-mode': currentMode === 'input' || useInputOnly,
@@ -396,7 +389,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
             :input-only="useInputOnly"
             :show-mode-toggle="!props.hideModeToggle"
             show-actions
-            show-headline
             :format="props.format"
             :show-seconds="props.showSeconds"
             :min-time="props.minTime"
@@ -412,8 +404,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
             :use-scroll-label="messages.useScroll"
             :alternate-mode="alternateMode"
             :dial-value-label="props.dialValueLabel"
-            :dial-label="props.dialLabel"
-            :input-label="props.inputLabel"
             :cancel-label="props.cancelLabel"
             :confirm-label="props.confirmLabel"
             @update:dragging="dragging = $event"
@@ -430,7 +420,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
       ref="surface"
       class="yam3x-time-picker__surface yam3x-time-picker__surface--docked"
       :class="{
-        'is-vibrant': props.variant === 'vibrant',
         'is-horizontal': resolvedOrientation === 'horizontal' && currentMode !== 'scroll',
         'is-input-only': useInputOnly,
         'is-input-mode': currentMode === 'input' || useInputOnly,
@@ -451,7 +440,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
         :input-only="useInputOnly"
         :show-mode-toggle="!props.hideModeToggle"
         show-actions
-        show-headline
         :format="props.format"
         :show-seconds="props.showSeconds"
         :min-time="props.minTime"
@@ -467,8 +455,6 @@ watch([opened, () => props.presentation], ([isOpen, presentation]) => {
         :use-scroll-label="messages.useScroll"
         :alternate-mode="alternateMode"
         :dial-value-label="props.dialValueLabel"
-        :dial-label="props.dialLabel"
-        :input-label="props.inputLabel"
         :cancel-label="props.cancelLabel"
         :confirm-label="props.confirmLabel"
         @update:dragging="dragging = $event"

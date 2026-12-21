@@ -3,7 +3,6 @@ export type TimePickerFormat = '12' | '24' | 'auto'
 export type TimePickerView = 'hour' | 'minute' | 'second'
 export type TimePickerMode = 'dial' | 'input' | 'scroll'
 export type TimePickerLayoutType = 'vertical' | 'horizontal'
-export type TimePickerVariant = 'standard' | 'vibrant'
 
 export interface TimePickerCommonProps {
   modelValue?: TimeValue | null
@@ -18,8 +17,6 @@ export interface TimePickerCommonProps {
   secondLabel?: string
   periodLabel?: string
   dialValueLabel?: (context: { value: number; unit: TimePickerView; max: number }) => string
-  dialLabel?: string
-  inputLabel?: string
 }
 
 export interface TimePickerControlProps extends TimePickerCommonProps {
@@ -28,7 +25,6 @@ export interface TimePickerControlProps extends TimePickerCommonProps {
   inputOnly?: boolean
   showModeToggle?: boolean
   showActions?: boolean
-  showHeadline?: boolean
   modeToggleLabel?: string
   useDialLabel?: string
   useScrollLabel?: string
@@ -50,7 +46,6 @@ export interface TimePickerDialogProps extends TimePickerCommonProps {
   mode?: TimePickerMode
   presentation?: 'modal' | 'docked'
   orientation?: 'auto' | TimePickerLayoutType
-  variant?: TimePickerVariant
   label?: string
   triggerLabel?: string
   modeToggleLabel?: string

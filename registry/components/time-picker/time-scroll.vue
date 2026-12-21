@@ -22,7 +22,6 @@ const { locale } = useTimePickerLocale(props)
         mode="scroll"
         alternate-mode="scroll"
         :show-actions="false"
-        :show-headline="false"
         @update:model-value="emit('update:modelValue', $event)"
         @change="emit('change', $event)"
       />

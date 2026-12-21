@@ -22,7 +22,6 @@ const props = withDefaults(defineProps<TimePickerControlProps>(), {
   inputOnly: false,
   showModeToggle: true,
   showActions: true,
-  showHeadline: true,
   format: 'auto',
   showSeconds: false,
   locale: undefined,
@@ -33,8 +32,6 @@ const props = withDefaults(defineProps<TimePickerControlProps>(), {
   useDialLabel: undefined,
   useScrollLabel: undefined,
   alternateMode: 'dial',
-  dialLabel: undefined,
-  inputLabel: undefined,
   hideModeToggle: false,
   cancelLabel: undefined,
   confirmLabel: undefined,
@@ -153,11 +150,11 @@ const innerHandleRadius = computed(() =>
 )
 const angle = computed(() =>
   activeView.value === 'hour'
-    ? (format.value === '24' ? Math.floor(draft.value.hour / 2) : draft.value.hour % 12) * 30
+    ? (draft.value.hour % 12) * 30
     : (activeView.value === 'minute' ? draft.value.minute : (draft.value.second ?? 0)) * 6,
 )
 const radius = computed(() =>
-  activeView.value === 'hour' && format.value === '24' && draft.value.hour % 2 === 0
+  activeView.value === 'hour' && format.value === '24' && draft.value.hour >= 12
     ? innerHandleRadius.value
     : outerHandleRadius.value,
 )
@@ -169,7 +166,6 @@ const panelProps = computed(() => ({
   mode: currentMode.value,
   showModeToggle: props.showModeToggle && !props.hideModeToggle,
   showActions: props.showActions,
-  showHeadline: props.showHeadline,
   activeView: activeView.value,
   locale: locale.value,
   format: format.value,
@@ -186,8 +182,8 @@ const panelProps = computed(() => ({
   secondLabel: messages.value.second,
   periodLabel: messages.value.period ?? periodLabels.value.group,
   periodOptions: [
-    { value: 'AM' as const, label: periodLabels.value.am },
-    { value: 'PM' as const, label: periodLabels.value.pm },
+    { value: 'AM' as const, label: periodLabels.value.am, disabled: !isPeriodAllowed('AM') },
+    { value: 'PM' as const, label: periodLabels.value.pm, disabled: !isPeriodAllowed('PM') },
   ],
   modeToggleLabel: messages.value.modeToggle,
   useDialLabel: messages.value.useDial,
@@ -196,8 +192,6 @@ const panelProps = computed(() => ({
   cancelLabel: messages.value.cancel,
   confirmLabel: messages.value.confirm,
   dialValueLabel: messages.value.dialValue,
-  dialLabel: messages.value.dial,
-  inputLabel: messages.value.input,
   hideModeToggle: props.hideModeToggle,
   invalid: !allowedValue.value || validationIssue.value !== null,
   error: validationMessage.value,
@@ -288,7 +282,10 @@ function hourAllowed(value: number): boolean {
 }
 
 function isHourAllowed(value: number): boolean {
-  const hour = toHour(value)
+  return isHourValueAllowed(toHour(value))
+}
+
+function isHourValueAllowed(hour: number): boolean {
   const minimum = minimumTime.value
   const maximum = maximumTime.value
   const lower = hour * 3600
@@ -305,6 +302,14 @@ function isHourAllowed(value: number): boolean {
       })
     )
       return true
+  }
+  return false
+}
+
+function isPeriodAllowed(period: 'AM' | 'PM'): boolean {
+  const start = period === 'AM' ? 0 : 12
+  for (let hour = start; hour < start + 12; hour += 1) {
+    if (isHourValueAllowed(hour)) return true
   }
   return false
 }
@@ -363,13 +368,13 @@ function angleToValue(
   const y = point.y - rect.top - rect.height / 2
   const degrees = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360
   return view === 'hour'
-    ? format.value === '24' &&
-      Math.hypot(x, y) <
+    ? format.value === '24'
+      ? (Math.round(degrees / 30) % 12) +
+        (Math.hypot(x, y) <
         Math.max(0, rect.width / 2 - dialGeometry.value.numeralSize - dialGeometry.value.inset)
-      ? (Math.round(degrees / 30) % 12) * 2
-      : format.value === '24'
-        ? ((Math.round(degrees / 30) % 12) * 2 + 1) % 24
-        : Math.round(degrees / 30) % 12 || 12
+          ? 12
+          : 0)
+      : Math.round(degrees / 30) % 12 || 12
     : Math.round(degrees / 6) % 60
 }
 
@@ -663,8 +668,8 @@ onBeforeUnmount(() => {
   font: inherit;
   --_yam3x-time-picker-modal-container-shape: var(--md-sys-shape-corner-extra-large);
   --_yam3x-time-picker-docked-container-shape: var(--md-sys-shape-corner-medium);
-  --_yam3x-time-picker-input-field-container-shape: var(--md-sys-shape-corner-small);
-  --_yam3x-time-picker-input-period-toggle-shape: var(--md-sys-shape-corner-small);
+  --_yam3x-time-picker-input-field-container-shape: var(--md-sys-shape-corner-medium);
+  --_yam3x-time-picker-input-period-toggle-shape: var(--md-sys-shape-corner-large);
   --_yam3x-time-picker-dial-container-size: 256px;
   --_yam3x-time-picker-dial-inset: 4px;
   --_yam3x-time-picker-dial-dial-inset: 4px;
@@ -676,34 +681,31 @@ onBeforeUnmount(() => {
   --_yam3x-time-picker-dial-label-font-size: 16px;
   --_yam3x-time-picker-dial-label-line-height: 24px;
   --_yam3x-time-picker-dial-label-tracking: 0.5px;
-  --_yam3x-time-picker-time-selector-width: 96px;
-  --_yam3x-time-picker-time-selector-height: 80px;
+  --_yam3x-time-picker-time-selector-width: 100px;
+  --_yam3x-time-picker-time-selector-height: 120px;
   --_yam3x-time-picker-time-selector-unselected-container-color: var(
-    --_yam3x-time-picker-color-surface-container-highest
+    --_yam3x-time-picker-color-surface-container-lowest
   );
   --_yam3x-time-picker-time-selector-label-font-size: 45px;
   --_yam3x-time-picker-time-selector-label-line-height: 52px;
   --_yam3x-time-picker-time-selector-label-tracking: 0;
-  --_yam3x-time-picker-input-field-container-width: 96px;
-  --_yam3x-time-picker-input-field-height: 72px;
+  --_yam3x-time-picker-input-field-container-width: 100px;
+  --_yam3x-time-picker-input-field-height: 120px;
   --_yam3x-time-picker-input-field-font-size: 45px;
   --_yam3x-time-picker-input-field-line-height: 52px;
   --_yam3x-time-picker-input-field-tracking: 0;
   --_yam3x-time-picker-input-field-separator-font-size: 57px;
   --_yam3x-time-picker-input-field-separator-line-height: 64px;
   --_yam3x-time-picker-input-field-separator-tracking: -0.25px;
-  --_yam3x-time-picker-input-period-toggle-vertical-width: 52px;
-  --_yam3x-time-picker-input-period-toggle-dial-height: 80px;
+  --_yam3x-time-picker-input-period-toggle-vertical-width: 56px;
+  --_yam3x-time-picker-input-period-toggle-dial-height: 120px;
   --_yam3x-time-picker-input-period-toggle-horizontal-width: 216px;
-  --_yam3x-time-picker-input-period-toggle-horizontal-height: 38px;
-  --_yam3x-time-picker-input-period-toggle-field-height: 72px;
+  --_yam3x-time-picker-input-period-toggle-horizontal-height: 56px;
+  --_yam3x-time-picker-input-period-toggle-field-height: 120px;
   --_yam3x-time-picker-input-period-toggle-label-font-size: 16px;
   --_yam3x-time-picker-input-period-toggle-label-line-height: 24px;
   --_yam3x-time-picker-input-period-toggle-label-tracking: 0.15px;
-  --_yam3x-time-picker-headline-font-size: 12px;
-  --_yam3x-time-picker-headline-font-weight: 500;
-  --_yam3x-time-picker-headline-line-height: 16px;
-  --_yam3x-time-picker-headline-tracking: 0.5px;
+  --_yam3x-time-picker-color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
   --_yam3x-time-picker-color-error: var(--md-sys-color-error);
   --_yam3x-time-picker-color-error-container: var(--md-sys-color-error-container);
   --_yam3x-time-picker-color-on-error-container: var(--md-sys-color-on-error-container);
@@ -799,13 +801,6 @@ onBeforeUnmount(() => {
   box-shadow: var(--_yam3x-time-picker-container-elevation, 0 4px 8px 3px rgb(0 0 0 / 15%));
   color: inherit;
 }
-.yam3x-time-picker__surface.is-vibrant {
-  border-radius: var(--_yam3x-time-picker-vibrant-container-shape, 36px);
-  background: var(
-    --_yam3x-time-picker-vibrant-container-color,
-    var(--_yam3x-time-picker-color-surface-container-high)
-  );
-}
 .yam3x-time-picker__surface--docked {
   position: absolute;
   z-index: var(--_yam3x-time-picker-layer-z, 30);
@@ -881,7 +876,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: var(
     --_yam3x-time-picker-dial-container-color,
-    var(--_yam3x-time-picker-color-surface-container-highest)
+    var(--_yam3x-time-picker-color-surface-container-lowest)
   );
   touch-action: none;
   user-select: none;
@@ -897,6 +892,7 @@ onBeforeUnmount(() => {
 }
 @keyframes yam3x-time-picker-view-enter {
   from {
+    opacity: 0;
     transform: scale(0.96);
   }
   to {
@@ -906,6 +902,7 @@ onBeforeUnmount(() => {
 }
 @keyframes yam3x-time-picker-dial-enter {
   from {
+    opacity: 0;
     transform: scale(0.9);
   }
   to {
@@ -1000,11 +997,6 @@ onBeforeUnmount(() => {
   display: grid;
   gap: calc(4px * var(--_yam3x-time-picker-density-spacing-scale, 1));
   text-align: center;
-}
-.yam3x-time-picker__input-label {
-  color: var(--_yam3x-time-picker-color-on-surface-variant);
-  font-size: 12px;
-  line-height: calc((16px) * var(--_yam3x-time-picker-line-height-scale, 1.07));
 }
 .yam3x-time-picker__separator {
   align-self: flex-start;
@@ -1325,7 +1317,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-selected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-primary)
       )
-      12%,
+      10%,
     var(--_yam3x-time-picker-color-primary-container)
   );
 }
@@ -1350,7 +1342,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-unselected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-unselected-container-color,
       var(--_yam3x-time-picker-color-surface-container-highest)
@@ -1378,7 +1370,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-invalid-focus-state-layer-color,
         var(--_yam3x-time-picker-color-error)
       )
-      12%,
+      10%,
     var(--_yam3x-time-picker-color-surface-container-highest)
   );
 }
@@ -1389,7 +1381,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-invalid-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-error)
       )
-      12%,
+      10%,
     var(--_yam3x-time-picker-color-surface-container-highest)
   );
 }
@@ -1408,20 +1400,6 @@ html.yam3x-time-picker-scroll-lock {
 }
 .yam3x-time-picker__content {
   gap: 0;
-}
-.yam3x-time-picker__headline {
-  margin-block-start: var(
-    --_yam3x-time-picker-headline-top-space,
-    calc(16px * var(--_yam3x-time-picker-density-spacing-scale, 1))
-  );
-  color: var(
-    --_yam3x-time-picker-headline-color,
-    var(--_yam3x-time-picker-color-on-surface-variant)
-  );
-  font-size: 14px;
-  font-weight: 500;
-  line-height: calc((20px) * var(--_yam3x-time-picker-line-height-scale, 1.07));
-  letter-spacing: 0.1px;
 }
 .yam3x-time-picker__header {
   margin-block-start: var(
@@ -1447,7 +1425,6 @@ html.yam3x-time-picker-scroll-lock {
     calc(24px * var(--_yam3x-time-picker-density-spacing-scale, 1))
   );
 }
-.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__headline,
 .yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__actions {
   grid-column: 1 / -1;
 }
@@ -1520,7 +1497,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-selected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-primary)
       )
-      12%,
+      10%,
     var(--_yam3x-time-picker-color-primary-container)
   );
 }
@@ -1531,7 +1508,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-unselected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-unselected-container-color,
       var(--_yam3x-time-picker-color-surface-container-highest)
@@ -1545,7 +1522,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-unselected-focus-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-unselected-container-color,
       var(--_yam3x-time-picker-color-surface-container-highest)
@@ -1559,7 +1536,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-unselected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-unselected-container-color,
       var(--_yam3x-time-picker-color-surface-container-highest)
@@ -1568,9 +1545,6 @@ html.yam3x-time-picker-scroll-lock {
 }
 .yam3x-time-picker__surface.is-input-only {
   padding-block: calc(16px * var(--_yam3x-time-picker-density-spacing-scale, 1));
-}
-.yam3x-time-picker__surface.is-input-only .yam3x-time-picker__headline {
-  margin-block-start: 0;
 }
 .yam3x-time-picker__surface.is-input-only .yam3x-time-picker__header,
 .yam3x-time-picker__surface.is-input-only .yam3x-time-picker__input,
@@ -1724,12 +1698,6 @@ html.yam3x-time-picker-scroll-lock {
     transparent
   );
 }
-.yam3x-time-picker__headline {
-  font-size: var(--_yam3x-time-picker-headline-font-size);
-  font-weight: var(--_yam3x-time-picker-headline-font-weight, 500);
-  line-height: var(--_yam3x-time-picker-headline-line-height);
-  letter-spacing: var(--_yam3x-time-picker-headline-tracking, 0.1px);
-}
 .yam3x-time-picker__input-slot input {
   font-weight: var(--_yam3x-time-picker-input-field-font-weight, 400);
   line-height: var(--_yam3x-time-picker-input-field-line-height);
@@ -1789,7 +1757,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-invalid-focus-state-layer-color,
         var(--_yam3x-time-picker-color-error)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-invalid-container-color,
       var(--_yam3x-time-picker-color-error-container)
@@ -1803,7 +1771,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-field-invalid-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-error)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-field-invalid-container-color,
       var(--_yam3x-time-picker-color-error-container)
@@ -1923,7 +1891,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-period-toggle-selected-focus-state-layer-color,
         var(--_yam3x-time-picker-color-on-tertiary-container)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-period-toggle-selected-container-color,
       var(--_yam3x-time-picker-color-tertiary-container)
@@ -1937,7 +1905,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-period-toggle-unselected-focus-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface-variant)
       )
-      12%,
+      10%,
     transparent
   );
 }
@@ -1948,7 +1916,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-period-toggle-selected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-on-tertiary-container)
       )
-      12%,
+      10%,
     var(
       --_yam3x-time-picker-input-period-toggle-selected-container-color,
       var(--_yam3x-time-picker-color-tertiary-container)
@@ -1962,7 +1930,7 @@ html.yam3x-time-picker-scroll-lock {
         --_yam3x-time-picker-input-period-toggle-unselected-pressed-state-layer-color,
         var(--_yam3x-time-picker-color-on-surface-variant)
       )
-      12%,
+      10%,
     transparent
   );
 }
@@ -2097,5 +2065,358 @@ html.yam3x-time-picker-scroll-lock {
 .yam3x-time-picker__scroll-controls.is-inline .yam3x-time-picker__period,
 .yam3x-time-picker__input-side-controls.is-inline .yam3x-time-picker__period {
   margin-inline-start: 0;
+}
+
+/* Expressive layout, geometry, and color alignment. */
+.yam3x-time-picker__surface {
+  padding-block: var(--_yam3x-time-picker-container-padding-block, 12px);
+  padding-inline: var(--_yam3x-time-picker-container-padding-inline, 12px);
+}
+.yam3x-time-picker__surface.is-horizontal {
+  padding-block: 24px;
+  padding-inline: 24px;
+}
+.yam3x-time-picker__surface--inline,
+.yam3x-time-picker__surface--inline.is-horizontal {
+  padding: 0;
+}
+.yam3x-time-picker__content {
+  min-width: 0;
+  gap: 0;
+}
+.yam3x-time-picker__header {
+  margin-block-start: 0;
+  gap: 0;
+}
+.yam3x-time-picker__header-value,
+.yam3x-time-picker__view-content {
+  gap: 0;
+}
+.yam3x-time-picker__dial-wrap {
+  margin-block-start: 12px;
+}
+.yam3x-time-picker__input {
+  margin-block-start: 0;
+  min-height: 0;
+}
+.yam3x-time-picker__actions {
+  margin-block-start: 12px;
+  padding-block-start: 0;
+}
+.yam3x-time-picker__surface.is-input-mode .yam3x-time-picker__actions,
+.yam3x-time-picker__surface.is-scroll-mode .yam3x-time-picker__actions {
+  margin-block-start: 8px;
+}
+.yam3x-time-picker__time-selectors {
+  gap: 0;
+  align-items: center;
+}
+.yam3x-time-picker__selector {
+  width: 100px;
+  height: 120px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--_yam3x-time-picker-color-surface-container-lowest);
+  color: var(--_yam3x-time-picker-color-on-surface);
+}
+.yam3x-time-picker__selector[aria-pressed='true'] {
+  background: var(--_yam3x-time-picker-color-surface-container-lowest);
+  color: var(--_yam3x-time-picker-color-primary);
+  box-shadow: inset 0 0 0 2px var(--_yam3x-time-picker-color-primary);
+}
+.yam3x-time-picker__selector:hover {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 8%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__selector[aria-pressed='true']:hover {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-primary) 8%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__selector:active {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 10%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__selector[aria-pressed='true']:active {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-primary) 10%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__surface.is-24-hour:not(.is-horizontal)
+  .yam3x-time-picker__selector:first-child {
+  width: 132px;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__selector:first-child {
+  width: 100px;
+}
+.yam3x-time-picker__separator {
+  align-self: center;
+  width: 16px;
+  height: 120px;
+  margin-block-start: 0;
+  color: var(--_yam3x-time-picker-color-on-surface);
+}
+.yam3x-time-picker__fields {
+  gap: 0;
+}
+.yam3x-time-picker__input-slot input {
+  width: 100px;
+  height: 120px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--_yam3x-time-picker-color-surface-container-lowest);
+  color: var(--_yam3x-time-picker-color-on-surface);
+}
+.yam3x-time-picker__input-slot input:hover:not(:focus):not([aria-invalid='true']) {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 8%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__input-slot input:active:not(:focus):not([aria-invalid='true']) {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 10%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__input-slot input:focus:not([aria-invalid='true']),
+.yam3x-time-picker__input-slot input:focus:not([aria-invalid='true']):hover,
+.yam3x-time-picker__input-slot input:focus:not([aria-invalid='true']):active {
+  background: var(--_yam3x-time-picker-color-surface-container-lowest);
+  color: var(--_yam3x-time-picker-color-primary);
+}
+.yam3x-time-picker__input-controls {
+  column-gap: 8px;
+}
+.yam3x-time-picker__input-controls .yam3x-time-picker__period,
+.yam3x-time-picker__surface.is-input-mode .yam3x-time-picker__period {
+  width: 56px;
+  height: 120px;
+  margin: 0;
+  gap: 8px;
+  grid-template-rows: repeat(2, 56px);
+}
+.yam3x-time-picker__input-controls .yam3x-time-picker__period button,
+.yam3x-time-picker__surface.is-input-mode .yam3x-time-picker__period button {
+  width: 56px;
+  height: 56px;
+}
+.yam3x-time-picker__period {
+  box-sizing: border-box;
+  display: grid;
+  width: 56px;
+  height: auto;
+  margin-block-start: 0;
+  margin-inline-start: 8px;
+  gap: 8px;
+  grid-template-rows: repeat(2, 56px);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.yam3x-time-picker__period button {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--_yam3x-time-picker-color-surface-container-lowest);
+  color: var(--_yam3x-time-picker-color-on-surface-variant);
+}
+.yam3x-time-picker__period button[aria-checked='true'] {
+  background: var(--_yam3x-time-picker-color-primary-container);
+  color: var(--_yam3x-time-picker-color-on-primary-container);
+  outline: 0;
+}
+.yam3x-time-picker__period button[aria-checked='true']:hover {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-primary-container) 8%,
+    var(--_yam3x-time-picker-color-primary-container)
+  );
+}
+.yam3x-time-picker__period button[aria-checked='false']:hover {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 8%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__period button[aria-checked='true']:focus {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-primary-container) 10%,
+    var(--_yam3x-time-picker-color-primary-container)
+  );
+}
+.yam3x-time-picker__period button[aria-checked='false']:focus {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 10%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__period button[aria-checked='true']:active {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-primary-container) 10%,
+    var(--_yam3x-time-picker-color-primary-container)
+  );
+}
+.yam3x-time-picker__period button[aria-checked='false']:active {
+  background: color-mix(
+    in srgb,
+    var(--_yam3x-time-picker-color-on-surface) 10%,
+    var(--_yam3x-time-picker-color-surface-container-lowest)
+  );
+}
+.yam3x-time-picker__period button:disabled {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+}
+.yam3x-time-picker__surface.is-horizontal:not(.is-input-mode) .yam3x-time-picker__period {
+  display: flex;
+  width: 216px;
+  height: 56px;
+  flex: 0 0 216px;
+  flex-direction: row;
+  gap: 16px;
+  margin: 16px 0 0;
+  grid-template-rows: none;
+}
+.yam3x-time-picker__surface.is-horizontal:not(.is-input-mode) .yam3x-time-picker__period button {
+  width: 100px;
+  height: 56px;
+}
+.yam3x-time-picker__surface.is-horizontal.is-input-mode .yam3x-time-picker__period {
+  width: 56px;
+  height: 120px;
+  flex: 0 0 56px;
+  margin: 0;
+  gap: 8px;
+  grid-template-rows: repeat(2, 56px);
+}
+.yam3x-time-picker__surface.is-horizontal.is-input-mode .yam3x-time-picker__period button {
+  width: 56px;
+  height: 56px;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__content {
+  align-items: start;
+  column-gap: 0;
+  row-gap: 0;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__header {
+  width: 216px;
+  margin-block-start: 0;
+  align-items: flex-start;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__header-value {
+  width: 216px;
+  max-width: 216px;
+}
+.yam3x-time-picker__surface.is-horizontal:not(.is-input-mode) .yam3x-time-picker__time-selectors {
+  width: 216px;
+  max-width: 216px;
+  flex-wrap: wrap;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__dial-wrap {
+  margin-block-start: 0;
+  margin-inline-start: 52px;
+}
+.yam3x-time-picker__surface.is-horizontal .yam3x-time-picker__actions {
+  margin-block-start: 24px;
+}
+.yam3x-time-picker__surface.is-input-only {
+  padding-block: 12px;
+}
+.yam3x-time-picker__surface.is-input-only .yam3x-time-picker__header,
+.yam3x-time-picker__surface.is-input-only .yam3x-time-picker__input,
+.yam3x-time-picker__surface.is-input-only .yam3x-time-picker__actions {
+  margin-block-start: 0;
+}
+.yam3x-time-picker__surface.is-input-only .yam3x-time-picker__actions {
+  margin-block-start: 8px;
+}
+.yam3x-time-picker__surface.is-input-mode .yam3x-time-picker__input {
+  margin-block-start: 0;
+}
+.yam3x-time-picker__scroll {
+  min-height: 140px;
+}
+.yam3x-time-picker__surface--modal.is-scroll-mode {
+  min-height: 200px;
+}
+.yam3x-time-picker__surface--modal.is-scroll-mode .yam3x-time-picker__scroll {
+  min-height: 120px;
+}
+.yam3x-time-picker__surface--modal.is-scroll-mode .yam3x-time-picker__scroll-field {
+  --yam3x-scroll-field-height: 120px;
+}
+.yam3x-time-picker__scroll-separator {
+  align-self: center;
+  margin-block-start: 0;
+  color: var(--_yam3x-time-picker-color-on-surface);
+}
+.yam3x-time-picker__surface.is-scroll-mode .yam3x-time-picker__period {
+  width: 56px;
+  height: auto;
+  margin-inline-start: 8px;
+  gap: 8px;
+  grid-template-rows: repeat(2, 56px);
+}
+.yam3x-time-picker__surface.is-scroll-mode .yam3x-time-picker__period button {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.yam3x-time-picker__surface--inline.is-scroll-mode .yam3x-time-picker__period {
+  width: 40px;
+  margin-inline-start: 0;
+  gap: 8px;
+  grid-template-rows: repeat(2, 40px);
+}
+.yam3x-time-picker__surface--inline.is-scroll-mode .yam3x-time-picker__period button {
+  width: 40px;
+  height: 40px;
+}
+.yam3x-time-picker__inline-mode-toggle,
+.yam3x-time-picker__surface--inline.is-scroll-mode .yam3x-time-picker__period button {
+  position: relative;
+}
+.yam3x-time-picker__inline-mode-toggle::before,
+.yam3x-time-picker__surface--inline.is-scroll-mode .yam3x-time-picker__period button::before {
+  position: absolute;
+  inset: -4px;
+  content: '';
+}
+.yam3x-time-picker__period button:focus-visible {
+  outline: 3px solid var(--_yam3x-time-picker-color-secondary);
+  outline-offset: 2px;
+}
+@media (max-width: 599.98px) {
+  .yam3x-time-picker__surface--modal {
+    padding: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .yam3x-time-picker__selector[aria-pressed='true'],
+  .yam3x-time-picker__dial-item[aria-pressed='true'],
+  .yam3x-time-picker__period button[aria-checked='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
 }
 </style>

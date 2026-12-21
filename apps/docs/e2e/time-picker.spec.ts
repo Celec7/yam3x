@@ -31,18 +31,28 @@ test.describe('Time picker', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await expect(trigger).toHaveAttribute('aria-controls', (await dialog.getAttribute('id')) ?? '')
     await expect(dialog.locator('.yam3x-time-picker__dial')).toHaveCSS('width', '256px')
+    await expect(dialog.locator('.yam3x-time-picker__headline')).toHaveCount(0)
+    await expect(
+      dialog.locator('.yam3x-time-picker__dial-item[data-dial-value="11"]'),
+    ).not.toHaveClass(/is-inner/)
+    await expect(dialog.locator('.yam3x-time-picker__dial-item[data-dial-value="12"]')).toHaveClass(
+      /is-inner/,
+    )
+    await expect(dialog.locator('.yam3x-time-picker__dial-item[data-dial-value="20"]')).toHaveClass(
+      /is-inner/,
+    )
     const hourSelector = dialog.locator('.yam3x-time-picker__selector[aria-label="Hour"]')
     const minuteSelector = dialog.locator('.yam3x-time-picker__selector[aria-label="Minute"]')
     const hourBox = await hourSelector.boundingBox()
     const minuteBox = await minuteSelector.boundingBox()
     expect(hourBox).not.toBeNull()
     expect(minuteBox).not.toBeNull()
-    expect(hourBox!.width).toBe(114)
-    expect(hourBox!.height).toBe(80)
-    expect(minuteBox!.width).toBe(96)
-    expect(minuteBox!.height).toBe(80)
+    expect(hourBox!.width).toBe(132)
+    expect(hourBox!.height).toBe(120)
+    expect(minuteBox!.width).toBe(100)
+    expect(minuteBox!.height).toBe(120)
     await expect(dialog.getByRole('radiogroup', { name: 'AM or PM' })).toHaveCount(0)
-    await expect(dialog.getByRole('button', { name: '20 hours of 24' })).toBeEnabled()
+    await expect(dialog.getByRole('button', { name: 'Hour 20' })).toBeEnabled()
     // switch.a11y.focus and input-mode toggle placement
     const modeToggle = dialog.getByRole('button', { name: 'Enter time manually' })
     await expect(
@@ -56,8 +66,8 @@ test.describe('Time picker', () => {
     await expect(minuteSelector).toHaveCSS('outline-width', '3px')
     await expect(minuteSelector).toHaveCSS('outline-offset', '2px')
     await expect(minuteSelector).toHaveCSS('outline-color', await roleColor(page, 'secondary'))
-    await dialog.getByRole('button', { name: '20 hours of 24' }).click()
-    await dialog.getByRole('button', { name: '00 minutes of 60' }).click()
+    await dialog.getByRole('button', { name: 'Hour 20' }).click()
+    await dialog.getByRole('button', { name: 'Minute 0 of 60' }).click()
     await dialog.getByRole('button', { name: 'OK' }).click()
     await expect(page.getByText(/Last submitted: 08:00 PM/)).toBeVisible()
     await expect(trigger).toBeFocused()
@@ -70,11 +80,11 @@ test.describe('Time picker', () => {
     await selectM3Option(page, page.getByLabel('Time format'), '12')
     await page.getByRole('button', { name: /Reminder time/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Reminder time' })
-    const eight = dialog.getByRole('button', { name: '8 hours of 12', exact: true })
+    const eight = dialog.getByRole('button', { name: 'Hour 8 of 12', exact: true })
     await eight.focus()
     await page.keyboard.press('Enter')
     await expect(dialog.getByRole('group', { name: 'Minute' })).toBeVisible()
-    await dialog.getByRole('button', { name: '00 minutes of 60' }).click()
+    await dialog.getByRole('button', { name: 'Minute 0 of 60' }).click()
 
     const period = dialog.getByRole('radiogroup', { name: 'AM or PM' })
     const am = period.getByRole('radio', { name: 'AM' })
@@ -101,7 +111,7 @@ test.describe('Time picker', () => {
     const trigger = page.getByRole('button', { name: /Reminder time/ })
     await trigger.click()
     const dialog = page.getByRole('dialog', { name: 'Reminder time' })
-    await dialog.getByRole('button', { name: '2 hours of 12', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Hour 2 of 12', exact: true }).click()
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(dialog).toBeHidden()
     await expect(page.locator('.time-picker-example > p').first()).toContainText(initialValue)
@@ -127,10 +137,10 @@ test.describe('Time picker', () => {
     const periodBox = await period.boundingBox()
     expect(hourBox).not.toBeNull()
     expect(periodBox).not.toBeNull()
-    expect(hourBox!.width).toBe(96)
-    expect(hourBox!.height).toBe(80)
-    expect(periodBox!.width).toBe(52)
-    expect(periodBox!.height).toBe(80)
+    expect(hourBox!.width).toBe(100)
+    expect(hourBox!.height).toBe(120)
+    expect(periodBox!.width).toBe(56)
+    expect(periodBox!.height).toBe(120)
     await dialog.locator('.yam3x-time-picker__selector[aria-label="Second"]').focus()
     await page.keyboard.press('Tab')
     const selectedPeriod = period.getByRole('radio', { name: 'PM' })
@@ -146,8 +156,10 @@ test.describe('Time picker', () => {
     await expect(hourInput).toHaveCSS('outline-color', await roleColor(page, 'primary'))
     await expect(hourInput).toHaveCSS(
       'background-color',
-      await roleColor(page, 'primary-container'),
+      await roleColor(page, 'surface-container-lowest'),
     )
+    await expect(hourInput).toHaveCSS('color', await roleColor(page, 'primary'))
+    await expect(dialog.locator('.yam3x-time-picker__input-label')).toHaveCount(0)
     await hourInput.fill('01')
     await dialog.getByRole('textbox', { name: 'Minute' }).fill('08')
     await dialog.getByRole('textbox', { name: 'Second' }).fill('09')
@@ -176,7 +188,7 @@ test.describe('Time picker', () => {
     await minute.press('ArrowDown')
     await expect(minute).toHaveAttribute('aria-valuenow', '1')
     await expect(hour).toHaveCSS('inline-size', '100px')
-    await expect(hour).toHaveCSS('block-size', '140px')
+    await expect(hour).toHaveCSS('block-size', '120px')
     await dialog.getByRole('button', { name: 'Enter time manually' }).click()
     await expect(dialog.getByRole('textbox', { name: 'Hour' })).toHaveValue('19')
     const useScroll = dialog.getByRole('button', { name: 'Use scroll fields' })
@@ -210,7 +222,7 @@ test.describe('Time picker', () => {
     const periodBox = await period.boundingBox()
     expect(periodBox).not.toBeNull()
     expect(periodBox!.width).toBe(56)
-    expect(periodBox!.height).toBe(88)
+    expect(periodBox!.height).toBe(120)
     await hour.press('ArrowDown')
     await expect(hour).toHaveAttribute('aria-valuenow', '7')
     await dialog.getByRole('button', { name: 'OK' }).click()
@@ -344,7 +356,7 @@ test.describe('Time picker', () => {
     await expect(page.getByText(/Last submitted: 08:30/)).toBeVisible()
   })
 
-  test('localizes dial value and mode-toggle names and places input labels below fields', async ({
+  test('localizes dial value and mode-toggle names without visible input labels', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
@@ -354,14 +366,11 @@ test.describe('Time picker', () => {
     const dialog = page.getByRole('dialog', { name: '提醒时间' })
     await expect(
       dialog.locator('.yam3x-time-picker__dial-item[data-dial-value="13"]'),
-    ).toHaveAttribute('aria-label', '13 小时，共 24 小时')
+    ).toHaveAttribute('aria-label', '13 小时')
     await dialog.getByRole('button', { name: '手动输入时间' }).click()
     const hour = dialog.getByRole('textbox', { name: '小时' })
-    const inputBox = await hour.boundingBox()
-    const labelBox = await dialog.locator('.yam3x-time-picker__input-label').first().boundingBox()
-    expect(inputBox).not.toBeNull()
-    expect(labelBox).not.toBeNull()
-    expect(labelBox!.y).toBeGreaterThanOrEqual(inputBox!.y + inputBox!.height)
+    await expect(hour).toBeVisible()
+    await expect(dialog.locator('.yam3x-time-picker__input-label')).toHaveCount(0)
     const useDial = dialog.getByRole('button', { name: '使用时钟表盘' })
     await expect(useDial).toHaveAttribute('title', '使用时钟表盘')
     await useDial.click()
@@ -379,6 +388,8 @@ test.describe('Time picker', () => {
     let dialog = page.getByRole('dialog', { name: 'Reminder time' })
     await expect(dialog).toHaveClass(/is-horizontal/)
     await expect(dialog).not.toHaveClass(/is-input-only/)
+    await expect(dialog).toHaveCSS('width', '572px')
+    await expect(dialog).toHaveCSS('height', '376px')
     await expect(dialog.locator('.yam3x-time-picker__dial')).toHaveCSS('width', '256px')
     let period = dialog.getByRole('radiogroup', { name: 'AM or PM' })
     await expect(period).toBeVisible()
@@ -387,7 +398,7 @@ test.describe('Time picker', () => {
         const box = await period.boundingBox()
         return box && [box.width, box.height]
       })
-      .toEqual([216, 38])
+      .toEqual([216, 56])
     await expect
       .poll(() => dialog.evaluate((element) => element.scrollHeight - element.clientHeight))
       .toBe(0)
@@ -406,7 +417,7 @@ test.describe('Time picker', () => {
         const box = await period.boundingBox()
         return box && [box.width, box.height]
       })
-      .toEqual([52, 72])
+      .toEqual([56, 120])
     await expect
       .poll(() => dialog.evaluate((element) => element.scrollHeight - element.clientHeight))
       .toBe(0)
@@ -425,11 +436,11 @@ test.describe('Time picker', () => {
     await dialog.locator('.yam3x-time-picker__selector[aria-label="Hour"]').click()
     const selector = dialog.locator('.yam3x-time-picker__dial-selector')
     await expect(selector).toHaveCSS('left', '128px')
-    await expect(selector).toHaveCSS('top', '192px')
+    await expect(selector).toHaveCSS('top', '64px')
     const rect = await dial.boundingBox()
     expect(rect).not.toBeNull()
-    const x = rect!.x + rect!.width / 2 + Math.sin((2 * Math.PI) / 3) * 104
-    const y = rect!.y + rect!.height / 2 - Math.cos((2 * Math.PI) / 3) * 104
+    const x = rect!.x + rect!.width / 2 + Math.sin((4 * Math.PI) / 3) * 104
+    const y = rect!.y + rect!.height / 2 - Math.cos((4 * Math.PI) / 3) * 104
     await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2)
     await page.mouse.down()
     await page.mouse.move(x, y, { steps: 6 })
@@ -439,16 +450,16 @@ test.describe('Time picker', () => {
       .poll(() =>
         selector.evaluate((element) => Number.parseFloat((element as HTMLElement).style.left)),
       )
-      .toBeCloseTo(218, 0)
+      .toBeCloseTo(38, 0)
     await expect(selector).toHaveCSS('top', '180px')
     await expect(selector).toHaveCSS('transition-duration', '0s')
     await page.mouse.up()
     await expect(surface).not.toHaveClass(/is-dragging/)
     await expect(dialog.locator('.yam3x-time-picker__selector[aria-label="Hour"]')).toContainText(
-      '09',
+      '08',
     )
     await dialog.getByRole('button', { name: 'OK' }).click()
-    await expect(page.getByText(/Last submitted: 09:/)).toBeVisible()
+    await expect(page.getByText(/Last submitted: 08:/)).toBeVisible()
   })
 
   test('keeps the standalone dial selector from transitioning behind fast pointer movement', async ({
@@ -714,20 +725,22 @@ test.describe('Time picker', () => {
           return color
         }
         return {
-          primaryContainer: resolve('--md-sys-color-primary-container'),
-          onPrimaryContainer: resolve('--md-sys-color-on-primary-container'),
-          surfaceHighest: resolve('--md-sys-color-surface-container-highest'),
+          primary: resolve('--md-sys-color-primary'),
+          surfaceLowest: resolve('--md-sys-color-surface-container-lowest'),
         }
       })
 
     let roles = await colors()
-    await expect(face).toHaveCSS('background-color', roles.surfaceHighest)
-    await expect(selected).toHaveCSS('background-color', roles.primaryContainer)
-    await expect(selected).toHaveCSS('color', roles.onPrimaryContainer)
+    await expect(face).toHaveCSS('background-color', roles.surfaceLowest)
+    await expect(selected).toHaveCSS('background-color', roles.surfaceLowest)
+    await expect(selected).toHaveCSS('color', roles.primary)
     await expect(face).toHaveCSS('width', '256px')
     await expect(face).toHaveCSS('height', '256px')
-    await expect(dialog.locator('.yam3x-time-picker__selector').first()).toHaveCSS('width', '114px')
-    await expect(dialog.locator('.yam3x-time-picker__selector').first()).toHaveCSS('height', '80px')
+    await expect(dialog.locator('.yam3x-time-picker__selector').first()).toHaveCSS('width', '132px')
+    await expect(dialog.locator('.yam3x-time-picker__selector').first()).toHaveCSS(
+      'height',
+      '120px',
+    )
     const lightFace = await face.evaluate((element) => getComputedStyle(element).backgroundColor)
     const lightSelection = await selected.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
@@ -737,9 +750,9 @@ test.describe('Time picker', () => {
     await page.getByRole('switch', { name: 'Switch to dark theme' }).click()
     await trigger.click()
     roles = await colors()
-    await expect(face).toHaveCSS('background-color', roles.surfaceHighest)
-    await expect(selected).toHaveCSS('background-color', roles.primaryContainer)
-    await expect(selected).toHaveCSS('color', roles.onPrimaryContainer)
+    await expect(face).toHaveCSS('background-color', roles.surfaceLowest)
+    await expect(selected).toHaveCSS('background-color', roles.surfaceLowest)
+    await expect(selected).toHaveCSS('color', roles.primary)
     await expect(face).not.toHaveCSS('background-color', lightFace)
     await expect(selected).not.toHaveCSS('background-color', lightSelection)
   })
@@ -759,26 +772,24 @@ test.describe('Time picker', () => {
         return color
       }
       return {
-        onSurfaceVariant: resolve('--md-sys-color-on-surface-variant'),
-        tertiaryContainer: resolve('--md-sys-color-tertiary-container'),
-        onTertiaryContainer: resolve('--md-sys-color-on-tertiary-container'),
+        primaryContainer: resolve('--md-sys-color-primary-container'),
+        onPrimaryContainer: resolve('--md-sys-color-on-primary-container'),
+        surfaceLowest: resolve('--md-sys-color-surface-container-lowest'),
       }
     })
     const selectedPeriod = dialog.locator('.yam3x-time-picker__period button[aria-checked="true"]')
-    await expect(selectedPeriod).toHaveCSS('background-color', roles.tertiaryContainer)
-    await expect(selectedPeriod).toHaveCSS('color', roles.onTertiaryContainer)
-    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('width', '52px')
-    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('height', '80px')
+    await expect(selectedPeriod).toHaveCSS('background-color', roles.primaryContainer)
+    await expect(selectedPeriod).toHaveCSS('color', roles.onPrimaryContainer)
+    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('width', '56px')
+    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('height', '120px')
 
     await dialog.getByRole('button', { name: 'Enter time manually' }).click()
     const hour = dialog.getByRole('textbox', { name: 'Hour' })
-    await expect(hour).toHaveCSS('width', '96px')
-    await expect(hour).toHaveCSS('height', '72px')
-    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('height', '72px')
-    await expect(dialog.locator('.yam3x-time-picker__input-label').first()).toHaveCSS(
-      'color',
-      roles.onSurfaceVariant,
-    )
+    await expect(hour).toHaveCSS('width', '100px')
+    await expect(hour).toHaveCSS('height', '120px')
+    await expect(hour).toHaveCSS('background-color', roles.surfaceLowest)
+    await expect(dialog.locator('.yam3x-time-picker__period')).toHaveCSS('height', '120px')
+    await expect(dialog.locator('.yam3x-time-picker__input-label')).toHaveCount(0)
   })
 
   test('traps keyboard focus within the modal and returns it to the trigger', async ({ page }) => {
@@ -796,5 +807,86 @@ test.describe('Time picker', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
+  })
+
+  test('Escape closes the modal after pointer interaction on the dial', async ({ page }) => {
+    await page.goto('/components/time-picker')
+    await page.getByRole('button', { name: /Reminder time/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Reminder time' })
+    const dial = dialog.locator('.yam3x-time-picker__dial')
+    const rect = await dial.boundingBox()
+    expect(rect).not.toBeNull()
+    await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(rect!.x + rect!.width / 2 + 60, rect!.y + rect!.height / 2, {
+      steps: 3,
+    })
+    await page.mouse.up()
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement === document.body))
+      .toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  })
+
+  test('fades and scales the dial when switching between hour and minute views', async ({
+    page,
+  }) => {
+    await page.goto('/components/time-picker')
+    await page.getByRole('button', { name: /Reminder time/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Reminder time' })
+    await dialog.locator('.yam3x-time-picker__selector[aria-label="Minute"]').click()
+    await expect
+      .poll(() =>
+        dialog.locator('.yam3x-time-picker__dial').evaluate((element) =>
+          element.getAnimations().some((animation) => {
+            const effect = animation.effect as KeyframeEffect | null
+            return effect
+              ?.getKeyframes()
+              .some((frame) => frame.opacity === '0' || frame.opacity === 0)
+          }),
+        ),
+      )
+      .toBe(true)
+  })
+
+  test('supports a disabled trigger and hidden mode toggle', async ({ page }) => {
+    await page.goto('/components/time-picker')
+    const trigger = page.getByRole('button', { name: /Reminder time/ })
+    await page.getByLabel('Disabled trigger').check()
+    await expect(trigger).toBeDisabled()
+    await trigger.click({ force: true })
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByLabel('Disabled trigger').uncheck()
+    await page.getByLabel('Hide mode toggle').check()
+    await trigger.click()
+    const dialog = page.getByRole('dialog', { name: 'Reminder time' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Enter time manually' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+  })
+
+  test('inline scroll period and mode toggle keep 48px hit areas', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/components/time-picker')
+    await selectM3Option(page, page.getByLabel('Time format'), '12')
+    const composition = page.locator('details.time-picker-example__composition')
+    await composition.locator('summary').click()
+    const scroll = composition.locator('.yam3x-time-picker__surface--inline.is-scroll-mode')
+    await scroll.scrollIntoViewIfNeeded()
+    const am = scroll.getByRole('radio', { name: 'AM' })
+    const toggle = scroll.getByRole('button', { name: 'Enter time manually' })
+    for (const locator of [am, toggle]) {
+      const box = await locator.boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.width).toBe(40)
+      expect(box!.height).toBe(40)
+      const hit = await locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect()
+        const target = document.elementFromPoint(rect.left - 3, rect.top + rect.height / 2)
+        return target === element || element.contains(target)
+      })
+      expect(hit).toBe(true)
+    }
   })
 })

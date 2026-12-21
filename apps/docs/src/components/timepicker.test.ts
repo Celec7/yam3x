@@ -36,16 +36,18 @@ describe('time picker utilities', () => {
     expect(timeToSeconds({ hour: 18, minute: 22 })).toBe(18 * 3600 + 22 * 60)
   })
 
-  it('maps 24-hour odd values to the outer ring and even values to the inner ring', () => {
+  it('maps 24-hour hours 0-11 to the outer ring and 12-23 to the inner ring', () => {
     const hours = getHourDialItems('24')
     expect(hours).toHaveLength(24)
     expect(hours.find((item) => item.value === 0)).toMatchObject({
       label: '00',
       angle: 0,
-      inner: true,
+      inner: false,
     })
-    expect(hours.find((item) => item.value === 20)).toMatchObject({ angle: 300, inner: true })
-    expect(hours.find((item) => item.value === 23)).toMatchObject({ angle: 330, inner: false })
+    expect(hours.find((item) => item.value === 11)).toMatchObject({ angle: 330, inner: false })
+    expect(hours.find((item) => item.value === 12)).toMatchObject({ angle: 0, inner: true })
+    expect(hours.find((item) => item.value === 20)).toMatchObject({ angle: 240, inner: true })
+    expect(hours.find((item) => item.value === 23)).toMatchObject({ angle: 330, inner: true })
     expect(getHourDialItems('12')).toHaveLength(12)
     expect(getTickDialItems().map((item) => item.value)).toEqual([
       0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55,

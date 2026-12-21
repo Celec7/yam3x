@@ -14,7 +14,6 @@ const props = defineProps<{
   setScrollPart: (part: 'hour' | 'minute' | 'second', value: number) => void
   showModeToggle?: boolean
   showActions?: boolean
-  showHeadline?: boolean
   activeView: TimePickerView
   locale: string
   format: '12' | '24'
@@ -30,7 +29,7 @@ const props = defineProps<{
   minuteLabel: string
   secondLabel: string
   periodLabel: string
-  periodOptions: Array<{ value: 'AM' | 'PM'; label: string }>
+  periodOptions: Array<{ value: 'AM' | 'PM'; label: string; disabled?: boolean }>
   cancelLabel: string
   confirmLabel: string
   modeToggleLabel: string
@@ -40,8 +39,6 @@ const props = defineProps<{
     unit: 'hour' | 'minute' | 'second'
     max: number
   }) => string
-  dialLabel: string
-  inputLabel: string
   hideModeToggle: boolean
   invalid: boolean
   error: string
@@ -178,12 +175,6 @@ function dialItemLabel(value: number): string {
 
 <template>
   <div class="yam3x-time-picker__content">
-    <div
-      v-if="showHeadline !== false"
-      class="yam3x-time-picker__headline"
-    >
-      {{ inputMode ? inputLabel : dialLabel }}
-    </div>
     <header class="yam3x-time-picker__header">
       <div class="yam3x-time-picker__header-value">
         <div
@@ -315,7 +306,6 @@ function dialItemLabel(value: number): string {
                       @click="($event.target as HTMLInputElement).select()"
                       @blur="finishInputPart(field.part)"
                     />
-                    <span class="yam3x-time-picker__input-label">{{ field.label }}</span>
                   </label>
                 </template>
               </div>
@@ -356,18 +346,27 @@ function dialItemLabel(value: number): string {
             class="yam3x-time-picker__time-selectors"
             dir="ltr"
           >
-            <button
-              v-for="field in fields"
+            <template
+              v-for="(field, index) in fields"
               :key="field.part"
-              type="button"
-              class="yam3x-time-picker__selector"
-              :aria-label="field.label"
-              :aria-pressed="activeView === field.part"
-              @pointerdown="onFieldPointerDown($event, field.part)"
-              @click="setView(field.part)"
             >
-              {{ field.text }}
-            </button>
+              <span
+                v-if="index"
+                class="yam3x-time-picker__separator"
+                aria-hidden="true"
+                >:</span
+              >
+              <button
+                type="button"
+                class="yam3x-time-picker__selector"
+                :aria-label="field.label"
+                :aria-pressed="activeView === field.part"
+                @pointerdown="onFieldPointerDown($event, field.part)"
+                @click="setView(field.part)"
+              >
+                {{ field.text }}
+              </button>
+            </template>
             <TimePeriodToggle
               v-if="showPeriod"
               :period="period"

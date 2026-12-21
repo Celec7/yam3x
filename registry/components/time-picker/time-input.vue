@@ -22,7 +22,6 @@ const { locale } = useTimePickerLocale(props)
         mode="input"
         :show-mode-toggle="false"
         :show-actions="false"
-        :show-headline="false"
         @update:model-value="emit('update:modelValue', $event)"
         @change="emit('change', $event)"
       />

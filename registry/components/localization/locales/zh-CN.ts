@@ -84,12 +84,11 @@ export default {
     modeToggle: '手动输入时间',
     useDial: '使用时钟表盘',
     useScroll: '使用滚动字段',
-    dial: '选择时间',
-    input: '编辑时间',
     cancel: '取消',
     confirm: '确定',
     dialValue: ({ value, unit, max }) => {
       const label = unit === 'hour' ? '小时' : unit === 'minute' ? '分钟' : '秒'
+      if (unit === 'hour' && max === 24) return `${value} ${label}`
       return `${value} ${label}，共 ${max} ${label}`
     },
     invalidPart: (part) =>

@@ -6,9 +6,9 @@ import TimePickerExample from '../../components/demos/TimePickerExample.vue'
 
 时间选择器帮助用户选择并设定一个具体时间。
 
-`TimePicker`、`TimeInput`、`TimeScroll` 和 `TimePickerDialog` 是 Material 3 时间选择器。`TimePicker` 提供表盘，`TimeInput` 提供手动输入，`TimeScroll` 提供滚动的小时、分钟和可选秒字段，`TimePickerDialog` 将控件组合到触发器之后。对话框在确认前保留临时编辑；独立控件会立即更新。
+`TimePicker`、`TimeInput`、`TimeScroll` 和 `TimePickerDialog` 是 Material 3 Expressive 时间选择器。`TimePicker` 提供表盘，`TimeInput` 提供手动输入，`TimeScroll` 提供滚动的小时、分钟和可选秒字段，`TimePickerDialog` 将控件组合到触发器之后。对话框在确认前保留临时编辑；独立控件会立即更新。
 
-Material 定义表盘、输入、滚动和模态流程。停靠呈现、紧凑布局自动适配、可选秒数以及 `vibrant` 变体属于项目拓展。
+Material 定义 Expressive 表盘、输入、滚动和模态流程。独立内联表盘、停靠呈现、紧凑布局自动适配、可选秒数以及 Web 范围与校验 API 属于项目拓展。
 
 ## 示例
 
@@ -97,9 +97,11 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 ### 表盘、输入与滚动模式
 
 - 表盘依次选择小时、分钟和可选的秒。在对话框中，只有确认操作才会提交值。
-- 手动输入使用独立命名的时、分和可选秒字段。字段聚焦时保留一位数字，失焦时补零。
+- 手动输入使用独立字段，通过无障碍时、分和可选秒名称命名，字段下方不显示可见标签。字段聚焦时保留一位数字，失焦时补零。
 - 滚动模式使用独立的小时、分钟和可选秒滚动字段。每个字段都是 `spinbutton`：拖动或滚动调整，也可使用 Up、Down、Page Up、Page Down、Home 和 End。时间模式下字段循环。
 - 模式切换按钮在手动输入与备用模式（表盘或滚动）之间切换。备用模式是对话框上一次使用的表盘或滚动模式。独立 `TimeScroll` 将切换按钮放在字段旁；对话框将其放在操作行。在受限布局中，表盘对话框可能直接以仅输入模式打开，同时保留模式切换。
+- Expressive 选择器不显示可见的“选择时间”或“编辑时间”标题；对话框保留其无障碍名称。
+- 当时段内没有任何时间满足范围或 `isTimeSelectable` 时，该时段选项会被禁用。
 
 ### 12 与 24 小时制
 
@@ -110,7 +112,7 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 ### 范围与校验
 
 - `minTime` 和 `maxTime` 接受 `TimeValue` 对象，并同时约束表盘和输入。`isTimeSelectable` 可以拒绝单个值。
-- 超出范围的手动输入会显示错误、将字段标记为无效，并禁用确认，直到修正。空校验文案不会使确认变为可用。
+- 超出范围的手动输入会在选择器下方显示错误、将字段标记为无效，并禁用确认，直到修正。空校验文案不会使确认变为可用。
 - 草稿无效时，对话框的确认保持禁用；错误会作为 alert 播报。
 
 ### 键盘与焦点
@@ -122,7 +124,7 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 
 ### 关闭与焦点
 
-- 取消、Escape 和点击遮罩会放弃草稿，并将焦点还给触发器。停靠面板也会在 Escape 或外部交互时关闭。
+- 取消、Escape 和点击遮罩会放弃草稿，并将焦点还给触发器。停靠面板也会在 Escape 或外部交互时关闭。即使在表盘上进行指针交互后，Escape 也会关闭模态对话框。
 - 触发器公开 `aria-haspopup="dialog"`、`aria-expanded`，打开时还公开 `aria-controls`。
 - 模态对话框会限制焦点，并在关闭时将焦点返回触发器。
 
@@ -152,7 +154,6 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 | `TimePickerView`        | `'hour' \| 'minute' \| 'second'`。                    |
 | `TimePickerMode`        | `'dial' \| 'input' \| 'scroll'`。                     |
 | `TimePickerLayoutType`  | `'vertical' \| 'horizontal'`。                        |
-| `TimePickerVariant`     | `'standard' \| 'vibrant'`。                           |
 | `TimePickerCommonProps` | 四个组件共享的属性。                                  |
 | `TimePickerProps`       | `TimePicker` 的属性。                                 |
 | `TimeInputProps`        | `TimeInput` 的属性。                                  |
@@ -172,7 +173,6 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 | `locale`                                                 | `string`                           | Provider → 浏览器语言 | 表盘标签、时段名称和朗读值。   |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | 本地化默认值          | 各选择器和时段组的无障碍名称。 |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string` | 本地化默认值          | 格式化每个表盘目标的读屏名称。 |
-| `dialLabel`, `inputLabel`                                | `string`                           | 本地化默认值          | 表盘和输入模式的名称。         |
 
 ### `TimeInput` 属性与模型
 
@@ -186,21 +186,19 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 | `locale`                                                 | `string`                           | Provider → 浏览器语言 | 字段标签、时段名称和校验消息。       |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | 本地化默认值          | 各字段和时段组的无障碍名称。         |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string` | 本地化默认值          | 为组合对称而接受；输入模式没有表盘。 |
-| `dialLabel`, `inputLabel`                                | `string`                           | 本地化默认值          | 表盘和输入模式的名称。               |
 
 ### `TimeScroll` 属性与模型
 
-| 属性                                                     | 类型                               | 默认值                | 说明                                     |
-| -------------------------------------------------------- | ---------------------------------- | --------------------- | ---------------------------------------- |
-| `modelValue` / `v-model`                                 | `TimeValue \| null`                | `null`                | 当前时间；立即更新。                     |
-| `format`                                                 | `TimePickerFormat`                 | `'auto'`              | 小时制；`auto` 跟随语言区域。            |
-| `showSeconds`                                            | `boolean`                          | `false`               | 增加秒字段。                             |
-| `minTime`, `maxTime`                                     | `TimeValue`                        | 无                    | 包含边界的时间范围。                     |
-| `isTimeSelectable`                                       | `(value: TimeValue) => boolean`    | 全部允许              | 返回 `false` 时拒绝该时间。              |
-| `locale`                                                 | `string`                           | Provider → 浏览器语言 | 字段标签和时段名称。                     |
-| `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | 本地化默认值          | 各字段和时段组的无障碍名称。             |
-| `dialValueLabel`                                         | `({ value, unit, max }) => string` | 本地化默认值          | 为组合对称而接受；滚动模式没有表盘。     |
-| `dialLabel`, `inputLabel`                                | `string`                           | 本地化默认值          | 为组合对称而接受；滚动模式没有可见标题。 |
+| 属性                                                     | 类型                               | 默认值                | 说明                                 |
+| -------------------------------------------------------- | ---------------------------------- | --------------------- | ------------------------------------ |
+| `modelValue` / `v-model`                                 | `TimeValue \| null`                | `null`                | 当前时间；立即更新。                 |
+| `format`                                                 | `TimePickerFormat`                 | `'auto'`              | 小时制；`auto` 跟随语言区域。        |
+| `showSeconds`                                            | `boolean`                          | `false`               | 增加秒字段。                         |
+| `minTime`, `maxTime`                                     | `TimeValue`                        | 无                    | 包含边界的时间范围。                 |
+| `isTimeSelectable`                                       | `(value: TimeValue) => boolean`    | 全部允许              | 返回 `false` 时拒绝该时间。          |
+| `locale`                                                 | `string`                           | Provider → 浏览器语言 | 字段标签和时段名称。                 |
+| `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | 本地化默认值          | 各字段和时段组的无障碍名称。         |
+| `dialValueLabel`                                         | `({ value, unit, max }) => string` | 本地化默认值          | 为组合对称而接受；滚动模式没有表盘。 |
 
 ### `TimePickerDialog` 属性与模型
 
@@ -211,7 +209,6 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 | `mode` / `v-model:mode`                                  | `TimePickerMode`                       | `'dial'`               | 当前表盘、输入或滚动模式；变化会更新模型。 |
 | `presentation`                                           | `'modal' \| 'docked'`                  | `'modal'`              | 对话框表面或锚定面板。                     |
 | `orientation`                                            | `'auto' \| 'vertical' \| 'horizontal'` | `'auto'`               | 表盘方向；`auto` 根据可用空间适配。        |
-| `variant`                                                | `TimePickerVariant`                    | `'standard'`           | 颜色映射；`vibrant` 属于项目拓展。         |
 | `format`                                                 | `TimePickerFormat`                     | `'auto'`               | 小时制；`auto` 跟随语言区域。              |
 | `showSeconds`                                            | `boolean`                              | `false`                | 在表盘和字段中增加秒。                     |
 | `minTime`, `maxTime`                                     | `TimeValue`                            | 无                     | 包含边界的时间范围。                       |
@@ -223,7 +220,6 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 | `hideModeToggle`                                         | `boolean`                              | `false`                | 移除模式切换。                             |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                               | 本地化默认值           | 各选择器和时段组的无障碍名称。             |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string`     | 本地化默认值           | 格式化每个表盘目标的读屏名称。             |
-| `dialLabel`, `inputLabel`                                | `string`                               | 本地化默认值           | 表盘和输入模式的名称。                     |
 | `modeToggleLabel`, `useDialLabel`, `useScrollLabel`      | `string`                               | 本地化默认值           | 输入模式和备用模式切换操作的名称。         |
 | `cancelLabel`, `confirmLabel`                            | `string`                               | 本地化 `Cancel` / `OK` | 操作标签。                                 |
 
@@ -248,7 +244,7 @@ const time = ref<TimeValue>({ hour: 8, minute: 30 })
 
 ## 样式
 
-时间选择器不公开文档化的自定义属性。它直接将 Material 的表面、选中状态和焦点角色映射到样式，`variant="vibrant"` 会选择项目定义的三级颜色映射。表盘几何、选择器尺寸和操作位置遵循 Material 时间选择器规格。滚动模式复用滚动字段几何：字段宽 100 px、高 140 px，分隔符 16 px，时段按钮 56 × 40 px，模式切换按钮 40 px。内联滚动没有容器；模态版本增加对话框表面和操作行。
+时间选择器不公开文档化的自定义属性。它直接将 Material 的表面、选中状态和焦点角色映射到样式。表盘和输入字段为 100 × 120px，分隔符 16px；24 小时纵向布局的第一个选择器宽 132px。表盘面和字段使用 `surface-container-lowest`；选中字段保持该填充，并使用 2px `primary` 轮廓和 `primary` 文字；选中时段选项使用 `primary-container` 和 `on-primary-container`，未选中时段选项使用 `surface-container-lowest` 和 `on-surface-variant`。纵向与模态容器使用 12px 内边距，纵向表盘间距为 12px；横向布局使用 24px 内边距和到表盘的 52px 间距，时段选项为 56 × 56px（横向为 100 × 56px）。滚动模式内联使用 100 × 140px 字段、模态使用 100 × 120px 字段，分隔符 16px；内联时段按钮和模式切换按钮视觉尺寸为 40 × 40px，并保留 48 × 48px 点击区域，模态时段按钮为 56 × 56px。模态版本增加对话框表面和 48px 操作行。
 
 ## Material 参考
 

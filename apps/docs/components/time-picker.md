@@ -6,9 +6,9 @@ import TimePickerExample from './demos/TimePickerExample.vue'
 
 Time pickers help people select and set a specific time.
 
-`TimePicker`, `TimeInput`, `TimeScroll`, and `TimePickerDialog` are Material 3 time pickers. `TimePicker` provides the dial, `TimeInput` provides manual entry, `TimeScroll` provides scrolling hour, minute, and optional second fields, and `TimePickerDialog` composes a control behind a trigger. The dialog keeps edits provisional until confirmation; the standalone controls update immediately.
+`TimePicker`, `TimeInput`, `TimeScroll`, and `TimePickerDialog` are Material 3 Expressive time pickers. `TimePicker` provides the dial, `TimeInput` provides manual entry, `TimeScroll` provides scrolling hour, minute, and optional second fields, and `TimePickerDialog` composes a control behind a trigger. The dialog keeps edits provisional until confirmation; the standalone controls update immediately.
 
-Material defines the dial, input, scroll, and modal flow. The docked presentation, automatic compact layout, optional seconds, and the `vibrant` variant are project extensions.
+Material defines the Expressive dial, input, scroll, and modal flow. The standalone inline dial, docked presentation, automatic compact layout, optional seconds, and Web bounds and validation API are project extensions.
 
 ## Examples
 
@@ -97,9 +97,11 @@ The `trigger` slot replaces the trigger content. The surrounding button keeps th
 ### Dial, input, and scroll modes
 
 - The dial selects hour, then minute, then an optional second. In the dialog, the value is committed only through the confirmation action.
-- Manual entry uses separate labeled hour, minute, and optional second fields. A one-digit value stays editable while its field is focused and is padded on blur.
+- Manual entry uses separate fields with accessible hour, minute, and optional second names and no visible labels below the fields. A one-digit value stays editable while its field is focused and is padded on blur.
 - Scroll mode uses separate hour, minute, and optional second scroll fields. Each field is a `spinbutton`: drag or scroll to adjust it, or use Up, Down, Page Up, Page Down, Home, and End. The fields loop in time mode.
 - The mode toggle switches between manual entry and the alternate dial or scroll mode. The alternate is the last dial or scroll mode the dialog used. Standalone `TimeScroll` places the toggle beside the fields; the dialog places it in the action row. In constrained layouts, a dial dialog may open directly in input-only mode while keeping the mode toggle available.
+- The Expressive picker has no visible “Select time” or “Edit time” headline; the dialog keeps its accessible name.
+- Period options are disabled when no time in that period satisfies the bounds or `isTimeSelectable`.
 
 ### 12- and 24-hour time
 
@@ -110,7 +112,7 @@ The `trigger` slot replaces the trigger content. The surrounding button keeps th
 ### Bounds and validation
 
 - `minTime` and `maxTime` accept `TimeValue` objects and apply to both the dial and input. `isTimeSelectable` can reject individual values.
-- Out-of-range manual input shows an error, marks the field invalid, and disables confirmation until it is corrected. Empty validation text does not enable confirmation.
+- Out-of-range manual input shows an error below the picker, marks the field invalid, and disables confirmation until it is corrected. Empty validation text does not enable confirmation.
 - The dialog's confirmation remains disabled while the draft is invalid; the error is announced as an alert.
 
 ### Keyboard and focus
@@ -122,7 +124,7 @@ The `trigger` slot replaces the trigger content. The surrounding button keeps th
 
 ### Dismissal and focus
 
-- Cancel, Escape, and scrim dismissal discard the draft and restore focus to the trigger. Docked panels also close on Escape or outside interaction.
+- Cancel, Escape, and scrim dismissal discard the draft and restore focus to the trigger. Docked panels also close on Escape or outside interaction. Escape closes the modal even after pointer interaction on the dial.
 - The trigger exposes `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` while open.
 - The dialog traps focus while modal and returns focus to the trigger on close.
 
@@ -152,7 +154,6 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 | `TimePickerView`        | `'hour' \| 'minute' \| 'second'`.                           |
 | `TimePickerMode`        | `'dial' \| 'input' \| 'scroll'`.                            |
 | `TimePickerLayoutType`  | `'vertical' \| 'horizontal'`.                               |
-| `TimePickerVariant`     | `'standard' \| 'vibrant'`.                                  |
 | `TimePickerCommonProps` | Props shared by all four components.                        |
 | `TimePickerProps`       | Props of `TimePicker`.                                      |
 | `TimeInputProps`        | Props of `TimeInput`.                                       |
@@ -172,7 +173,6 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 | `locale`                                                 | `string`                           | Provider → browser locale | Dial labels, period names, and spoken values.        |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | Localized defaults        | Accessible names for each selector and period group. |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string` | Localized defaults        | Formats each dial target's spoken name.              |
-| `dialLabel`, `inputLabel`                                | `string`                           | Localized defaults        | Names of the dial and input modes.                   |
 
 ### `TimeInput` props and models
 
@@ -186,21 +186,19 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 | `locale`                                                 | `string`                           | Provider → browser locale | Field labels, period names, and validation messages.           |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | Localized defaults        | Accessible names for each field and period group.              |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string` | Localized defaults        | Accepted for composition symmetry; the input mode has no dial. |
-| `dialLabel`, `inputLabel`                                | `string`                           | Localized defaults        | Names of the dial and input modes.                             |
 
 ### `TimeScroll` props and models
 
-| Prop                                                     | Type                               | Default                   | Description                                                                          |
-| -------------------------------------------------------- | ---------------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| `modelValue` / `v-model`                                 | `TimeValue \| null`                | `null`                    | Current time; updates immediately.                                                   |
-| `format`                                                 | `TimePickerFormat`                 | `'auto'`                  | Hour cycle; `auto` follows the locale.                                               |
-| `showSeconds`                                            | `boolean`                          | `false`                   | Adds a seconds field.                                                                |
-| `minTime`, `maxTime`                                     | `TimeValue`                        | None                      | Inclusive time bounds.                                                               |
-| `isTimeSelectable`                                       | `(value: TimeValue) => boolean`    | All allowed               | Return `false` to reject a time.                                                     |
-| `locale`                                                 | `string`                           | Provider → browser locale | Field labels and period names.                                                       |
-| `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | Localized defaults        | Accessible names for each field and period group.                                    |
-| `dialValueLabel`                                         | `({ value, unit, max }) => string` | Localized defaults        | Accepted for composition symmetry; scroll mode has no dial.                          |
-| `dialLabel`, `inputLabel`                                | `string`                           | Localized defaults        | Accepted for composition symmetry; the standalone scroll control hides the headline. |
+| Prop                                                     | Type                               | Default                   | Description                                                 |
+| -------------------------------------------------------- | ---------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| `modelValue` / `v-model`                                 | `TimeValue \| null`                | `null`                    | Current time; updates immediately.                          |
+| `format`                                                 | `TimePickerFormat`                 | `'auto'`                  | Hour cycle; `auto` follows the locale.                      |
+| `showSeconds`                                            | `boolean`                          | `false`                   | Adds a seconds field.                                       |
+| `minTime`, `maxTime`                                     | `TimeValue`                        | None                      | Inclusive time bounds.                                      |
+| `isTimeSelectable`                                       | `(value: TimeValue) => boolean`    | All allowed               | Return `false` to reject a time.                            |
+| `locale`                                                 | `string`                           | Provider → browser locale | Field labels and period names.                              |
+| `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                           | Localized defaults        | Accessible names for each field and period group.           |
+| `dialValueLabel`                                         | `({ value, unit, max }) => string` | Localized defaults        | Accepted for composition symmetry; scroll mode has no dial. |
 
 ### `TimePickerDialog` props and models
 
@@ -211,7 +209,6 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 | `mode` / `v-model:mode`                                  | `TimePickerMode`                       | `'dial'`                  | Active dial, input, or scroll mode; changes update the model. |
 | `presentation`                                           | `'modal' \| 'docked'`                  | `'modal'`                 | Dialog surface or anchored panel.                             |
 | `orientation`                                            | `'auto' \| 'vertical' \| 'horizontal'` | `'auto'`                  | Dial orientation; `auto` adapts to available space.           |
-| `variant`                                                | `TimePickerVariant`                    | `'standard'`              | Color mapping; `vibrant` is a project extension.              |
 | `format`                                                 | `TimePickerFormat`                     | `'auto'`                  | Hour cycle; `auto` follows the locale.                        |
 | `showSeconds`                                            | `boolean`                              | `false`                   | Adds seconds to the dial and fields.                          |
 | `minTime`, `maxTime`                                     | `TimeValue`                            | None                      | Inclusive time bounds.                                        |
@@ -223,7 +220,6 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 | `hideModeToggle`                                         | `boolean`                              | `false`                   | Removes the mode switch.                                      |
 | `hourLabel`, `minuteLabel`, `secondLabel`, `periodLabel` | `string`                               | Localized defaults        | Accessible names for each selector and period group.          |
 | `dialValueLabel`                                         | `({ value, unit, max }) => string`     | Localized defaults        | Formats each dial target's spoken name.                       |
-| `dialLabel`, `inputLabel`                                | `string`                               | Localized defaults        | Names of the dial and input modes.                            |
 | `modeToggleLabel`, `useDialLabel`, `useScrollLabel`      | `string`                               | Localized defaults        | Names of the input-mode and alternate-mode toggle actions.    |
 | `cancelLabel`, `confirmLabel`                            | `string`                               | Localized `Cancel` / `OK` | Action labels.                                                |
 
@@ -248,7 +244,7 @@ All four components can inherit [LocaleProvider](/components/localization) langu
 
 ## Styling
 
-The time picker exposes no documented custom properties. It maps Material surface, selected-state, and focus roles directly, and `variant="vibrant"` selects the project's tertiary color mapping. Dial geometry, selector sizes, and action placement follow the Material time-picker specifications. Scroll mode reuses the scroll-field geometry at 100 px wide and 140 px high, with a 16 px separator, 56 by 40 px period buttons, and a 40 px mode toggle. Inline scroll has no container; the modal adds the dialog surface and action row.
+The time picker exposes no documented custom properties. It maps Material surface, selected-state, and focus roles directly. Dial and input fields are 100 by 120px with a 16px separator; the 24-hour vertical first selector is 132px wide. Dial faces and fields use `surface-container-lowest`; selected fields keep that fill with a 2px `primary` outline and `primary` text; selected period options use `primary-container` with `on-primary-container`, and unselected period options use `surface-container-lowest` with `on-surface-variant`. Vertical and modal containers use 12px padding, the vertical dial gap is 12px, the horizontal layout uses 24px padding and a 52px gap to the dial, and period options are 56 by 56px (or 100 by 56px horizontal). Scroll mode uses 100 by 140px fields inline and 100 by 120px in a modal, with a 16px separator; inline period buttons and the mode toggle are 40 by 40px with 48 by 48px hit areas, while modal period buttons are 56 by 56px. The modal adds the dialog surface and a 48px action row.
 
 ## Material references
 

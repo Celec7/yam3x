@@ -138,4 +138,32 @@ describe('Time picker shared localization', () => {
     expect(second).toContain('aria-label="小时 B"')
     expect(second).not.toContain('Hours A')
   })
+
+  it('uses the official default dial value label phrasing', () => {
+    const twelve = mount(TimePicker, {
+      props: { locale: 'en-US', format: '12', modelValue: { hour: 7, minute: 0 } },
+    })
+    expect(twelve.find('[aria-label="Hour 7 of 12"]').exists()).toBe(true)
+    const twentyFour = mount(TimePicker, {
+      props: { locale: 'en-US', format: '24', modelValue: { hour: 23, minute: 0 } },
+    })
+    expect(twentyFour.find('[aria-label="Hour 23"]').exists()).toBe(true)
+    expect(twentyFour.find('[aria-label="Hour 23 of 24"]').exists()).toBe(false)
+  })
+
+  it('disables a period option when no time in that period is selectable', () => {
+    const wrapper = mount(TimePickerControl, {
+      props: {
+        mode: 'dial',
+        format: '12',
+        locale: 'en-US',
+        modelValue: { hour: 14, minute: 0 },
+        minTime: { hour: 13, minute: 0 },
+        maxTime: { hour: 20, minute: 0 },
+      },
+    })
+    const options = wrapper.findAll('[role="radio"]')
+    expect(options.find((option) => option.text() === 'AM')?.attributes('disabled')).toBeDefined()
+    expect(options.find((option) => option.text() === 'PM')?.attributes('disabled')).toBeUndefined()
+  })
 })

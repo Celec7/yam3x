@@ -14,8 +14,6 @@ export function useTimePickerLocale(props: TimePickerControlProps & { label?: st
       modeToggle: props.modeToggleLabel,
       useDial: props.useDialLabel,
       useScroll: props.useScrollLabel,
-      dial: props.dialLabel,
-      input: props.inputLabel,
       cancel: props.cancelLabel,
       confirm: props.confirmLabel,
       dialValue: props.dialValueLabel,

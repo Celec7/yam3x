@@ -159,9 +159,7 @@ export interface TimePickerMessages {
   period?: string
   modeToggle: string
   useDial: string
-  useScroll?: string
-  dial: string
-  input: string
+  useScroll: string
   cancel: string
   confirm: string
   dialValue: (context: { value: number; unit: 'hour' | 'minute' | 'second'; max: number }) => string

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
   period: 'AM' | 'PM'
-  options: Array<{ value: 'AM' | 'PM'; label: string }>
+  options: Array<{ value: 'AM' | 'PM'; label: string; disabled?: boolean }>
   label: string
   setPeriod: (period: 'AM' | 'PM') => void
 }>()
@@ -15,12 +15,16 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         : 0
   if (!delta) return
   event.preventDefault()
-  const nextIndex = (index + delta + props.options.length) % props.options.length
-  const next = props.options[nextIndex]!
-  props.setPeriod(next.value)
+  const enabled = props.options
+    .map((option, optionIndex) => ({ option, optionIndex }))
+    .filter(({ option }) => !option.disabled)
+  if (!enabled.length) return
+  const position = enabled.findIndex(({ optionIndex }) => optionIndex === index)
+  const next = enabled[(position + delta + enabled.length) % enabled.length]!
+  props.setPeriod(next.option.value)
   ;(event.currentTarget as HTMLElement).parentElement
     ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
-    [nextIndex]?.focus()
+    [next.optionIndex]?.focus()
 }
 </script>
 
@@ -36,6 +40,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       type="button"
       role="radio"
       :aria-checked="option.value === props.period"
+      :disabled="option.disabled"
       :tabindex="option.value === props.period ? 0 : -1"
       @click="props.setPeriod(option.value)"
       @keydown="onKeydown($event, index)"

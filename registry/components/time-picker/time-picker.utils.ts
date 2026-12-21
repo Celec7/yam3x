@@ -74,8 +74,8 @@ export function getHourDialItems(format: '12' | '24'): HourDialItem[] {
   return Array.from({ length: 24 }, (_, value) => ({
     value,
     label: value === 0 ? '00' : String(value),
-    angle: Math.floor(value / 2) * 30,
-    inner: value % 2 === 0,
+    angle: (value % 12) * 30,
+    inner: value >= 12,
   }))
 }
 

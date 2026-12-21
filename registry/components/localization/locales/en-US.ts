@@ -88,12 +88,13 @@ export default {
     modeToggle: 'Enter time manually',
     useDial: 'Use clock dial',
     useScroll: 'Use scroll fields',
-    dial: 'Select time',
-    input: 'Edit time',
     cancel: 'Cancel',
     confirm: 'OK',
-    dialValue: ({ value, unit, max }) =>
-      `${value} ${unit === 'hour' ? 'hours' : unit === 'minute' ? 'minutes' : 'seconds'} of ${max}`,
+    dialValue: ({ value, unit, max }) => {
+      if (unit === 'hour') return max === 24 ? `Hour ${value}` : `Hour ${value} of ${max}`
+      const label = unit === 'minute' ? 'Minute' : 'Second'
+      return `${label} ${value} of ${max}`
+    },
     invalidPart: (part) => `Enter a valid ${part}.`,
     outsideRange: 'This time is outside the allowed range.',
   },
