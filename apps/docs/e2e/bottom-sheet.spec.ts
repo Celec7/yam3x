@@ -260,6 +260,14 @@ test('modal sheet opens partially expanded, traps focus, and restores focus afte
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden')
   await expect(page.getByRole('log')).toContainText('Events: opening → opened')
   await expect(dialog.getByRole('button', { name: 'Close sheet' })).toBeVisible()
+  await expect
+    .poll(async () => dialog.evaluate((element) => element.contains(document.activeElement)))
+    .toBe(true)
+  await expect
+    .poll(async () =>
+      page.locator('.vp-doc h1').evaluate((element) => (element as HTMLElement).inert),
+    )
+    .toBe(true)
   const handle = dialog.getByRole('button', { name: 'Resize sheet' })
   await expect(handle).toBeVisible()
   const lastTabStop = dialog.getByRole('button', { name: 'Done' })
@@ -276,6 +284,11 @@ test('modal sheet opens partially expanded, traps focus, and restores focus afte
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
+  await expect
+    .poll(async () =>
+      page.locator('.vp-doc h1').evaluate((element) => (element as HTMLElement).inert),
+    )
+    .toBe(false)
   await trigger.click()
   await expect(dialog).toBeVisible()
   await expect(dialog).toHaveAttribute('data-detent', 'expanded')
@@ -558,6 +571,7 @@ test('bottom sheet follows RTL layout, theme tokens, and enlarged content withou
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/components/bottom-sheet')
   await revealModalSheetDemo(page)
+  await page.locator('html').evaluate((element) => element.setAttribute('dir', 'rtl'))
   await page.getByRole('button', { name: 'Open modal sheet' }).click()
   const dialog = page.getByRole('dialog', { name: 'Sharing settings' })
   const handle = dialog.getByRole('button', { name: 'Resize sheet' })
@@ -606,7 +620,6 @@ test('bottom sheet follows RTL layout, theme tokens, and enlarged content withou
     element.style.removeProperty('--md-sys-color-on-surface')
     element.style.removeProperty('--md-sys-color-on-surface-variant')
   })
-  await dialog.evaluate((element) => element.setAttribute('dir', 'rtl'))
   await handle.press('ArrowUp')
   await expect(dialog).toHaveAttribute('data-detent', 'expanded')
   const title = dialog.locator('.yam3x-bottom-sheet__title')
@@ -647,6 +660,10 @@ test('modal cancel event can prevent closing and scrim dismissal closes when per
   await dialog.press('Escape')
   await expect(dialog).toBeVisible()
   await allowClose.check()
+  await dialog.press('Escape')
+  await expect(dialog).toBeHidden()
+  await trigger.click()
+  await expect(dialog).toBeVisible()
   await page.locator('.yam3x-bottom-sheet__scrim').click({ position: { x: 10, y: 10 } })
   await expect(dialog).toBeHidden()
 })

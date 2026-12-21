@@ -5,7 +5,7 @@ import BottomSheetExample from '../../components/demos/BottomSheetExample.vue'
 
 # Bottom sheets
 
-Bottom sheet 从屏幕边缘呈现辅助内容或操作。Standard sheet 与主界面并存；modal sheet 会管理焦点、阻止与背景交互并添加 scrim。紧凑布局优先使用 modal sheet；页面需要保持可交互时使用 standard sheet。
+Bottom sheet 从屏幕边缘呈现辅助内容或操作。Standard sheet 与主界面并存；modal sheet 会管理焦点、阻止与背景交互并添加 scrim。modal sheet 常用于紧凑布局；本项目也支持在较宽窗口使用，消费布局可优先考虑 side sheet。页面需要保持可交互时使用 standard sheet。
 
 ## 示例
 

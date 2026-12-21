@@ -5,7 +5,7 @@ import BottomSheetExample from './demos/BottomSheetExample.vue'
 
 # Bottom sheets
 
-Bottom sheets show secondary content anchored to the bottom of the screen. There are two types of bottom sheets: standard and modal. A standard sheet coexists with the page; a modal sheet manages focus, blocks the background, and adds a scrim. Use a modal sheet on compact layouts and a standard sheet when the page must stay interactive.
+Bottom sheets show secondary content anchored to the bottom of the screen. There are two types of bottom sheets: standard and modal. A standard sheet coexists with the page; a modal sheet manages focus, blocks the background, and adds a scrim. Modal sheets are commonly used on compact layouts; this project also supports them at wider widths, where a consuming layout may prefer a side sheet. Use a standard sheet when the page must stay interactive.
 
 ## Examples
 

@@ -22,7 +22,9 @@ Bottom sheets present secondary content anchored to the bottom edge. This guide 
 
 The following are project decisions.
 
-- The sheet remains bottom-anchored at every width. A consuming layout may use the [Side sheet](https://m3.material.io/components/side-sheets/overview) when that pattern better fits an expanded screen.
+- The sheet remains bottom-anchored at every width. This project supports modal sheets at wider widths even though Material's guidelines describe modal sheets as mobile-only; a consuming layout may use the [Side sheet](https://m3.material.io/components/side-sheets/overview) when that pattern better fits an expanded screen.
 - Standard is the default presentation; Material does not prescribe a default.
+- Named and derived detents (`collapsed`, percentages, pixel strings, numbers, `hideable`), `BottomSheetAction`, and the documented CSS custom properties are project Web extensions; public docs own their API details.
 - The sheet may rest at a partial or expanded height. Height stops are ordered from lowest to highest, and closing preserves the selected stop.
 - `bottom-sheet.a11y.close`: A modal sheet has a visible, named close button at every detent, not only when it reaches full height. A standard sheet keeps its explicit close button. `showCloseButton=false` is an opt-out for consumers that provide their own visible dismissal control; Escape, scrim click, and drag do not satisfy the visible-control requirement on their own.
+- The drag handle uses the full `on-surface-variant` role instead of Material's `0.4` opacity token (marked with a warning) so the handle keeps at least 3:1 non-text contrast against the container in both themes.

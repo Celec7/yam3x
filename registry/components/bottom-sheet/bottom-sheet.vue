@@ -80,7 +80,13 @@ const accessibleLabel = computed(
   () => props.label || (!slots.header ? actionMessages.value.bottomSheet : undefined),
 )
 const panel = ref<HTMLElement | null>(null)
+const host = ref<HTMLElement | null>(null)
 const returnFocus = ref<HTMLElement | null>(null)
+const direction = ref<'ltr' | 'rtl'>(
+  typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
+)
+let directionObserver: MutationObserver | undefined
+let inertTargets: HTMLElement[] = []
 const dragStart = ref<DragSession | null>(null)
 const isDragging = ref(false)
 const currentHeight = ref(0)
@@ -262,7 +268,7 @@ function cycleDetent(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && props.variant === 'standard' && open.value) {
+  if (event.key === 'Escape' && open.value) {
     event.preventDefault()
     close()
   } else if (event.key === 'ArrowUp') {
@@ -484,6 +490,44 @@ function onTriggerSlotClick(): void {
   requestOpen(true)
 }
 
+function setBackgroundInert(active: boolean): void {
+  if (typeof document === 'undefined') return
+  if (!active) {
+    for (const target of inertTargets) target.inert = false
+    inertTargets = []
+    return
+  }
+  const hostEl = host.value
+  const panelEl = panel.value
+  if (!hostEl) return
+  let node: Element | null = hostEl
+  while (node && node.parentElement && node.parentElement !== document.documentElement) {
+    const parent: HTMLElement = node.parentElement
+    for (const sibling of [...parent.children]) {
+      if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert) continue
+      if (panelEl && (sibling === panelEl || sibling.contains(panelEl))) continue
+      sibling.inert = true
+      inertTargets.push(sibling)
+    }
+    node = parent
+  }
+}
+
+function focusModalContent(): void {
+  const root = panel.value
+  if (!root) return
+  const selector =
+    'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+  const target =
+    [...root.querySelectorAll<HTMLElement>(selector)].find(
+      (element) =>
+        !element.closest('[hidden],[inert],[aria-hidden="true"]') &&
+        element.getClientRects().length > 0,
+    ) ?? root
+  if (target === root && !root.hasAttribute('tabindex')) root.tabIndex = -1
+  target.focus({ preventScroll: true })
+}
+
 watch(open, async (value, previous) => {
   if (value === previous) return
   if (expectedTransition === value) expectedTransition = undefined
@@ -499,9 +543,14 @@ watch(open, async (value, previous) => {
     await nextTick()
     observePanelContent()
     syncHeight()
-    if (props.variant === 'modal') hasModalOpened = true
+    if (props.variant === 'modal') {
+      hasModalOpened = true
+      setBackgroundInert(true)
+      focusModalContent()
+    }
     emit('opened', new Event('opened'))
   } else {
+    setBackgroundInert(false)
     emit('closed', new Event('closed'))
     await nextTick()
     returnFocus.value?.focus({ preventScroll: true })
@@ -522,8 +571,20 @@ onMounted(() => {
   syncHeight()
   observePanelContent()
   window.addEventListener('resize', syncHeight)
+  if (typeof MutationObserver !== 'undefined') {
+    directionObserver = new MutationObserver(() => {
+      direction.value = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+    })
+    directionObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['dir'],
+    })
+  }
 })
 onBeforeUnmount(() => {
+  setBackgroundInert(false)
+  directionObserver?.disconnect()
+  directionObserver = undefined
   layer?.release()
   layer = undefined
   resizeObserver?.disconnect()
@@ -540,11 +601,13 @@ defineExpose({ close, requestOpen, requestDetent })
 
 <template>
   <div
+    ref="host"
     class="yam3x-bottom-sheet-host"
     :style="layerZ ? { '--_yam3x-bottom-sheet-layer-z': String(layerZ) } : undefined"
   >
     <template v-if="variant === 'modal'">
       <Dialog.Root
+        :dir="direction"
         :open="open"
         :modal="true"
         :lazy-mount="true"
@@ -572,6 +635,7 @@ defineExpose({ close, requestOpen, requestDetent })
           <Dialog.Content
             :id="id"
             :ref="setPanelElement"
+            :dir="direction"
             class="yam3x-bottom-sheet yam3x-bottom-sheet--modal"
             :data-detent="String(activeDetent)"
             :data-dragging="isDragging"
@@ -614,7 +678,7 @@ defineExpose({ close, requestOpen, requestDetent })
               </slot>
             </div>
             <header
-              v-if="$slots.header || isFullHeight"
+              v-if="$slots.header || showCloseButton || isFullHeight"
               class="yam3x-bottom-sheet__header"
             >
               <h2
