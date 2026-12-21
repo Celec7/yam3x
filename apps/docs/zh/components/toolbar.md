@@ -133,7 +133,7 @@ import { Icon } from './components/yam3x/icon'
 ### 子控件与颜色
 
 - 子控件保留自己的样式、尺寸和状态。使用共享的 Icon button 或 Button 组件，以保留焦点和触摸目标行为。
-- Standard 配色下，标准图标按钮使用 Primary；Filled 和 Tonal 按钮使用各自的常规角色。Vibrant 配色下，标准图标按钮使用 On Primary Container，选中的 Tonal 控件使用 Surface Container 与 On Surface，Filled 按钮保持常规角色。
+- Standard 配色下，继承的普通文字/图标使用 On Surface Variant，标准图标按钮使用 Primary；Filled 和 Tonal 按钮使用各自的常规角色。Vibrant 配色下，继承内容使用 On Primary Container，标准图标按钮使用 On Primary Container，选中的 Tonal 控件使用 Surface Container 与 On Surface，Filled 按钮保持常规角色。
 - 工具栏不会为子控件重新着色，也不会为它们补充标签。
 
 ### 放置、溢出与密度
@@ -190,7 +190,7 @@ import { Icon } from './components/yam3x/icon'
 | `--yam3x-toolbar-padding-block`            | `8px`；纵向方角使用 `16px`                                    | 块轴内边距。                             |
 | `--yam3x-toolbar-padding-inline`           | 圆角 floating `8px`；方角 floating `16px`；docked 至少 `16px` | 内联轴内边距；docked 保持 16 px 最小值。 |
 | `--yam3x-toolbar-standard-container-color` | System `surface-container`                                    | Standard 容器颜色。                      |
-| `--yam3x-toolbar-standard-color`           | System `on-surface`                                           | Standard 继承文字颜色。                  |
+| `--yam3x-toolbar-standard-color`           | System `on-surface-variant`                                   | Standard 继承文字/图标颜色。             |
 | `--yam3x-toolbar-vibrant-container-color`  | System `primary-container`                                    | Vibrant 容器颜色。                       |
 | `--yam3x-toolbar-vibrant-color`            | System `on-primary-container`                                 | Vibrant 继承文字颜色。                   |
 

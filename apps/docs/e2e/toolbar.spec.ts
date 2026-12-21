@@ -17,6 +17,11 @@ test('floating and docked layouts follow the normative defaults and keep child a
   await expect(toolbar).toHaveClass(/yam3x-toolbar--rounded/)
   await expect(toolbar).toHaveClass(/yam3x-toolbar--elevated/)
   await expect(toolbar).toHaveCSS('min-height', '64px')
+  await expect(toolbar).toHaveCSS('padding-top', '8px')
+  await expect(toolbar).toHaveCSS('padding-bottom', '8px')
+  await expect(toolbar).toHaveCSS('padding-left', '8px')
+  await expect(toolbar).toHaveCSS('padding-right', '8px')
+  await expect(toolbar).toHaveCSS('column-gap', '4px')
   await expect(toolbar).not.toHaveCSS('box-shadow', 'none')
   expect(await toolbar.evaluate((element) => (element as HTMLElement).tabIndex)).toBe(-1)
   await page.getByTestId('toolbar-share').click()
@@ -273,7 +278,7 @@ test('theme colors, forced colors, and child touch targets remain visible', asyn
         const vibrant = element.classList.contains('yam3x-toolbar--vibrant')
         const probe = document.createElement('span')
         probe.style.background = `var(${vibrant ? '--md-sys-color-primary-container' : '--md-sys-color-surface-container'})`
-        probe.style.color = `var(${vibrant ? '--md-sys-color-on-primary-container' : '--md-sys-color-on-surface'})`
+        probe.style.color = `var(${vibrant ? '--md-sys-color-on-primary-container' : '--md-sys-color-on-surface-variant'})`
         document.body.append(probe)
         const expected = [getComputedStyle(probe).backgroundColor, getComputedStyle(probe).color]
         probe.remove()
@@ -287,6 +292,21 @@ test('theme colors, forced colors, and child touch targets remain visible', asyn
       expect((lighter + 0.05) / (darker + 0.05)).toBeGreaterThanOrEqual(4.5)
     }
   }
+  await selectM3Option(page, page.getByRole('combobox', { name: 'Toolbar color' }), 'standard')
+  const standardInherited = await toolbar.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--md-sys-color-on-surface-variant)'
+    document.body.append(probe)
+    const expected = getComputedStyle(probe).color
+    probe.remove()
+    const child = document.createElement('span')
+    child.textContent = 'Plain'
+    element.append(child)
+    const inherited = getComputedStyle(child).color
+    child.remove()
+    return { inherited, expected }
+  })
+  expect(standardInherited.inherited).toBe(standardInherited.expected)
   const target = await page.getByRole('button', { name: 'Back' }).evaluate((element) => {
     const style = getComputedStyle(element, '::before')
     return { width: Number.parseFloat(style.width), height: Number.parseFloat(style.height) }

@@ -133,7 +133,7 @@ The toolbar does not position itself. Keep a floating toolbar inside the viewpor
 ### Child controls and color
 
 - Child controls keep their own styling, size, and state. Use the shared Icon button or Button components to retain their focus and touch-target behavior.
-- With the Standard scheme, standard icon buttons use Primary; filled and tonal buttons use their regular roles. With Vibrant, standard icon buttons use On Primary Container, selected tonal controls use Surface Container and On Surface, and filled buttons keep their regular roles.
+- With the Standard scheme, inherited plain text/icons use On Surface Variant and standard icon buttons use Primary; filled and tonal buttons use their regular roles. With Vibrant, inherited content uses On Primary Container, standard icon buttons use On Primary Container, selected tonal controls use Surface Container and On Surface, and filled buttons keep their regular roles.
 - The toolbar does not recolor children or add labels to them.
 
 ### Placement, overflow, and density
@@ -190,7 +190,7 @@ Set these project custom properties on the Toolbar root. Standard maps to Surfac
 | `--yam3x-toolbar-padding-block`            | `8px`; vertical square uses `16px`                                     | Block-axis padding.                                   |
 | `--yam3x-toolbar-padding-inline`           | Rounded floating `8px`; square floating `16px`; docked at least `16px` | Inline-axis padding. Docked keeps its 16 px minimum.  |
 | `--yam3x-toolbar-standard-container-color` | System `surface-container`                                             | Standard container color.                             |
-| `--yam3x-toolbar-standard-color`           | System `on-surface`                                                    | Standard inherited text color.                        |
+| `--yam3x-toolbar-standard-color`           | System `on-surface-variant`                                            | Standard inherited text/icon color.                   |
 | `--yam3x-toolbar-vibrant-container-color`  | System `primary-container`                                             | Vibrant container color.                              |
 | `--yam3x-toolbar-vibrant-color`            | System `on-primary-container`                                          | Vibrant inherited text color.                         |
 

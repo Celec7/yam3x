@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
   );
   --_yam3x-toolbar-standard-color: var(
     --yam3x-toolbar-standard-color,
-    var(--md-sys-color-on-surface)
+    var(--md-sys-color-on-surface-variant)
   );
   --_yam3x-toolbar-vibrant-container-color: var(
     --yam3x-toolbar-vibrant-container-color,
