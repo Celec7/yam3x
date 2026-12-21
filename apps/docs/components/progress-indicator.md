@@ -116,9 +116,9 @@ import {
 ### Value and mode behavior
 
 - `value` defaults to `0`; `max` defaults to `100`. A non-positive or non-finite `max` falls back to `100`.
-- The visual fraction is clamped to `0–1`. `aria-valuenow` reports the value clamped to `0–max`, not a rounded fraction.
+- The visual fraction is clamped to `0–1`. `aria-valuenow` reports the value clamped to `0–max`, not a rounded fraction. At very low positive determinate progress, the flat active indicator clamps to at least the track thickness as a dot; 0% remains empty.
 - In determinate linear mode, a stop indicator marks the end of the active range. Its size comes from `stopSize`; `0` removes it.
-- Keep the stop visible when the active track has less than 3:1 contrast with its container or surrounding surface. Set `stopSize` to `0` only when that contrast is at least 3:1.
+- Keep the stop visible when the active track has less than 3:1 contrast with its container or surrounding surface. Set `stopSize` to `0` only when that contrast is at least 3:1; the component cannot inspect surrounding contrast automatically.
 - Indeterminate and circular indicators do not render a stop indicator.
 - The circular default slot is surrounded by an `aria-hidden` and `inert` container.
 

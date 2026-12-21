@@ -193,7 +193,10 @@ onUnmounted(() => {
     :class="[
       `yam3x-linear-progress--${mode}`,
       `yam3x-linear-progress--${renderVariant}`,
-      { 'yam3x-linear-progress--complete': !indeterminate && fraction === 1 },
+      {
+        'yam3x-linear-progress--complete': !indeterminate && fraction === 1,
+        'yam3x-linear-progress--started': !indeterminate && fraction > 0,
+      },
     ]"
     :style="progressStyle"
     role="progressbar"
@@ -364,6 +367,9 @@ onUnmounted(() => {
   border-radius: inherit;
   background: currentColor;
   transition: width var(--_yam3x-progress-motion-default-spatial);
+}
+.yam3x-linear-progress--flat.yam3x-linear-progress--started .yam3x-linear-progress__indicator {
+  min-width: var(--_yam3x-linear-progress-thickness);
 }
 .yam3x-linear-progress__buffer {
   display: none;

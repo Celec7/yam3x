@@ -17,6 +17,23 @@ test('linear indicator follows the range input and reports determinate progress 
 
   await setM3SliderValue(page.getByRole('slider', { name: 'Set progress' }), 70)
   await expect(progress).toHaveAttribute('aria-valuenow', '70')
+
+  await setM3SliderValue(page.getByRole('slider', { name: 'Set progress' }), 0)
+  await expect
+    .poll(() =>
+      progress
+        .locator('.yam3x-linear-progress__indicator')
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBe(0)
+  await setM3SliderValue(page.getByRole('slider', { name: 'Set progress' }), 1)
+  await expect
+    .poll(() =>
+      progress
+        .locator('.yam3x-linear-progress__indicator')
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeGreaterThanOrEqual(4)
 })
 
 test('circular animation advances without measuring CSS geometry on each frame', async ({
