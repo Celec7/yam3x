@@ -31,6 +31,23 @@ test('opens a named modal drawer, focuses the first destination, and provides an
   })
   expect(geometry).toEqual({ width: 336, height: 56, radius: '28px', icon: 24 })
   await expect.poll(async () => Math.round((await dialog.boundingBox())!.width)).toBe(360)
+  await expect(selected).toHaveCSS('font-weight', '700')
+  const insets = await selected.evaluate((element) => {
+    const panel = element.closest('.yam3x-drawer__panel')!.getBoundingClientRect()
+    const icon = element.querySelector('.yam3x-icon')!.getBoundingClientRect()
+    const next = element.closest('li')!.nextElementSibling as HTMLElement | null
+    const style = getComputedStyle(element)
+    return {
+      iconLeft: icon.left - panel.left,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+      gap: next ? next.getBoundingClientRect().top - element.getBoundingClientRect().bottom : 0,
+    }
+  })
+  expect(insets.iconLeft).toBeCloseTo(28, 0)
+  expect(insets.paddingLeft).toBe('16px')
+  expect(insets.paddingRight).toBe('16px')
+  expect(insets.gap).toBeCloseTo(0, 0)
 })
 
 test('closes after destination selection and leaves route and page focus to the application', async ({
@@ -104,4 +121,23 @@ test('dismisses a modal drawer with Escape and restores focus to its toggle', as
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(toggle).toBeFocused()
+})
+
+test('navigation drawer mirrors in RTL and scrolls overflowing destinations', async ({ page }) => {
+  await page.locator('html').evaluate((element) => element.setAttribute('dir', 'rtl'))
+  await page.getByRole('button', { name: 'Open navigation' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Main navigation' })
+  const panel = page.locator('.yam3x-drawer__panel')
+  const panelBox = (await panel.boundingBox())!
+  const rootBox = (await page.locator('.yam3x-navigation-drawer-root').boundingBox())!
+  expect(panelBox.x + panelBox.width).toBeGreaterThan(rootBox.x + rootBox.width / 2)
+  const nav = dialog.getByRole('navigation', { name: 'Main navigation' })
+  await nav.evaluate((element) => {
+    const list = element.querySelector('ul')!
+    for (let index = 0; index < 8; index += 1) list.append(list.children[0]!.cloneNode(true))
+    ;(element as HTMLElement).style.maxHeight = '120px'
+  })
+  await expect
+    .poll(() => nav.evaluate((element) => element.scrollHeight > element.clientHeight))
+    .toBe(true)
 })

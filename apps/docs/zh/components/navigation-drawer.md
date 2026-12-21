@@ -114,6 +114,7 @@ const current = ref('inbox')
 ### 状态所有权
 
 - `v-model:selected` 为必填，并应与当前路由保持同步。
+- 可见目的地应统一使用图标（全部使用或全部不使用），避免混用有图标和无图标的同级项。旧版指南建议至少五个顶级目的地且最多两层；低于 320px 时优先使用导航栏。
 - `v-model:open` 控制可见状态。未绑定时，modal 模式默认关闭，standard 模式默认展开。
 - `change` 报告用户触发的开合状态变化，并附带原因：`toggle`、`dismiss` 或 `select`。
 

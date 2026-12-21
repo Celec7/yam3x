@@ -114,6 +114,7 @@ const current = ref('inbox')
 ### State ownership
 
 - `v-model:selected` is required and should follow the current route.
+- Use icons consistently across visible destinations (all or none) and avoid mixing icon-bearing and iconless siblings. The legacy guidance recommends five or more top-level destinations and at most two hierarchy levels; below 320px prefer a navigation bar.
 - `v-model:open` owns visibility. When unbound, modal mode starts closed and standard mode starts open.
 - `change` reports user-driven open-state changes with a reason: `toggle`, `dismiss`, or `select`.
 
