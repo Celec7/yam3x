@@ -68,21 +68,20 @@ onBeforeUnmount(() => unregister?.())
     />
     <span class="yam3x-segmented-button__content">
       <span
-        v-if="$slots.icon"
+        v-if="selected || $slots.icon"
         class="yam3x-segmented-button__icon"
+        :class="{ 'yam3x-segmented-button__check': selected }"
         aria-hidden="true"
       >
+        <Icon
+          v-if="selected"
+          name="check"
+        />
         <slot
+          v-else
           name="icon"
           :selected="selected"
         />
-      </span>
-      <span
-        v-else-if="selected"
-        class="yam3x-segmented-button__icon yam3x-segmented-button__check"
-        aria-hidden="true"
-      >
-        <Icon name="check" />
       </span>
       <span class="yam3x-segmented-button__label"><slot /></span>
     </span>

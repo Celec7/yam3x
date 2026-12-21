@@ -287,7 +287,7 @@ provide(segmentedButtonGroupKey, {
 .yam3x-segmented-button__segments {
   display: inline-grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
   width: max-content;
   max-width: 100%;
   align-items: center;
@@ -541,7 +541,7 @@ provide(segmentedButtonGroupKey, {
   .yam3x-segmented-button__segments {
     display: inline-grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(max-content, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
     width: max-content;
     max-width: 100%;
     align-items: center;

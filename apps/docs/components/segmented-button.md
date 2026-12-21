@@ -139,9 +139,9 @@ Each `value` must be unique within its row. The row's accessible name comes from
 
 ### Responsive and RTL
 
-- The row does not wrap. Keep labels short and let the surrounding layout provide the available inline space; a horizontal scroll region is preferable to compressing segments.
+- The row does not wrap. Segments divide the row width equally, and a long label does not unbalance the row. Keep labels short and let the surrounding layout provide the available inline space; a horizontal scroll region is preferable to compressing segments. Use 2–5 segments and do not mix icon-only and text-label segments.
 - RTL mirrors the arrow directions and the initial tab stop. Focus movement and corner radii follow the writing direction.
-- Classic geometry keeps a 48 px interactive target; `density` reduces the visual height without changing that target or the outer corners.
+- Classic geometry keeps a 48 px interactive target; `density` reduces the visual height by 4 px per step (0–3) without changing that target or the outer corners. A selected segment shows a check icon in place of its custom icon.
 
 ## API
 

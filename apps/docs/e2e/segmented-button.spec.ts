@@ -170,3 +170,51 @@ test('rows emit change details and preserve RTL focus direction and corner shape
   })
   expect(lastRadii).toEqual(['9999px', '9999px'])
 })
+
+test('segments keep equal widths for long labels and cover forced colors and reduced motion', async ({
+  page,
+}) => {
+  await page.goto('/components/segmented-button')
+  const group = page.getByRole('radiogroup', { name: 'View mode' })
+  await group.evaluate((element) => {
+    ;(element.parentElement as HTMLElement).style.width = '260px'
+    const label = element.querySelector('.yam3x-segmented-button__label')!
+    label.textContent = 'A very long segmented label that should not unbalance the row'
+  })
+  const widths = await group.evaluate((element) =>
+    [...element.querySelectorAll<HTMLElement>('.yam3x-segmented-button__segment')].map(
+      (segment) => segment.getBoundingClientRect().width,
+    ),
+  )
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+  expect(Math.max(...widths) * widths.length).toBeLessThanOrEqual(261)
+
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  const segments = group.locator('.yam3x-segmented-button__segment')
+  const selected = segments.nth(0)
+  const disabled = segments.nth(2)
+  const forced = await selected.evaluate((element) => {
+    const surface = getComputedStyle(element.querySelector('.yam3x-segmented-button__surface')!)
+    const label = getComputedStyle(element.querySelector('.yam3x-segmented-button__label')!)
+    return {
+      background: surface.backgroundColor,
+      color: label.color,
+      transition: getComputedStyle(element.querySelector('.yam3x-segmented-button__surface')!)
+        .transitionDuration,
+    }
+  })
+  expect(forced.background).not.toBe('rgba(0, 0, 0, 0)')
+  expect(forced.color).not.toBe('rgb(0, 0, 0)')
+  expect(forced.transition.split(',').every((value) => Number.parseFloat(value) <= 0.001)).toBe(
+    true,
+  )
+  const grayText = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'GrayText'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(disabled.locator('.yam3x-segmented-button__label')).toHaveCSS('color', grayText)
+})
