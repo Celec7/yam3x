@@ -110,7 +110,7 @@ Primary tabs render icons only when the `icon` slot is supplied. Use `ariaLabel`
 
 ### Keyboard and focus
 
-- Left and Right arrows move between enabled tabs and wrap; Home and End move to the first and last enabled tab. RTL reverses the horizontal direction.
+- Left and Right arrows move between enabled tabs; fixed layouts wrap, while scrollable layouts stop at the ends. Home and End move to the first and last enabled tab. RTL reverses the horizontal direction.
 - The tablist has one Tab stop: the selected enabled tab. Tab moves into the selected tab and leaves the row rather than visiting every tab; Shift+Tab also leaves the row. Disabled tabs are not focusable.
 - Arrow keys move focus to another enabled tab without selecting it. Space or Enter activates the focused tab, and selection moves the Tab stop to the newly selected tab.
 - The selected panel is a `tabpanel` labelled by its tab and is focusable with `tabindex="0"`. Unselected panels are inert and hidden from the accessibility tree.
@@ -131,7 +131,7 @@ Primary tabs render icons only when the `icon` slot is supplied. Use `ariaLabel`
 
 ### Responsive, RTL, and state ownership
 
-- The row measures its own overflow rather than relying on the viewport. A scrollable row keeps the selected tab visible after a resize or item change.
+- The row measures its own overflow rather than relying on the viewport. A scrollable row keeps the selected tab visible after a resize, item change, or direction change.
 - RTL reverses arrow direction, indicator travel, and swipe direction. Labels and badges follow the writing direction.
 - In fixed layouts, a horizontal touch swipe over the panel area selects the next enabled tab. In scrollable layouts the same gesture scrolls the tab row. Swipes that start on buttons, links, inputs, or other interactive content are ignored; `disable-swipe` turns the behavior off.
 - The page owns panel content, routing, and any state that must survive tab changes. The component owns the current value, overflow measurement, scroll position, and transient motion state.

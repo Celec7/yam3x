@@ -94,6 +94,7 @@ const showPagination = computed(
     !(props.disablePagination === 'auto' && coarsePointer.value),
 )
 let resizeObserver: ResizeObserver | null = null
+let directionObserver: MutationObserver | null = null
 let touchStart: { id: number; x: number; y: number } | null = null
 let readyFrame = 0
 let panelMotionTimer = 0
@@ -134,7 +135,13 @@ function onKeydown(event: KeyboardEvent, index: number) {
   else if (event.key === 'End') focusIndex(enabled[enabled.length - 1])
   else {
     const position = enabled.indexOf(index)
-    focusIndex(enabled[(position + (forward ? 1 : -1) + enabled.length) % enabled.length])
+    const next = position + (forward ? 1 : -1)
+    if (layout.value === 'scrollable') {
+      if (next < 0 || next >= enabled.length) return
+      focusIndex(enabled[next])
+    } else {
+      focusIndex(enabled[(next + enabled.length) % enabled.length])
+    }
   }
 }
 function updateGeometry() {
@@ -237,10 +244,24 @@ function setButton(element: unknown, index: number) {
 }
 onMounted(() => {
   coarsePointer.value = matchMedia('(hover: none) and (pointer: coarse)').matches
-  resizeObserver = new ResizeObserver(updateGeometry)
+  resizeObserver = new ResizeObserver(() => {
+    updateGeometry()
+    scrollSelectedIntoView()
+  })
   if (host.value) resizeObserver.observe(host.value)
   if (scrollport.value) resizeObserver.observe(scrollport.value)
   if (strip.value) resizeObserver.observe(strip.value)
+  directionObserver = new MutationObserver(() => {
+    updateGeometry()
+    scrollSelectedIntoView()
+  })
+  directionObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['dir'],
+  })
+  for (let ancestor = host.value; ancestor; ancestor = ancestor.parentElement) {
+    directionObserver.observe(ancestor, { attributes: true, attributeFilter: ['dir'] })
+  }
   nextTick(() => {
     updateGeometry()
     readyFrame = requestAnimationFrame(() => {
@@ -252,6 +273,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  directionObserver?.disconnect()
   cancelAnimationFrame(readyFrame)
   clearTimeout(panelMotionTimer)
 })
@@ -511,15 +533,27 @@ watch(
   display: none;
 }
 .yam3x-tabs__header {
+  position: relative;
   display: flex;
   align-items: stretch;
   min-inline-size: 0;
-  border-block-end: 1px solid var(--_yam3x-tabs-color-outline-variant);
+}
+.yam3x-tabs__header::after {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background: var(--_yam3x-tabs-color-outline-variant);
+  content: '';
+  pointer-events: none;
 }
 .yam3x-tabs--header-after .yam3x-tabs__header {
   order: 1;
-  border-block-end: 0;
-  border-block-start: 1px solid var(--_yam3x-tabs-color-outline-variant);
+}
+.yam3x-tabs--header-after .yam3x-tabs__header::after {
+  inset-block-end: auto;
+  inset-block-start: 0;
 }
 .yam3x-tabs__scrollport {
   flex: 1 1 auto;
@@ -859,8 +893,8 @@ watch(
     background: Canvas;
     color: CanvasText;
   }
-  .yam3x-tabs__header {
-    border-color: GrayText;
+  .yam3x-tabs__header::after {
+    background: GrayText;
   }
   .yam3x-tabs__tab {
     color: ButtonText;

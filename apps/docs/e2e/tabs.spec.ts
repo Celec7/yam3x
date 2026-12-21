@@ -16,6 +16,7 @@ test('primary geometry, selection, panel association, and Vue selection events',
   await expect(tablist).toBeVisible()
   await expect(videos).toHaveAttribute('aria-selected', 'true')
   await expect(tabs.locator('.yam3x-tabs__strip')).toHaveCSS('height', '64px')
+  await expect(tabs.locator('.yam3x-tabs__header')).toHaveCSS('height', '64px')
   await expect(tabs.locator('.yam3x-tabs__indicator')).toHaveCSS('height', '3px')
   const badgeOverlap = await tabs.evaluate((element) => {
     const photos = [...element.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
@@ -81,6 +82,7 @@ test('secondary, scrollable, after header, and pagination retain the active pane
   const tabs = page.getByTestId('tabs')
   await selectM3Option(page, page.getByRole('combobox', { name: 'Tab type' }), 'secondary')
   await expect(tabs.locator('.yam3x-tabs__strip')).toHaveCSS('height', '48px')
+  await expect(tabs.locator('.yam3x-tabs__header')).toHaveCSS('height', '48px')
   await expect(tabs.locator('.yam3x-tabs__indicator')).toHaveCSS('height', '2px')
   await expect
     .poll(() =>
@@ -209,6 +211,17 @@ test('RTL indicator stays under selected tab and item removal reconciles the mod
       }),
     )
     .toBe(true)
+  await tabs.evaluate((element) => ((element as HTMLElement).dir = 'ltr'))
+  await expect
+    .poll(() =>
+      tabs.evaluate((element) => {
+        const tab = element.querySelectorAll('.yam3x-tabs__tab')[1].getBoundingClientRect()
+        const indicator = element.querySelector('.yam3x-tabs__indicator')!.getBoundingClientRect()
+        return indicator.left >= tab.left && indicator.right <= tab.right
+      }),
+    )
+    .toBe(true)
+  await tabs.evaluate((element) => ((element as HTMLElement).dir = 'rtl'))
   await selectM3Option(page, page.getByRole('combobox', { name: 'Tab count' }), '7')
   await tabs.getByRole('tab', { name: 'History' }).click()
   await expect(page.getByTestId('tabs-selection')).toHaveText('Current: History')
@@ -414,4 +427,31 @@ test('touch swipe skips disabled tabs and leaves interactive content alone', asy
   await page.getByRole('checkbox', { name: 'Disable content swiping' }).check()
   await swipe(200, 100)
   await expect(page.getByTestId('tabs-selection')).toHaveText('Current: Documents')
+})
+
+test('scrollable tabs keep the selected tab visible on resize and stop at arrow-key ends', async ({
+  page,
+}) => {
+  const tabs = page.getByTestId('tabs')
+  await selectM3Option(page, page.getByRole('combobox', { name: 'Tab count' }), '7')
+  await selectM3Option(page, page.getByRole('combobox', { name: 'Tab layout' }), 'auto')
+  await expect(tabs).toHaveClass(/yam3x-tabs--scrollable/)
+  const history = tabs.getByRole('tab', { name: 'History' })
+  await history.click()
+  await expect(page.getByTestId('tabs-selection')).toHaveText('Current: History')
+  await tabs.evaluate((element) => {
+    ;(element as HTMLElement).style.width = '360px'
+  })
+  await expect
+    .poll(() =>
+      tabs.evaluate((element) => {
+        const scrollport = element.querySelector('.yam3x-tabs__scrollport')!.getBoundingClientRect()
+        const selected = element.querySelector('[aria-selected="true"]')!.getBoundingClientRect()
+        return selected.left >= scrollport.left - 1 && selected.right <= scrollport.right + 1
+      }),
+    )
+    .toBe(true)
+  await history.focus()
+  await history.press('ArrowRight')
+  await expect(history).toBeFocused()
 })
