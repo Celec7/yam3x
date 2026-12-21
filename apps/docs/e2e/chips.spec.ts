@@ -127,9 +127,14 @@ test('ChipSet preserves an 8px minimum between wrapped chips across density sett
 test('input chip examples add, edit, deduplicate, and remove values', async ({ page }) => {
   await page.goto('/components/chips')
   const standalone = page.getByRole('button', { name: 'Review needed', exact: true })
+  const standaloneShell = standalone.locator('..')
+  await expect(standaloneShell).toHaveCSS('height', '32px')
+  await expect(standaloneShell).toHaveCSS('border-top-left-radius', '12px')
   await expect(standalone).toHaveAttribute('aria-pressed', 'false')
   await standalone.click()
   await expect(standalone).toHaveAttribute('aria-pressed', 'true')
+  await expect(standaloneShell).toHaveCSS('border-top-left-radius', '9999px')
+  await expect(standalone.locator('.yam3x-input-chip__check')).toHaveCount(1)
   await expect(page.getByText('Standalone selected: yes')).toBeVisible()
   const actionOnly = page.getByRole('button', { name: 'Action only', exact: true })
   await expect(actionOnly).toHaveAttribute('aria-pressed', 'false')
@@ -272,4 +277,34 @@ test('chip hover, press, forced colors, and reduced motion remain usable', async
   await expect(assist).toHaveCSS('outline-style', 'solid')
   await expect(assist).toHaveCSS('outline-color', /rgba?\(/)
   await expect(assist).toHaveCSS('border-color', /rgb\(/)
+})
+
+test('chips expose expressive shapes, dragged state, and input-chip reordering', async ({
+  page,
+}) => {
+  await page.goto('/components/chips')
+  const filter = page.getByRole('radio', { name: 'Engineering' })
+  const filterShell = filter.locator('xpath=..')
+  await expect(filterShell).toHaveCSS('border-top-left-radius', '12px')
+  await filterShell.evaluate((element) => element.setAttribute('data-dragged', ''))
+  await expect
+    .poll(() => filter.evaluate((element) => getComputedStyle(element, '::after').opacity))
+    .toBe('0.16')
+
+  const inputChip = page.locator('.yam3x-input-chip').first()
+  await expect(inputChip).toHaveCSS('height', '32px')
+  await inputChip.evaluate((element) => element.setAttribute('data-dragged', ''))
+  await expect
+    .poll(() =>
+      inputChip
+        .locator('.yam3x-input-chip__main')
+        .evaluate((element) => getComputedStyle(element, '::after').opacity),
+    )
+    .toBe('0.16')
+
+  const participants = page.getByRole('group', { name: 'Participants', exact: true })
+  const material = participants.getByRole('button', { name: 'Material', exact: true })
+  await material.focus()
+  await page.keyboard.press('Alt+ArrowRight')
+  await expect(page.getByText(/Current value: .*Vue, Material/)).toBeVisible()
 })

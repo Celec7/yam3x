@@ -16,4 +16,4 @@
 The following are project decisions.
 
 - This field-plus-values helper composes a text field with Input chips; it is not an additional Material chip variant.
-- Optional reordering: when enabled, chips can be reordered by dragging or with Alt+Arrow keys, preserving the entered values and their selection context. Reordering is a project extension; Material does not require reordering for every input-chip collection.
+- Optional reordering: when enabled, chips can be reordered by dragging or with Alt+Arrow keys, preserving the entered values and their selection context. Reordering is a project extension; Material does not require reordering for every input-chip collection. Reordered chips use the chip `data-dragged` 16% state layer.

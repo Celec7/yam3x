@@ -81,17 +81,25 @@ function onKeydown(event: KeyboardEvent): void {
       @click="onMainClick"
     >
       <span
-        v-if="$slots.avatar"
-        class="yam3x-input-chip__avatar"
+        class="yam3x-input-chip__leading"
         aria-hidden="true"
-        ><slot name="avatar"
-      /></span>
-      <span
-        v-else-if="$slots.icon"
-        class="yam3x-chip__icon"
-        aria-hidden="true"
-        ><slot name="icon"
-      /></span>
+      >
+        <Icon
+          v-if="selected"
+          class="yam3x-input-chip__check"
+          name="check"
+        />
+        <span
+          v-else-if="$slots.avatar"
+          class="yam3x-input-chip__avatar"
+          ><slot name="avatar"
+        /></span>
+        <span
+          v-else-if="$slots.icon"
+          class="yam3x-chip__icon"
+          ><slot name="icon"
+        /></span>
+      </span>
       <span class="yam3x-chip__label"
         ><slot>{{ label }}</slot></span
       >
@@ -121,14 +129,26 @@ function onKeydown(event: KeyboardEvent): void {
   --_yam3x-input-chip-selected-label-color: var(--md-sys-color-on-secondary-container);
   --_yam3x-input-chip-state-layer-color: var(--md-sys-color-on-surface-variant);
   --_yam3x-input-chip-inline-padding: var(
+    --md-sys-spacing-12,
+    calc(12px * var(--md-sys-density-spacing-scale, 1))
+  );
+  --_yam3x-input-chip-icon-padding: var(
     --md-sys-spacing-8,
     calc(8px * var(--md-sys-density-spacing-scale, 1))
   );
+  --_yam3x-input-chip-avatar-padding: var(
+    --md-sys-spacing-4,
+    calc(4px * var(--md-sys-density-spacing-scale, 1))
+  );
   --_yam3x-input-chip-action-size: 48px;
   --_yam3x-input-chip-avatar-size: 24px;
-  --_yam3x-input-chip-avatar-shape: 12px;
+  --_yam3x-input-chip-avatar-shape: 50%;
   --_yam3x-input-chip-icon-size: 18px;
-  min-width: 96px;
+  --_yam3x-chip-gap: var(--md-sys-spacing-4, calc(4px * var(--md-sys-density-spacing-scale, 1)));
+  --_yam3x-chip-icon-color: var(--md-sys-color-on-surface-variant);
+  --_yam3x-chip-shape: var(--md-sys-shape-corner-medium);
+  min-width: 88px;
+  height: var(--_yam3x-chip-container-height);
   padding: 0;
   gap: 0;
   border-color: var(--_yam3x-input-chip-outline-color);
@@ -138,11 +158,19 @@ function onKeydown(event: KeyboardEvent): void {
   border-color: transparent;
 }
 .yam3x-input-chip--disabled:not(.yam3x-chip--elevated) {
-  border-color: var(--_yam3x-chip-disabled-container);
+  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
 }
 .yam3x-input-chip--disabled.yam3x-chip--elevated {
-  background: var(--_yam3x-chip-disabled-container);
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
   box-shadow: none;
+}
+.yam3x-input-chip--disabled .yam3x-input-chip__avatar,
+.yam3x-input-chip--disabled .yam3x-input-chip__check {
+  opacity: 0.38;
+}
+.yam3x-input-chip--selected,
+.yam3x-input-chip--has-avatar {
+  --_yam3x-chip-shape: var(--md-sys-shape-corner-full);
 }
 .yam3x-input-chip--selected {
   --_yam3x-chip-icon-color: var(--_yam3x-input-chip-selected-label-color);
@@ -150,16 +178,20 @@ function onKeydown(event: KeyboardEvent): void {
   background: var(--_yam3x-input-chip-selected-container-color);
   color: var(--_yam3x-input-chip-selected-label-color);
 }
+.yam3x-input-chip--selected.yam3x-input-chip--disabled {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+}
 .yam3x-input-chip__main,
 .yam3x-input-chip__remove {
   --yam3x-state-layer-color: var(--_yam3x-input-chip-state-layer-color);
   position: relative;
   display: inline-flex;
-  height: var(--_yam3x-chip-container-height);
+  height: 100%;
   min-width: var(--_yam3x-input-chip-action-size);
   align-items: center;
   justify-content: center;
   border: 0;
+  border-radius: inherit;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -174,14 +206,22 @@ function onKeydown(event: KeyboardEvent): void {
   flex: 1 1 auto;
   gap: var(--_yam3x-chip-gap);
   padding-inline: var(--_yam3x-input-chip-inline-padding);
-  border-start-start-radius: var(--_yam3x-chip-shape);
-  border-end-start-radius: var(--_yam3x-chip-shape);
+}
+.yam3x-input-chip--has-avatar .yam3x-input-chip__main {
+  padding-inline-start: var(--_yam3x-input-chip-avatar-padding);
+}
+.yam3x-input-chip--has-icon .yam3x-input-chip__main {
+  padding-inline-start: var(--_yam3x-input-chip-icon-padding);
+}
+.yam3x-input-chip--selected .yam3x-input-chip__main {
+  padding-inline-start: var(--_yam3x-input-chip-icon-padding);
+}
+.yam3x-input-chip__main:has(+ .yam3x-input-chip__remove) {
+  padding-inline-end: var(--_yam3x-input-chip-icon-padding);
 }
 .yam3x-input-chip__remove {
   width: var(--_yam3x-input-chip-action-size);
   flex: none;
-  border-start-end-radius: var(--_yam3x-chip-shape);
-  border-end-end-radius: var(--_yam3x-chip-shape);
 }
 .yam3x-input-chip__main::before,
 .yam3x-input-chip__remove::before {
@@ -198,6 +238,14 @@ function onKeydown(event: KeyboardEvent): void {
   cursor: not-allowed;
   color: var(--_yam3x-chip-disabled-content);
 }
+.yam3x-input-chip__leading {
+  display: inline-flex;
+  width: var(--_yam3x-input-chip-icon-size);
+  height: var(--_yam3x-input-chip-icon-size);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
 .yam3x-input-chip__avatar {
   display: inline-flex;
   width: var(--_yam3x-input-chip-avatar-size);
@@ -210,6 +258,16 @@ function onKeydown(event: KeyboardEvent): void {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.yam3x-input-chip__check {
+  font-size: var(--_yam3x-input-chip-icon-size);
+  color: var(--_yam3x-input-chip-selected-label-color);
+}
+.yam3x-input-chip[data-dragged] .yam3x-state-layer::after {
+  opacity: 0.16;
+}
+.yam3x-input-chip[data-dragged] {
+  box-shadow: var(--md-sys-elevation-level1);
 }
 .yam3x-input-chip__main .yam3x-chip__label {
   max-width: 20ch;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useComponentLocale } from '../localization/context'
-import { useAttrs } from 'vue'
+import { computed, useAttrs } from 'vue'
 import { vRipple } from '../_shared/ripple'
 import Icon from '../icon/icon.vue'
 
@@ -29,15 +29,19 @@ const { messages: actionMessages } = useComponentLocale(
 )
 
 const attrs = useAttrs()
+const isRadio = computed(() => attrs.role === 'radio')
 </script>
 
 <template>
   <span
     class="yam3x-filter-chip-shell"
-    :class="{
-      'yam3x-filter-chip-shell--with-action': Boolean($slots['trailing-action']),
-      'yam3x-filter-chip-shell--selected': selected,
-    }"
+    :class="[
+      `yam3x-filter-chip-shell--${variant}`,
+      {
+        'yam3x-filter-chip-shell--with-action': Boolean($slots['trailing-action']),
+        'yam3x-filter-chip-shell--selected': selected,
+      },
+    ]"
   >
     <button
       v-ripple
@@ -53,7 +57,8 @@ const attrs = useAttrs()
         },
         { 'yam3x-filter-chip--hide-selection': !selectionIndicator },
       ]"
-      :aria-pressed="attrs.role === 'gridcell' ? undefined : selected"
+      :aria-pressed="isRadio || attrs.role === 'gridcell' ? undefined : selected"
+      :aria-checked="isRadio ? selected : undefined"
       :disabled="disabled"
       @click="selected = !selected"
     >
@@ -92,24 +97,25 @@ const attrs = useAttrs()
   --_yam3x-filter-chip-height: calc(32px * var(--md-sys-density-container-scale, 1));
   --_yam3x-filter-chip-spacing-scale: var(--md-sys-density-spacing-scale, 1);
   --_yam3x-filter-chip-gap: var(
-    --md-sys-spacing-8,
-    calc(8px * var(--md-sys-density-spacing-scale, 1))
+    --md-sys-spacing-4,
+    calc(4px * var(--md-sys-density-spacing-scale, 1))
   );
   --_yam3x-filter-chip-padding: var(
     --md-sys-spacing-16,
     calc(16px * var(--md-sys-density-spacing-scale, 1))
   );
   --_yam3x-filter-chip-icon-padding: var(
-    --md-sys-spacing-8,
-    calc(8px * var(--md-sys-density-spacing-scale, 1))
+    --md-sys-spacing-4,
+    calc(4px * var(--md-sys-density-spacing-scale, 1))
   );
   --_yam3x-filter-chip-font: var(--md-sys-typescale-label-large-font);
-  --_yam3x-filter-chip-shape: var(--md-sys-shape-corner-small);
+  --_yam3x-filter-chip-shape: var(--md-sys-shape-corner-medium);
+  --_yam3x-filter-chip-selected-shape: var(--md-sys-shape-corner-full);
   --_yam3x-filter-chip-outline: var(--md-sys-color-outline);
   --_yam3x-filter-chip-label: var(--md-sys-color-on-surface-variant);
   --_yam3x-filter-chip-selected-container: var(--md-sys-color-secondary-container);
   --_yam3x-filter-chip-selected-label: var(--md-sys-color-on-secondary-container);
-  --_yam3x-filter-chip-leading-icon: var(--md-sys-color-primary);
+  --_yam3x-filter-chip-leading-icon: var(--md-sys-color-on-surface-variant);
   --_yam3x-filter-chip-selected-icon: var(--md-sys-color-on-secondary-container);
   --_yam3x-filter-chip-elevated-container: var(--md-sys-color-surface-container-low);
   --_yam3x-filter-chip-elevation: var(--md-sys-elevation-level1);
@@ -119,18 +125,17 @@ const attrs = useAttrs()
   --_yam3x-filter-chip-icon-size: 18px;
   --_yam3x-filter-chip-min-width: 48px;
   --_yam3x-filter-chip-max-width: min(100%, 280px);
-  --_yam3x-filter-chip-action-overlap: calc(-1px * var(--_yam3x-filter-chip-spacing-scale));
   --_yam3x-filter-chip-hidden-icon-offset: calc(
     0px - var(--_yam3x-filter-chip-icon-size) - var(--_yam3x-filter-chip-gap)
   );
   --_yam3x-filter-chip-disabled-outline: color-mix(
     in srgb,
-    var(--md-sys-color-on-surface) 12%,
+    var(--md-sys-color-on-surface) 10%,
     transparent
   );
   --_yam3x-filter-chip-disabled-container: color-mix(
     in srgb,
-    var(--md-sys-color-on-surface) 12%,
+    var(--md-sys-color-on-surface) 10%,
     transparent
   );
   --_yam3x-filter-chip-disabled-label: color-mix(
@@ -140,50 +145,76 @@ const attrs = useAttrs()
   );
   --_yam3x-filter-chip-state-layer: var(--_yam3x-filter-chip-label);
   --_yam3x-filter-chip-trailing-action-color: var(--_yam3x-filter-chip-label);
-  --_yam3x-filter-chip-trailing-action-size: var(--_yam3x-filter-chip-height);
+  --_yam3x-filter-chip-trailing-action-size: 48px;
   display: inline-flex;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 88px;
   max-width: 100%;
+  height: var(--_yam3x-filter-chip-height);
+  margin-block: max(
+    0px,
+    calc((var(--md-sys-touch-target-size, 48px) - var(--_yam3x-filter-chip-height)) / 2)
+  );
   align-items: stretch;
+  border: 1px solid var(--_yam3x-filter-chip-outline);
+  border-radius: var(--_yam3x-filter-chip-shape);
+  background: transparent;
+  color: var(--_yam3x-filter-chip-label);
+  transition:
+    border-radius var(--_yam3x-filter-chip-motion),
+    background-color var(--_yam3x-filter-chip-motion),
+    border-color var(--_yam3x-filter-chip-motion),
+    color var(--_yam3x-filter-chip-motion),
+    box-shadow var(--_yam3x-filter-chip-motion);
 }
 .yam3x-filter-chip-shell--selected {
   --_yam3x-filter-chip-trailing-action-color: var(--_yam3x-filter-chip-selected-label);
+  border-color: transparent;
+  border-radius: var(--_yam3x-filter-chip-selected-shape);
+  background: var(--_yam3x-filter-chip-selected-container);
+  color: var(--_yam3x-filter-chip-selected-label);
+}
+.yam3x-filter-chip-shell--elevated {
+  border-color: transparent;
+  background: var(--_yam3x-filter-chip-elevated-container);
+  box-shadow: var(--_yam3x-filter-chip-elevation);
+}
+.yam3x-filter-chip-shell--elevated.yam3x-filter-chip-shell--selected {
+  background: var(--_yam3x-filter-chip-selected-container);
 }
 .yam3x-filter-chip {
   --yam3x-control-height: var(--_yam3x-filter-chip-height);
   --yam3x-state-layer-color: var(--_yam3x-filter-chip-state-layer);
   --yam3x-ripple-color: var(--_yam3x-filter-chip-state-layer);
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
-  min-height: var(--yam3x-control-height);
-  min-width: var(--_yam3x-filter-chip-min-width);
+  min-width: 48px;
   max-width: var(--_yam3x-filter-chip-max-width);
   gap: var(--_yam3x-filter-chip-gap);
+  margin-block: 0;
   padding-inline: var(--_yam3x-filter-chip-padding);
-  border: 1px solid var(--_yam3x-filter-chip-outline);
-  border-radius: var(--_yam3x-filter-chip-shape);
+  border: 0;
+  border-radius: inherit;
   background: transparent;
-  color: var(--_yam3x-filter-chip-label);
+  color: inherit;
   cursor: pointer;
   font: var(--_yam3x-filter-chip-font);
   transition:
     padding-inline-start var(--_yam3x-filter-chip-motion),
     background-color var(--_yam3x-filter-chip-motion),
-    border-color var(--_yam3x-filter-chip-motion),
-    color var(--_yam3x-filter-chip-motion),
-    box-shadow var(--_yam3x-filter-chip-motion);
+    color var(--_yam3x-filter-chip-motion);
 }
 .yam3x-filter-chip--has-leading {
   padding-inline-start: var(--_yam3x-filter-chip-icon-padding);
 }
 .yam3x-filter-chip--selected {
   --_yam3x-filter-chip-state-layer: var(--_yam3x-filter-chip-selected-label);
-  border-color: transparent;
-  background: var(--_yam3x-filter-chip-selected-container);
   color: var(--_yam3x-filter-chip-selected-label);
 }
 .yam3x-filter-chip-shell--with-action .yam3x-filter-chip {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
+  padding-inline-end: var(--_yam3x-filter-chip-icon-padding);
 }
 .yam3x-filter-chip__action {
   --yam3x-control-height: var(--_yam3x-filter-chip-height);
@@ -192,34 +223,46 @@ const attrs = useAttrs()
   display: inline-grid;
   width: var(--_yam3x-filter-chip-trailing-action-size);
   min-width: var(--_yam3x-filter-chip-trailing-action-size);
-  height: var(--_yam3x-filter-chip-trailing-action-size);
-  min-height: var(--_yam3x-filter-chip-trailing-action-size);
+  height: 100%;
+  min-height: 0;
   flex: none;
   place-items: center;
-  margin-inline-start: var(--_yam3x-filter-chip-action-overlap);
-  border: 1px solid var(--_yam3x-filter-chip-outline);
-  border-start-end-radius: var(--_yam3x-filter-chip-shape);
-  border-end-end-radius: var(--_yam3x-filter-chip-shape);
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
   background: transparent;
-  color: var(--_yam3x-filter-chip-trailing-action-color);
+  color: inherit;
   cursor: pointer;
 }
 .yam3x-filter-chip__action:disabled {
-  border-color: var(--_yam3x-filter-chip-disabled-outline);
-  background: var(--_yam3x-filter-chip-disabled-container);
   color: var(--_yam3x-filter-chip-disabled-label);
   cursor: not-allowed;
 }
+.yam3x-filter-chip-shell:has(.yam3x-filter-chip:disabled) {
+  border-color: var(--_yam3x-filter-chip-disabled-outline);
+  background: transparent;
+  color: var(--_yam3x-filter-chip-disabled-label);
+  box-shadow: none;
+}
+.yam3x-filter-chip-shell--selected:has(.yam3x-filter-chip:disabled) {
+  border-color: transparent;
+  background: var(--_yam3x-filter-chip-disabled-container);
+}
+.yam3x-filter-chip-shell--elevated:has(.yam3x-filter-chip:disabled) {
+  border-color: transparent;
+  background: var(--_yam3x-filter-chip-disabled-container);
+}
 .yam3x-filter-chip--elevated {
   border-color: transparent;
-  background: var(--_yam3x-filter-chip-elevated-container);
-  box-shadow: var(--_yam3x-filter-chip-elevation);
+  background: transparent;
+  box-shadow: none;
 }
 .yam3x-filter-chip--elevated.yam3x-filter-chip--selected {
-  background: var(--_yam3x-filter-chip-selected-container);
+  background: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .yam3x-filter-chip--elevated:hover:not(:disabled) {
+  .yam3x-filter-chip-shell--elevated:has(.yam3x-filter-chip:hover:not(:disabled)) {
     box-shadow: var(--_yam3x-filter-chip-hover-elevation);
   }
 }
@@ -296,7 +339,6 @@ const attrs = useAttrs()
 }
 .yam3x-filter-chip:disabled {
   cursor: not-allowed;
-  border-color: var(--_yam3x-filter-chip-disabled-outline);
   color: var(--_yam3x-filter-chip-disabled-label);
 }
 .yam3x-filter-chip:disabled .yam3x-filter-chip__icon {
@@ -306,12 +348,19 @@ const attrs = useAttrs()
   background: transparent;
 }
 .yam3x-filter-chip--selected:disabled {
-  border-color: transparent;
-  background: var(--_yam3x-filter-chip-disabled-container);
+  background: transparent;
 }
 .yam3x-filter-chip--elevated:disabled {
-  background: var(--_yam3x-filter-chip-disabled-container);
+  background: transparent;
   box-shadow: none;
+}
+.yam3x-filter-chip[data-dragged]::after,
+.yam3x-filter-chip-shell[data-dragged] .yam3x-filter-chip::after {
+  opacity: 0.16;
+}
+.yam3x-filter-chip-shell:has(.yam3x-filter-chip[data-dragged]),
+.yam3x-filter-chip-shell[data-dragged] {
+  box-shadow: var(--md-sys-elevation-level1);
 }
 @media (prefers-reduced-motion: reduce) {
   .yam3x-filter-chip,
@@ -322,28 +371,29 @@ const attrs = useAttrs()
   }
 }
 @media (forced-colors: active) {
-  .yam3x-filter-chip {
+  .yam3x-filter-chip-shell {
     border-color: CanvasText;
+    color: CanvasText;
   }
-  .yam3x-filter-chip--selected:not(:disabled) {
+  .yam3x-filter-chip-shell--selected:has(.yam3x-filter-chip:not(:disabled)) {
     forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
   }
-  .yam3x-filter-chip--selected:not(:disabled) .yam3x-filter-chip__icon,
-  .yam3x-filter-chip--selected:not(:disabled) .yam3x-filter-chip__check {
+  .yam3x-filter-chip-shell--selected:has(.yam3x-filter-chip:not(:disabled))
+    .yam3x-filter-chip__icon,
+  .yam3x-filter-chip-shell--selected:has(.yam3x-filter-chip:not(:disabled))
+    .yam3x-filter-chip__check {
     color: HighlightText;
   }
   .yam3x-filter-chip.yam3x-state-layer:focus-visible {
     outline-color: Highlight;
   }
   .yam3x-filter-chip__action {
-    border-color: CanvasText;
     color: ButtonText;
   }
   .yam3x-filter-chip__action:disabled {
-    border-color: GrayText;
     color: GrayText;
   }
 }

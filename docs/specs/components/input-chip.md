@@ -15,6 +15,8 @@ Input chips turn text a person entered into a discrete value, such as a contact 
 ### Appearance and accessibility
 
 - `input-chip.a11y.remove-name`: Name the remove action so it identifies which value will be removed. See [Chips accessibility: labeling Input chip actions](https://m3.material.io/components/chips/accessibility).
+- Use a 32 dp height with a 12 dp corner when unselected and a fully rounded pill when selected; avatar/people chips are fully rounded in both states. A selected Input chip shows a leading check in place of its icon or avatar. Use 4 dp between elements, 12 dp leading/trailing padding, 8 dp icon-side padding, and 4 dp avatar leading padding. See [Chips specs: input measurements](https://m3.material.io/components/chips/specs) and [Chips overview: expressive update](https://m3.material.io/components/chips/overview).
+- Use `secondary-container` and `on-secondary-container` for selected Input chips; unselected icons use `on-surface-variant`. Disabled outlines/containers use 10% opacity and labels/icons/avatars use 38%. See the [Chips color specifications](https://m3.material.io/components/chips/specs).
 - Use an optional avatar or icon only to add context; keep the text value as the accessible label. See [Chips guidelines: Input chip icons](https://m3.material.io/components/chips/guidelines) and [Chips accessibility: labeling](https://m3.material.io/components/chips/accessibility).
 - Follow the shared chip contrast, focus, and keyboard guidance in the [Chips family guide](chips.md).
 

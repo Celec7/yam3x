@@ -7,11 +7,11 @@ import ChipStaticExample from '../../components/demos/ChipStaticExample.vue'
 
 # Chips
 
-Chip 是用于操作、建议、筛选和已输入值的紧凑上下文元素。Material 3 定义了四种 chip 变体：Assist、Suggestion、Filter 和 Input。请在相关组中使用它们作为补充选择，而不要用于完成或推进主要任务；主要操作请使用[按钮](/zh/components/button)。
+Chip 是用于操作、建议、筛选和已输入值的紧凑上下文元素。Material 3 定义了四种 chip 变体：Filter、Input、Assist 和 Suggestion。在当前 M3 Expressive 指南中，Filter 与 Input 是表现力变体；Assist 与 Suggestion 仅保留为基线变体，在表现力布局中不再推荐，应改用超小按钮。请在相关组中使用它们作为补充选择，而不要用于完成或推进主要任务；主要操作请使用[按钮](/zh/components/button)。
 
-本项目提供四种 Material 变体，并增加用于组合的辅助组件。`Chip` 是仅展示的标签（最接近的 Compose 组合：带标签的 `Surface`），`ChipSet` 只负责布局（最接近的组合：`FlowRow`），`FilterChipSet` 与 `InputChipSet` 协调选择或输入（最接近的组合：`FlowRow` 配合对应 chip，以及文本框配合 `InputChip` 子项）。这些辅助组件是项目扩展，不是额外的 Material 变体。
+Material 将 Web Expressive 标为不可用；本项目以自有 Web 实现遵循 Compose Expressive 的 Filter 与 Input 指南。四种 Material 变体仍然可用，项目还提供组合辅助组件。`Chip` 是仅展示的标签（最接近的 Compose 组合：带标签的 `Surface`），`ChipSet` 只负责布局（最接近的组合：`FlowRow`），`FilterChipSet` 与 `InputChipSet` 协调选择或输入（最接近的组合：`FlowRow` 配合对应 chip，以及文本框配合 `InputChip` 子项）。这些辅助组件是项目扩展，不是额外的 Material 变体。
 
-上下文或自动操作使用 Assist，产品生成的下一步使用 Suggestion，集合条件使用 Filter，用户输入的值使用 Input。同一体验中只使用一种选择模式。
+集合条件使用 Filter，用户输入的值使用 Input。Assist 与 Suggestion 保留为基线兼容选项；新的表现力设计应优先使用超小按钮。同一体验中只使用一种选择模式。
 
 ## 示例
 
@@ -29,7 +29,7 @@ Assist 与 Suggestion chip 是按钮或链接。演示报告激活次数，展�
 
 ### 筛选
 
-Filter chip 用于选择条件。`FilterChipSet` 渲染带标签的 toolbar，支持单选或多选、方向键移动以及可选可见标题。独立 chip 展示选中、可交互、尾部操作和禁用状态。
+Filter chip 用于选择条件。`FilterChipSet` 在单选时渲染带标签的 `radiogroup`，多选时渲染带标签的 toolbar，支持方向键移动以及可选可见标题。独立 chip 展示选中、可交互、尾部操作和禁用状态。
 
 <div class="vp-raw yam3x-doc-demo-theme"><ChipFiltersExample /></div>
 
@@ -92,7 +92,7 @@ const topics = [
 
 ### 操作与建议
 
-- Assist 与 Suggestion chip 默认渲染原生 button；设置 `href` 后渲染原生链接。两者都发出 `click`；禁用 chip 会取消激活。
+- Assist 与 Suggestion chip 默认渲染原生 button；设置 `href` 后渲染原生链接。两者都发出 `click`；禁用 chip 会取消激活。它们是基线兼容变体；表现力布局应改用超小按钮。
 - 链接 chip 遵循 `target`、`rel` 和 `download`。禁用链接保留链接语义、暴露 `aria-disabled`、移除 `href` 并离开 Tab 顺序。
 - 图标是装饰内容，对辅助技术隐藏。请让可见标签本身表达完整含义。
 - Assist 用于作用于当前上下文的操作，Suggestion 用于提议的下一步。两者都不应推进主要工作流。
@@ -100,21 +100,21 @@ const topics = [
 ### 筛选
 
 - 独立的 `FilterChip` 使用按钮语义与 `aria-pressed`。选择指示器是前置勾选图标，可通过 `selectionIndicator="false"` 隐藏。
-- `FilterChipSet` 渲染带标签的 toolbar，而不是 grid。Tab 从一个 chip 进入；方向键在启用 chip 间移动焦点但不选择；Space 或 Enter 选择或取消选择聚焦的 chip。
-- 水平 toolbar 使用左右方向键；`vertical` 使用上下方向键。方向在 RTL 中镜像，Home 与 End 移到第一个和最后一个启用 chip。
+- 单选 `FilterChipSet` 渲染带标签的 `radiogroup` 与带 `aria-checked` 的 `radio` 子项；多选集合渲染带标签的 toolbar 与使用 `aria-pressed` 的切换按钮。它不是 grid。Tab 从一个 chip 进入；方向键在启用 chip 间移动焦点但不选择；Space 或 Enter 选择或取消选择聚焦的 chip。
+- 水平组使用左右方向键；`vertical` 使用上下方向键。方向在 RTL 中镜像，Home 与 End 移到第一个和最后一个启用 chip。
 - 单选从空开始，激活已选中的 chip 会清空为 `null`。`multi` 独立切换每个值，所有值都可以清空。
-- 尾部操作是独立按钮，拥有自己的无障碍名称（`trailingActionLabel`，否则使用本地化的 `actions.moreActions` 文案）。触发它只发出 `action`，不改变选择。
+- 尾部操作是独立按钮，拥有自己的无障碍名称（`trailingActionLabel`，否则使用本地化的 `actions.moreActions` 文案）。触发它只发出 `action`，不改变选择。该操作在视觉上整合进 chip 药丸，保留互不重叠的 48 px 目标，多操作 chip 至少保持 88 px 最小宽度。
 - 当可见标题为组命名时，`ariaLabelledby` 会替代 `label` 作为无障碍名称。`name` 与 `form` 提交选中值。
 - 在强制颜色模式下，选中 chip 使用 Highlight/HighlightText，未选中的可交互 chip 保留 CanvasText 边框。
 
 ### 输入
 
-- 独立 `InputChip` 在主操作时切换 `selected`；`@click.prevent` 会保持状态不变。主操作与移除操作是独立的 48 px 目标。
+- 独立 `InputChip` 在主操作时切换 `selected`；`@click.prevent` 会保持状态不变。主操作与移除操作是独立的 48 px 目标。选中 chip 会以勾选图标替换图标或头像。
 - 移除操作的无障碍名称来自 `removeLabel`，否则使用本地化的 `actions.removeItem(label)` 文案。`removable="false"` 会隐藏它。
 - `InputChipSet` 将 chip 的主操作映射为编辑：点击 chip 会把值载入输入框并选中文本。Enter 添加或重命名值，Escape 取消编辑，重复值会被忽略。
 - 在空输入框中连续按两次 Backspace 会移除最后一个 chip；第一次按下显示待移除选择。Backspace 或 Delete 会移除聚焦的 chip。
 - `maxChips` 会在焦点离开组时把多余值折叠为 `+N` 指示器，并在组获得焦点时展开。
-- `reorderable` 启用拖动重排与 Alt+方向键重排；`change` 报告 `add`、`remove`、`edit` 或 `reorder`，重排时包含索引。`name` 会将每个值随表单提交。
+- `reorderable` 启用拖动重排与 Alt+方向键重排；`change` 报告 `add`、`remove`、`edit` 或 `reorder`，重排时包含索引。`name` 会将每个值随表单提交。重排中的 chip 使用 `data-dragged` 的 16% 状态层。
 - 方向键在 chip 与文本框之间移动。移动在 RTL 中镜像，设置 `vertical` 后改为上下方向键。
 
 ### 展示与分组
@@ -330,13 +330,7 @@ const topics = [
 
 ## 样式
 
-Chip 的表面、描边、标签、选择和高度遵循 Material 系统角色，强制颜色模式仍保持选中 chip 可见。组件不提供公开自定义属性钩子：32 px 容器、8 px 圆角、48 px 交互目标、状态层与焦点处理都保留在内部。
-
-::: details 几何与分组
-
-可交互与仅展示 chip 共享 32 px 高度和 8 px 圆角。焦点指示器是 3 px 的 `secondary` 外环，偏移 2 px。`ChipSet`、`FilterChipSet` 与 `InputChipSet` 在各种密度设置下都保持 chip 之间至少 8 px 间距，包括换行后的行之间。Input chip set 会在组周围绘制字段描边，并在焦点位于内部时使用 `primary` 高亮。
-
-:::
+Chip 的表面、描边、标签、选择和高度遵循 Material 系统角色，强制颜色模式仍保持选中 chip 可见。组件不提供公开自定义属性钩子。表现力 Filter 与 Input chip 高 32 px，未选中时圆角 12 px，选中时为完整药丸；带头像/人员 Input chip 在两种状态下均为完整药丸。Assist 与 Suggestion 保留基线 8 px 圆角。表现力间距使用 4 px 间隙与图标内边距、12 px Input 行内边距和 8 px 尾部图标内边距。选中 chip 使用 `secondary-container` 与 `on-secondary-container`；未选中图标使用 `on-surface-variant`。禁用 Filter/Input 描边和容器使用 10% 不透明度，标签/图标使用 38%，头像使用 38%。拖动中的 chip 通过 `data-dragged` 暴露 16% 状态层。多操作 Filter chip 将尾部操作整合进同一药丸，保留互不重叠的 48 px 目标和至少 88 px 最小宽度。焦点指示器是 3 px 的 `secondary` 外环，偏移 2 px。`ChipSet`、`FilterChipSet` 与 `InputChipSet` 在各种密度设置下都保持 chip 之间至少 8 px 间距，包括换行后的行之间。Input chip set 会在组周围绘制字段描边，并在焦点位于内部时使用 `primary` 高亮。
 
 ## Material 参考
 

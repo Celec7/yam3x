@@ -136,6 +136,13 @@
   --_yam3x-chip-state-layer-color: var(--md-sys-color-on-surface);
 }
 
+.yam3x-chip[data-dragged]::after {
+  opacity: 0.16;
+}
+.yam3x-chip[data-dragged] {
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
 .yam3x-chip--suggestion {
   --_yam3x-chip-state-layer-color: var(--md-sys-color-on-surface-variant);
 }

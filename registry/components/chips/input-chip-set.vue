@@ -221,7 +221,7 @@ function onFocusOut(event: FocusEvent): void {
       :disabled="disabled"
       :selected="pendingRemoval === value"
       :draggable="reorderable && !disabled"
-      :data-reordering="draggingValue === value || undefined"
+      :data-dragged="draggingValue === value || undefined"
       @dragstart="onChipDragStart($event, value)"
       @dragover.prevent
       @drop="onChipDrop($event, value)"
@@ -309,9 +309,6 @@ function onFocusOut(event: FocusEvent): void {
 }
 .yam3x-input-chip-set :deep(.yam3x-input-chip[draggable='true']) {
   cursor: grab;
-}
-.yam3x-input-chip-set :deep(.yam3x-input-chip[data-reordering]) {
-  opacity: 0.55;
 }
 .yam3x-input-chip-set__input {
   min-width: 96px;
