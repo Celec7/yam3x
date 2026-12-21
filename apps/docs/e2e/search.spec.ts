@@ -90,7 +90,7 @@ test('auto layout adapts the open Search to the measured content pane and preser
   await page.keyboard.press('Escape')
   await expect(field).toHaveAttribute('aria-expanded', 'false')
   await expect(field).toHaveValue(queryBeforeResize)
-  await expect(field).toBeFocused()
+  await expect(field).not.toBeFocused()
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
 })
 
@@ -228,7 +228,7 @@ test('query submission, arrow navigation, selection, clear, and back preserve na
   await page.keyboard.press('Enter')
   await expect(field).toHaveValue('Material 3 expressive search')
   await expect(field).toHaveAttribute('aria-expanded', 'false')
-  await expect(field).toBeFocused()
+  await expect(field).not.toBeFocused()
 
   await field.click()
   await expect(field).toHaveAttribute('aria-expanded', 'true')
@@ -247,13 +247,16 @@ test('query submission, arrow navigation, selection, clear, and back preserve na
   ).toHaveAttribute('aria-live', 'polite')
   await page.keyboard.press('Escape')
   await expect(field).toHaveAttribute('aria-expanded', 'false')
-  await expect(field).toBeFocused()
+  await expect(field).not.toBeFocused()
+  await expect(
+    page.getByRole('region', { name: 'Search messages suggestions and results' }),
+  ).toHaveCount(0)
 
   await field.fill('keep me')
   await field.click()
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(field).toHaveValue('keep me')
-  await expect(field).toBeFocused()
+  await expect(field).not.toBeFocused()
 })
 
 test('Search dialog semantics, DOM tab order, focus containment, and native text entry are accessible', async ({
@@ -456,7 +459,7 @@ test('docked scrim dismisses Search without activating covered page controls', a
   expect(await page.locator('body').getAttribute('data-click-targets')).toBe('yam3x-search__scrim;')
   await expect(field).toHaveAttribute('aria-expanded', 'false')
   await expect(field).toHaveValue('preserve this')
-  await expect(field).toBeFocused()
+  await expect(field).not.toBeFocused()
   await expect(output).toHaveText(initialOutput)
   await expect(backgroundAction).not.toBeFocused()
   await expect(page.getByRole('combobox', { name: 'Search layout' })).toContainText('Adaptive')
@@ -576,4 +579,42 @@ test('disabled Search cannot open and the component maps shared System tokens to
   await selectM3Option(page, layout, 'fullscreen')
   await field.focus()
   await expect(root.locator('.yam3x-search__view')).toHaveCSS('background-color', 'rgb(4, 5, 6)')
+})
+
+test('divided full-screen search uses an edge-to-edge 72px header and divider', async ({
+  page,
+}) => {
+  const layout = page.getByRole('combobox', { name: 'Search layout' })
+  const variant = page.getByRole('combobox', { name: 'Search style' })
+  const field = page.getByRole('searchbox', { name: 'Search messages' })
+  const root = page.getByTestId('search')
+  await resizePane(page, 960)
+  await selectM3Option(page, layout, 'fullscreen')
+  await selectM3Option(page, variant, 'divided')
+  await field.focus()
+  await expect(root).toHaveAttribute('data-layout', 'fullscreen')
+  const geometry = await root.evaluate((element) => {
+    const frame = element
+      .querySelector<HTMLElement>('.yam3x-search__bar-frame')!
+      .getBoundingClientRect()
+    const bar = element.querySelector<HTMLElement>('.yam3x-search__bar')!
+    const view = element.querySelector<HTMLElement>('.yam3x-search__view')!
+    const scroll = element.querySelector<HTMLElement>('.yam3x-search__results-scroll')!
+    return {
+      frame: { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
+      barHeight: bar.getBoundingClientRect().height,
+      barRadius: getComputedStyle(bar).borderTopLeftRadius,
+      viewPaddingTop: getComputedStyle(view).paddingTop,
+      scrollTop: scroll.getBoundingClientRect().top,
+      viewportWidth: window.innerWidth,
+    }
+  })
+  expect(geometry.frame.x).toBe(0)
+  expect(geometry.frame.y).toBe(0)
+  expect(geometry.frame.width).toBe(geometry.viewportWidth)
+  expect(geometry.frame.height).toBe(72)
+  expect(geometry.barHeight).toBe(72)
+  expect(geometry.barRadius).toBe('0px')
+  expect(geometry.viewPaddingTop).toBe('72px')
+  expect(geometry.scrollTop).toBe(72)
 })

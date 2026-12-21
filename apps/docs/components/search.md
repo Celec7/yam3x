@@ -141,21 +141,23 @@ Bind `inputProps` to the actual native `<input>` so query updates, focus, access
 
 - Focusing the field opens the surface unless the component is disabled. Opening moves focus into the search input.
 - Arrow Down from the input moves focus into the results. Arrow Down and Arrow Up cycle through visible results and controls.
-- Enter submits the query. Escape closes the surface. Tab cycles through controls and results inside the open surface instead of reaching background content.
-- The clear and back buttons have action-specific names; the back button collapses the surface. Closures unmount the results view and release the page scroll lock.
+- Enter submits the query. Escape closes the surface and releases focus. Tab cycles through controls and results inside the open surface instead of reaching background content.
+- The clear and back buttons have action-specific names; the back button collapses the surface. Closures release focus, unmount the results view, and release the page scroll lock; the consumer returns focus to its own trigger when it unmounts or hides Search.
 - `disabled` prevents opening and closes an already open surface. If `clearable` is false, no clear button is rendered.
 
 ### Layout and dismissal
 
 - `layout="auto"` measures the content pane and chooses full-screen below 600px and docked at 600px or wider. Set `fullscreen` or `docked` to remove that measurement.
 - Full-screen results replace the bar's surroundings with the results surface. Docked results appear below the bar, match the bar width, and sit above a scrim.
-- Clicking the docked scrim closes the surface. Full-screen Search is dismissed with Back or Escape.
-- Contained is the default Expressive style; divided is available as the baseline project option. Both keep the query visible while results are shown.
+- Clicking the docked scrim closes the surface and releases focus. Full-screen Search is dismissed with Back or Escape, both releasing focus.
+- Contained is the default Expressive style; divided is available as the baseline project option. Both keep the query visible while results are shown. Divided uses a 56px docked header and a 72px edge-to-edge full-screen header with the divider directly beneath it.
 - The component follows the surrounding writing direction. The bar and results fit the available pane instead of overflowing, so very narrow panes may be narrower than the nominal minimum width.
 
 ### Composition
 
 The Search app-bar variant is only an entry point. Mount Search when the user opens search, keep the feature's query and result data outside the component, and return focus to the app-bar trigger after closing. The Search component itself does not call an API, rank results, or select records.
+
+Keep trailing composition to the official limits: at most two trailing icons or icon buttons, or a 30px avatar plus up to one other trailing icon. `disabled` is a project extension that prevents opening, closes an open surface, and applies the shared 38% disabled opacity.
 
 ## API
 
@@ -218,16 +220,16 @@ Search exposes no public CSS custom properties. Its bar, results view, focus ind
 
 ::: details Applied roles and geometry
 
-| Part                               | Treatment                                                                |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| Bar                                | Surface Container High; 56px height; full shape.                         |
-| Focus indicator                    | 3px secondary outline with 2px offset.                                   |
-| Full-screen results                | Surface Container Low.                                                   |
-| Docked results                     | Surface Container High with a scrim over page content.                   |
-| Input and leading icon             | On Surface.                                                              |
-| Supporting text and trailing icons | On Surface Variant.                                                      |
-| Icons                              | 24px; leading/trailing targets are 48px and inset 4px from the bar edge. |
-| Pane margins                       | 24px unfocused, 12px focused in the contained style.                     |
+| Part                               | Treatment                                                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Bar                                | Surface Container High; 56px height; full shape. Divided: 56px docked, 72px full-screen edge-to-edge, 0px radius full-screen. |
+| Focus indicator                    | 3px secondary outline with 2px offset (project decision; Search-Bar token rows not captured).                                 |
+| Full-screen results                | Surface Container Low.                                                                                                        |
+| Docked results                     | Surface Container High with a scrim over page content.                                                                        |
+| Input and leading icon             | On Surface.                                                                                                                   |
+| Supporting text and trailing icons | On Surface Variant.                                                                                                           |
+| Icons                              | 24px; leading/trailing targets are 48px and inset 4px from the bar edge.                                                      |
+| Pane margins                       | 24px unfocused, 12px focused in the contained style.                                                                          |
 
 :::
 

@@ -241,9 +241,15 @@ async function focusSearchbox(): Promise<void> {
   suppressFocusOpen = false
 }
 
+function releaseSearchFocus(): void {
+  const active = document.activeElement
+  if (active instanceof HTMLElement && root.value?.contains(active)) active.blur()
+}
+
 function close(): void {
   if (!open.value) return
   open.value = false
+  releaseSearchFocus()
 }
 
 function clear(): void {
@@ -465,7 +471,8 @@ watch(
       if (duration <= 0) finishViewClose()
       else viewCloseTimer = window.setTimeout(finishViewClose, duration + 60)
     }
-    if (stateChanged) await focusSearchbox()
+    if (stateChanged && expanded) await focusSearchbox()
+    if (stateChanged && !expanded) releaseSearchFocus()
   },
   { flush: 'post' },
 )
@@ -1096,6 +1103,20 @@ defineExpose({ close, clear, focus: focusSearchbox })
 }
 .yam3x-search--open-fullscreen .yam3x-search__bar {
   height: var(--_yam3x-search-view-contained-full-screen-bar-container-height);
+}
+.yam3x-search--open-fullscreen.yam3x-search--divided .yam3x-search__bar-frame {
+  position: fixed;
+  z-index: calc(var(--_yam3x-search-layer-z, 1000) + 2);
+  top: env(safe-area-inset-top, 0px);
+  inset-inline-start: 0;
+  width: 100%;
+  margin: 0;
+  transition: none;
+}
+.yam3x-search--open-fullscreen.yam3x-search--divided .yam3x-search__bar {
+  height: var(--_yam3x-search-view-full-screen-header-container-height);
+  border-radius: 0;
+  transition: background-color var(--_yam3x-search-motion-fast-effects);
 }
 .yam3x-search--open-docked .yam3x-search__view {
   border-radius: var(--_yam3x-search-view-contained-docked-results-shape);
