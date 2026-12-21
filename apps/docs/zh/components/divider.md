@@ -58,7 +58,7 @@ import { HorizontalDivider, VerticalDivider } from './components/yam3x/divider'
 </template>
 ```
 
-分隔器本身不承载内容。将它放在要分隔的分组之间，或放在 flex 行中作为垂直线。不要用额外元素包裹它，否则父容器高度可能被接管。
+分隔器本身不承载内容。将它放在要分隔的分组之间，或放在 flex 行中作为垂直线。不要用额外元素包裹它，否则父容器高度可能被接管。组件只绘制线条；Material 测量图中的 4 px 支持文本间距与 8 px 上下外边距由外层布局负责。
 
 需要在主题作用域中重复覆盖时，可设置 `--yam3x-divider-thickness`、`--yam3x-divider-color` 以及内缩属性。显式 `thickness` 或 `color` 属性优先于对应自定义属性。内缩属性不会改变根元素几何，只改变内部线条。
 

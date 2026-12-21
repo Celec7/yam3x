@@ -58,7 +58,7 @@ import { HorizontalDivider, VerticalDivider } from './components/yam3x/divider'
 </template>
 ```
 
-The divider owns no content. Place it between the groups it separates, or inside a flex row for a vertical line. Do not wrap it in an extra element that would take over the parent's height.
+The divider owns no content. Place it between the groups it separates, or inside a flex row for a vertical line. Do not wrap it in an extra element that would take over the parent's height. The component draws only the line; the 4 px supporting-text spacing and 8 px top/bottom margins from the Material measurement figure belong to the surrounding layout.
 
 Set `--yam3x-divider-thickness`, `--yam3x-divider-color`, and the inset properties on the surrounding theme scope when you need repeated overrides. An explicit `thickness` or `color` prop takes precedence over the matching custom property. The `inset` props do not change the root geometry; they change the line inside it.
 
