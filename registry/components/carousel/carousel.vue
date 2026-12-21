@@ -78,17 +78,28 @@ const itemSize = computed(() => {
       0,
       width - measuredInlinePadding.value - measuredItemSpacing.value * 3,
     )
-    const small = Math.min(56, Math.max(40, available * 0.14))
+    if (width < 600) {
+      const small = Math.min(56, Math.max(40, available * 0.14))
+      const large = Math.min(measuredPreferredItemWidth.value || available * 0.52, available)
+      const medium = Math.max(small, available - large - small)
+      return { small, medium, large }
+    }
+    if (width >= 900) {
+      const small = Math.min(56, Math.max(40, available * 0.06))
+      const large = Math.min(
+        measuredPreferredItemWidth.value || Math.min(available * 0.3, 600),
+        available,
+      )
+      const medium = Math.max(small, Math.min(large, available * 0.18))
+      return { small, medium, large }
+    }
+    const small = Math.min(56, Math.max(40, available * 0.12))
     const large = Math.min(
-      measuredPreferredItemWidth.value || Math.min(available * 0.45, 600),
+      measuredPreferredItemWidth.value || Math.min(available * 0.4, 600),
       available,
     )
     const medium = Math.max(small, Math.min(large, (available - large - small) / 2))
-    return {
-      small,
-      medium,
-      large,
-    }
+    return { small, medium, large }
   }
   if (props.layout === 'hero' || props.layout === 'center-aligned-hero') {
     const small = Math.max(40, Math.min(56, width * 0.12))
@@ -186,7 +197,13 @@ function sizeRoleFor(index: number): CarouselItemSlotProps['sizeRole'] {
 function sizeRoleForAnchor(index: number, anchor: number): CarouselItemSlotProps['sizeRole'] {
   if (props.layout === 'multi-browse') {
     const distance = Math.abs(index - anchor)
-    return (['large', 'medium', 'small', 'medium'] as const)[distance % 4]!
+    const pattern: Array<'large' | 'medium' | 'small'> =
+      containerWidth.value < 600
+        ? ['large', 'medium', 'small']
+        : containerWidth.value >= 900
+          ? ['large', 'medium', 'small', 'large', 'medium', 'small']
+          : ['large', 'medium', 'small', 'medium']
+    return pattern[distance % pattern.length]!
   }
   if (props.layout === 'hero') {
     const largeCount = containerWidth.value >= 600 ? 2 : 1
@@ -815,7 +832,8 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 .yam3x-carousel--full-screen {
-  width: 100%;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
   height: 100dvh;
 }
 .yam3x-carousel--full-screen.yam3x-carousel--snap .yam3x-carousel__track {

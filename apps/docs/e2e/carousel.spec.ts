@@ -30,6 +30,59 @@ test('all six carousel layouts render slides and use their documented snap defau
   }
 })
 
+test('multi-browse adapts item roles across compact, medium, and wide containers', async ({
+  page,
+}) => {
+  const carousel = page.getByRole('group', { name: 'Featured places' })
+  const roles = async () =>
+    carousel.locator('[data-carousel-index]').evaluateAll((items) =>
+      items.slice(0, 5).map((item) => {
+        const classes = [...item.classList]
+        return (
+          classes.find(
+            (name) =>
+              name.startsWith('yam3x-carousel__item--') &&
+              name !== 'yam3x-carousel__item--disabled',
+          ) ?? ''
+        )
+      }),
+    )
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect
+    .poll(roles)
+    .toEqual([
+      'yam3x-carousel__item--large',
+      'yam3x-carousel__item--medium',
+      'yam3x-carousel__item--small',
+      'yam3x-carousel__item--large',
+      'yam3x-carousel__item--medium',
+    ])
+  const compact = await carousel.evaluate((element) => {
+    const track = element.querySelector<HTMLElement>('.yam3x-carousel__track')!
+    const items = [...track.querySelectorAll<HTMLElement>('[data-carousel-index]')]
+    const trackRect = track.getBoundingClientRect()
+    return items
+      .slice(0, 3)
+      .map((item) => item.getBoundingClientRect().right <= trackRect.right + 1)
+  })
+  expect(compact).toEqual([true, true, true])
+
+  await carousel.evaluate((element) => {
+    ;(element as HTMLElement).style.width = '1200px'
+    ;(element as HTMLElement).style.maxWidth = 'none'
+  })
+  await expect
+    .poll(roles)
+    .toEqual([
+      'yam3x-carousel__item--large',
+      'yam3x-carousel__item--medium',
+      'yam3x-carousel__item--small',
+      'yam3x-carousel__item--large',
+      'yam3x-carousel__item--medium',
+    ])
+})
+
 test('mouse drag scrolls the horizontal carousel without activating an item', async ({ page }) => {
   const carousel = page.getByRole('group', { name: 'Featured places' })
   const track = carousel.locator('.yam3x-carousel__track')
@@ -107,6 +160,10 @@ test('full-screen is restricted by the demo to portrait compact and medium viewp
     'scroll-snap-type',
     'y mandatory',
   )
+  const bounds = await carousel.boundingBox()
+  expect(bounds).not.toBeNull()
+  expect(bounds!.x).toBeLessThanOrEqual(1)
+  expect(bounds!.width).toBeGreaterThanOrEqual(389)
 
   await page.setViewportSize({ width: 844, height: 390 })
   await layout.click()
@@ -141,6 +198,25 @@ test('arrow keys move focus between slides and Browse all exposes every item', a
   const allPlaces = page.getByRole('region', { name: 'All places' })
   await expect(allPlaces.getByText('Coastline')).toBeVisible()
   await expect(allPlaces.getByText('Desert')).toBeVisible()
+})
+
+test('slot content remains bounded at 200% text scaling', async ({ page }) => {
+  const carousel = page.getByRole('group', { name: 'Featured places' })
+  const item = carousel.locator('[data-carousel-index="0"]')
+  const before = await item.boundingBox()
+  expect(before).not.toBeNull()
+  await item.locator('.yam3x-carousel__item-content').evaluate((element) => {
+    const label = document.createElement('span')
+    label.textContent = 'Scaled label '.repeat(8)
+    label.style.fontSize = '200%'
+    element.append(label)
+  })
+  const after = await item.boundingBox()
+  expect(after).not.toBeNull()
+  expect(after!.width).toBeCloseTo(before!.width, 1)
+  expect(after!.height).toBeCloseTo(before!.height, 1)
+  await expect(item).toHaveAttribute('aria-label', /1 of 5/)
+  await expect(item).toHaveCSS('overflow', 'hidden')
 })
 
 test('actionable items render as buttons and report the activated item', async ({ page }) => {

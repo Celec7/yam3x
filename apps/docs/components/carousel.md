@@ -92,7 +92,9 @@ const portraits = [
 </template>
 ```
 
-Full-screen is a vertical, edge-to-edge layout with forced snap and no track padding. The component does not inspect viewport orientation or size, so use it only in portrait compact or medium windows and provide an alternate layout elsewhere. For horizontal layouts, `preferredItemWidth` tunes the large item in Multi-browse, Hero, and Center-aligned hero; `itemWidth` fixes Uncontained item width.
+Full-screen is a vertical, edge-to-edge layout with forced snap and no track padding; it breaks out to the viewport width even inside a padded page parent. The component does not inspect viewport orientation or size, so use it only in portrait compact or medium windows and provide an alternate layout elsewhere. For horizontal layouts, `preferredItemWidth` tunes the large item in Multi-browse, Hero, and Center-aligned hero; `itemWidth` fixes Uncontained item width.
+
+Web sizing defaults are project decisions: `itemHeight` defaults to `320px` (content height `min(55cqi, itemHeight)`), Uncontained falls back to `min(80cqi, 600px)` without `itemWidth`, and Uncontained multi-aspect height caps at `min(width * 0.66, 360px)`. Multi-browse allocates three roles below 600px, four roles from 600px to 899px, and adds large/medium roles at 900px and above. Keep slot labels brief and test your own long labels at 200% text scaling; the component clips content to the item bounds.
 
 :::
 
@@ -205,7 +207,7 @@ Carousel exposes no instance methods. Use `v-model:active-index` to move the seq
 
 ## Styling
 
-Carousel exposes no public custom-property contract. Item size, spacing, padding, and height are controlled through props; colors, focus, shape, and motion use internal Material mappings. The focus ring is 3 px Secondary with a 2 px offset, and the item corner radius springs between 28 px, 21 px, and the pressed value in the horizontal layouts.
+Carousel exposes no public custom-property contract. Item size, spacing, padding, and height are controlled through props; colors, focus, shape, and motion use internal Material mappings. The focus ring is 3 px Secondary with a 2 px offset, and the item corner radius springs between 28 px, 21 px, and 65% of the resting shape (18.2 px at the default 28 px) in the horizontal layouts; these numeric state values are documented project choices because the official shape token rows are blank.
 
 ## Material references
 
