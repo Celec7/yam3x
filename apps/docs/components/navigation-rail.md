@@ -7,7 +7,7 @@ import NavigationRailExample from './demos/NavigationRailExample.vue'
 
 Navigation rails place top-level destinations along a window edge. `NavigationRail` is a Material 3 Expressive navigation rail. It keeps the current destination visible and supports a collapsed 96 px layout, an expanded layout, and a modal expansion for compact layouts.
 
-Use a rail at medium and expanded widths when the app can reserve a vertical edge for navigation. Material recommends three to seven destinations and at most one optional floating action button; these are design guidelines, not runtime limits. At compact widths, use a [navigation bar](/components/navigation-bar) instead. In `auto` mode, the rail appears from the expanded breakpoint and leaves medium widths to the navigation bar.
+Use a rail at medium and expanded widths when the app can reserve a vertical edge for navigation. Material recommends three to seven destinations and at most one optional floating action button; these are design guidelines, not runtime limits. At compact widths, use a [navigation bar](/components/navigation-bar) instead. In `auto` mode, the rail is available from 600 px, starts collapsed at medium widths, and starts expanded at 840 px.
 
 ## Examples
 
@@ -127,12 +127,10 @@ With `hide-when-collapsed`, the rail is hidden until the external trigger sets `
 
 ### Selection and events
 
-- `mode` starts the rail in `collapsed`, `expanded`, or `auto` form. `auto` uses the 840 px breakpoint: collapsed below it and expanded at or above it.
+- `mode` starts the rail in `collapsed`, `expanded`, or `auto` form. `auto` is hidden below 600 px, starts collapsed from 600 to 839 px, and starts expanded from 840 px.
 - `v-model:expanded` takes precedence over `mode`. Without a bound value, using the built-in menu stores a manual choice, so a later breakpoint change no longer expands or collapses the rail. Set the bound model to `undefined` to return control to `mode`.
 - A missing or disabled current value falls back to the first enabled destination, and the model is updated to match.
-- `secondary` destinations appear only while expanded, unless one of them is current.
-- `children` is a one-level project extension for child pages under a destination. Children render only while the rail is expanded, in a named nested list. A child may be the current destination; while collapsed, the parent shows the current state and focus returns to the parent when the rail closes.
-- Child values must be unique across the whole item tree. Do not combine `children` with `secondary` on the same navigation layer; `secondary` is a hidden top-level destination, while `children` express a parent-child page hierarchy.
+- `items` is a flat top-level destination list. Expanded rails reveal `secondary` destinations that are hidden while collapsed, unless a secondary destination is current.
 - Selection emits cancellable `beforeinput`, updates the model, then emits `input`, `change`, and `navigate` in that order. Call `preventDefault()` on `beforeinput` to block the change.
 - Clicking a destination inside a modal rail closes the modal.
 
@@ -146,13 +144,12 @@ With `hide-when-collapsed`, the rail is hidden until the external trigger sets `
 ### Expansion and modal presentation
 
 - `presentation="standard"` expands within the layout. `presentation="modal"` adds a scrim and dialog semantics while expanded.
-- `density="compact"` is a project extension that reduces vertical spacing: a 16 px top inset, an 8 px header gap, a roughly 56 px collapsed row, and a 48 px expanded row. It does not narrow the 96/220 px rail; use it to fit more destinations vertically, not to reclaim horizontal workspace.
-- Expanded width is capped at 360 px. When the destinations overflow a short rail, the navigation list scrolls while the menu button and FAB stay available.
+- Expanded width is capped at 360 px. The expanded surface keeps a 20 px trailing space. When the destinations overflow a short rail, the navigation list scrolls while the menu button and FAB stay available.
 - The menu button exposes `aria-expanded` and controls the destination region. `menuLabel` and `closeLabel` override the built-in names. The optional `fab` slot content is consumer-styled; the rail does not enforce FAB elevation or morph it into an extended FAB.
 
 ### Responsive and RTL
 
-- In `auto` mode the rail is hidden below 840 px instead of shrinking; provide a navigation bar for that range and do not render both as the same navigation landmark at once.
+- In `auto` mode the rail is hidden below 600 px instead of shrinking; provide a navigation bar for that range and do not render both as the same navigation landmark at once. From 600 to 839 px it starts collapsed; at 840 px and above it starts expanded.
 - The collapsed rail keeps 96 px and the expanded rail 220 px in the default sizing. Destinations and the FAB use logical insets, so RTL mirrors the rail to the other edge without changing vertical arrow behavior.
 - Enlarged text increases destination height and wraps labels instead of clipping them.
 
@@ -166,45 +163,43 @@ Built-in text can inherit [LocaleProvider](/components/localization)'s `actions`
 
 ### Exports
 
-| Export                                                                                     | Kind      | Use                                                         |
-| ------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------- |
-| `NavigationRail`                                                                           | Component | Vertical top-level navigation.                              |
-| `NavigationRailItem`, `NavigationRailChild`, `NavigationRailMode`, `NavigationRailDensity` | Type      | Destination schema, child schema, mode, and density values. |
+| Export                                     | Kind      | Use                                 |
+| ------------------------------------------ | --------- | ----------------------------------- |
+| `NavigationRail`                           | Component | Vertical top-level navigation.      |
+| `NavigationRailItem`, `NavigationRailMode` | Type      | Destination schema and mode values. |
 
 ### Props and models
 
-| Prop and model                  | Type                                  | Default                         | Use                                                                                                             |
-| ------------------------------- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `items`                         | `NavigationRailItem[]`                | Required                        | Destinations in display order.                                                                                  |
-| `label`                         | `string`                              | Required                        | Accessible name of the navigation landmark and modal dialog.                                                    |
-| `modelValue` / `v-model`        | `string`                              | `''`                            | Current destination value.                                                                                      |
-| `expanded` / `v-model:expanded` | `boolean \| undefined`                | `undefined`                     | Controlled expansion; takes precedence over `mode`.                                                             |
-| `mode`                          | `'collapsed' \| 'expanded' \| 'auto'` | `'collapsed'`                   | Initial expansion policy.                                                                                       |
-| `presentation`                  | `'standard' \| 'modal'`               | `'standard'`                    | In-layout or modal expansion.                                                                                   |
-| `hideWhenCollapsed`             | `boolean`                             | `false`                         | Hides the rail while collapsed; requires an external trigger.                                                   |
-| `alignment`                     | `'top' \| 'center'`                   | `'top'`                         | Places destinations at the block start or center.                                                               |
-| `density`                       | `'standard' \| 'compact'`             | `'standard'`                    | Vertical density tier. Compact reduces top and header spacing and shortens rows; it does not change rail width. |
-| `divider`                       | `boolean`                             | `false`                         | Draws a divider on the content side.                                                                            |
-| `showMenu`                      | `boolean`                             | `true`                          | Shows the built-in expand and collapse button.                                                                  |
-| `menuLabel`                     | `string`                              | Localized `Expand navigation`   | Accessible name of the collapsed menu button.                                                                   |
-| `closeLabel`                    | `string`                              | Localized `Collapse navigation` | Accessible name of the expanded menu button.                                                                    |
-| `locale`                        | `string`                              | Provider, then `en-US`          | Language of built-in interface text.                                                                            |
+| Prop and model                  | Type                                  | Default                         | Use                                                           |
+| ------------------------------- | ------------------------------------- | ------------------------------- | ------------------------------------------------------------- |
+| `items`                         | `NavigationRailItem[]`                | Required                        | Destinations in display order.                                |
+| `label`                         | `string`                              | Required                        | Accessible name of the navigation landmark and modal dialog.  |
+| `modelValue` / `v-model`        | `string`                              | `''`                            | Current destination value.                                    |
+| `expanded` / `v-model:expanded` | `boolean \| undefined`                | `undefined`                     | Controlled expansion; takes precedence over `mode`.           |
+| `mode`                          | `'collapsed' \| 'expanded' \| 'auto'` | `'collapsed'`                   | Initial expansion policy.                                     |
+| `presentation`                  | `'standard' \| 'modal'`               | `'standard'`                    | In-layout or modal expansion.                                 |
+| `hideWhenCollapsed`             | `boolean`                             | `false`                         | Hides the rail while collapsed; requires an external trigger. |
+| `alignment`                     | `'top' \| 'center'`                   | `'top'`                         | Places destinations at the block start or center.             |
+| `divider`                       | `boolean`                             | `false`                         | Draws a divider on the content side.                          |
+| `showMenu`                      | `boolean`                             | `true`                          | Shows the built-in expand and collapse button.                |
+| `menuLabel`                     | `string`                              | Localized `Expand navigation`   | Accessible name of the collapsed menu button.                 |
+| `closeLabel`                    | `string`                              | Localized `Collapse navigation` | Accessible name of the expanded menu button.                  |
+| `locale`                        | `string`                              | Provider, then `en-US`          | Language of built-in interface text.                          |
 
 ### Item schema
 
-| Field                       | Type                    | Use                                                                                                   |
-| --------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| `value`                     | `string`                | Required unique destination value used by the model and events.                                       |
-| `label`                     | `string`                | Required visible and accessible destination text.                                                     |
-| `href`                      | `string`                | Required link target.                                                                                 |
-| `ariaLabel`                 | `string`                | Overrides the accessible name when the visible label is ambiguous.                                    |
-| `disabled`                  | `boolean`               | Blocks activation and removes the link from Tab order.                                                |
-| `disabledInteractive`       | `boolean`               | Keeps a disabled destination focusable for discovery.                                                 |
-| `secondary`                 | `boolean`               | Shows the destination only while expanded, unless it is current.                                      |
-| `children`                  | `NavigationRailChild[]` | One level of child destinations rendered while expanded. Child values must be unique across the tree. |
-| `badge`                     | `string \| number`      | Trailing badge text; values longer than four characters are abbreviated.                              |
-| `badgeLabel`                | `string`                | Screen-reader description referenced by `aria-describedby`.                                           |
-| `target`, `rel`, `download` | Native anchor values    | Forwarded to the link when it is enabled.                                                             |
+| Field                       | Type                 | Use                                                                      |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `value`                     | `string`             | Required unique destination value used by the model and events.          |
+| `label`                     | `string`             | Required visible and accessible destination text.                        |
+| `href`                      | `string`             | Required link target.                                                    |
+| `ariaLabel`                 | `string`             | Overrides the accessible name when the visible label is ambiguous.       |
+| `disabled`                  | `boolean`            | Blocks activation and removes the link from Tab order.                   |
+| `disabledInteractive`       | `boolean`            | Keeps a disabled destination focusable for discovery.                    |
+| `secondary`                 | `boolean`            | Shows the destination only while expanded, unless it is current.         |
+| `badge`                     | `string \| number`   | Trailing badge text; values longer than four characters are abbreviated. |
+| `badgeLabel`                | `string`             | Screen-reader description referenced by `aria-describedby`.              |
+| `target`, `rel`, `download` | Native anchor values | Forwarded to the link when it is enabled.                                |
 
 ### Events
 
@@ -232,9 +227,9 @@ Built-in text can inherit [LocaleProvider](/components/localization)'s `actions`
 
 ## Styling
 
-The rail has no public project CSS custom properties. It maps Material color and type roles internally: Surface Container for the rail, Secondary Container and On Secondary Container for the current indicator, On Surface Variant for inactive content, and Error and On Error for badges. Style the slotted icon and FAB content directly; the rail does not recolor them.
+The rail has no public project CSS custom properties. It maps Material color and type roles internally: Surface for the standard and expanded rail, Surface Container for the modal rail, Secondary Container and On Secondary Container for the current indicator, On Surface Variant for inactive content, and Error and On Error for badges. Style the slotted icon and FAB content directly; the rail does not recolor them.
 
-The collapsed indicator is 56 × 32 px and becomes a 56 px row while expanded. State layers stay inside the indicator, and the badge is clamped to the rail edge. Text scaling increases vertical room rather than truncating labels.
+The collapsed indicator is 56 × 32 px and becomes a 56 px row while expanded. State layers stay inside the indicator, and the badge is clamped to the rail edge. Text scaling increases vertical room rather than truncating labels. The expanded surface keeps a 20 px vertical trailing space.
 
 ## Material references
 

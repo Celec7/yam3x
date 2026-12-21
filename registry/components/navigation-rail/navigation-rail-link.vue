@@ -8,8 +8,6 @@ const props = defineProps<{
   current: boolean
   labelId?: string
   badgeId: string
-  parentValue?: string
-  child?: boolean
 }>()
 
 const disabled = computed(() => !!(props.item.disabled || props.item.disabledInteractive))
@@ -26,12 +24,10 @@ const badge = computed(() => {
   <a
     v-ripple
     class="yam3x-navigation-rail__item"
-    :class="{ 'yam3x-navigation-rail__item--child': child }"
     data-yam3x-ripple
     data-yam3x-ripple-target=".yam3x-navigation-rail__indicator"
     data-yam3x-ripple-container-target=".yam3x-navigation-rail__indicator"
     :data-value="item.value"
-    :data-parent-value="parentValue"
     :href="disabled ? undefined : item.href"
     :target="disabled ? undefined : item.target"
     :rel="disabled ? undefined : item.rel"

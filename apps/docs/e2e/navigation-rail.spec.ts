@@ -13,6 +13,7 @@ test('collapsed rail has Expressive geometry, one current link, badges, and dist
   await expect(rail.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
   await expect(rail).toHaveCSS('width', '96px')
   await expect(rail.locator('.yam3x-navigation-rail__surface')).toHaveCSS('padding-top', '44px')
+  await expect(rail.locator('.yam3x-navigation-rail__surface')).toHaveCSS('padding-bottom', '8px')
   await expect(rail.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   await expect(rail.getByRole('link', { name: 'Settings' })).toHaveCount(0)
   await expect(rail.getByRole('link', { name: 'Downloads' })).toHaveAttribute(
@@ -57,6 +58,7 @@ test('menu expansion reveals secondary destinations and makes the whole row targ
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await menu.click()
   await expect(rail).toHaveCSS('width', '220px')
+  await expect(rail.locator('.yam3x-navigation-rail__surface')).toHaveCSS('padding-bottom', '20px')
   await expect(rail.getByRole('link', { name: 'Settings' })).toBeVisible()
   await expect(rail.getByRole('button', { name: 'Collapse navigation' })).toHaveAttribute(
     'aria-expanded',
@@ -174,6 +176,19 @@ test('modal expansion traps focus and closes on Escape or scrim', async ({ page 
   const rail = page.getByTestId('navigation-rail')
   await rail.getByRole('button', { name: 'Expand navigation' }).click()
   await expect(rail.locator('[role="dialog"]')).toHaveAttribute('aria-modal', 'true')
+  const modalColors = await rail.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--md-sys-color-surface-container)'
+    element.append(probe)
+    const role = getComputedStyle(probe).color
+    probe.remove()
+    return {
+      surface: getComputedStyle(element.querySelector('.yam3x-navigation-rail__surface')!)
+        .backgroundColor,
+      role,
+    }
+  })
+  expect(modalColors.surface).toBe(modalColors.role)
   const scrim = rail.locator('.yam3x-navigation-rail__scrim')
   await expect(scrim).toBeVisible()
   const viewport = page.viewportSize()!
@@ -281,21 +296,21 @@ test('RTL, text scaling, reduced motion, and forced colors remain usable', async
   ).toHaveCSS('border-top-style', 'solid')
 })
 
-test('auto mode responds to viewport width and manual expansion persists until reset', async ({
-  page,
-}) => {
+test('auto mode uses 600px availability and 840px expansion breakpoints', async ({ page }) => {
   // navigation-rail.adaptive.layout
   const rail = page.getByTestId('navigation-rail')
-  await page.setViewportSize({ width: 800, height: 800 })
+  await page.setViewportSize({ width: 599, height: 800 })
   await selectM3Option(page, page.getByRole('combobox', { name: 'Navigation rail mode' }), 'auto')
   await expect(rail).toBeHidden()
+  await page.setViewportSize({ width: 600, height: 800 })
+  await expect(rail).toHaveCSS('width', '96px')
   await page.setViewportSize({ width: 840, height: 800 })
   await expect(rail).toHaveCSS('width', '220px')
   await page.setViewportSize({ width: 1100, height: 800 })
   await expect(rail).toHaveCSS('width', '220px')
   await rail.getByRole('button', { name: 'Collapse navigation' }).click()
   await expect(rail).toHaveCSS('width', '96px')
-  await page.setViewportSize({ width: 800, height: 800 })
+  await page.setViewportSize({ width: 599, height: 800 })
   await expect(rail).toBeHidden()
   await selectM3Option(
     page,
@@ -305,7 +320,7 @@ test('auto mode responds to viewport width and manual expansion persists until r
   await expect(rail).toHaveCSS('width', '96px')
   await selectM3Option(page, page.getByRole('combobox', { name: 'Navigation rail mode' }), 'auto')
   await expect(rail).toBeHidden()
-  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.setViewportSize({ width: 840, height: 800 })
   await expect(rail).toHaveCSS('width', '220px')
 })
 
@@ -369,7 +384,7 @@ test('component colors follow the official expressive rail roles and geometry', 
       return {
         surface: getComputedStyle(element.querySelector('.yam3x-navigation-rail__surface')!)
           .backgroundColor,
-        surfaceRole: color('surface-container'),
+        surfaceRole: color('surface'),
         indicator: getComputedStyle(current.querySelector('.yam3x-navigation-rail__indicator')!)
           .backgroundColor,
         indicatorRole: color('secondary-container'),
@@ -444,73 +459,6 @@ test('component colors follow the official expressive rail roles and geometry', 
   expect(expanded.leadingInset).toBe(16)
   expect(expanded.gap).toBe('8px')
   expect(expanded.indicatorHeight).toBe(56)
-})
-
-test('compact density tightens vertical spacing without changing rail width', async ({ page }) => {
-  const rail = page.getByTestId('navigation-rail')
-  const surface = rail.locator('.yam3x-navigation-rail__surface')
-  const home = rail.getByRole('link', { name: 'Home' })
-  const standardHeight = (await home.boundingBox())!.height
-  await expect(rail).toHaveCSS('width', '96px')
-  await expect(surface).toHaveCSS('padding-top', '44px')
-
-  await selectM3Option(
-    page,
-    page.getByRole('combobox', { name: 'Navigation rail density' }),
-    'compact',
-  )
-  await expect(rail).toHaveCSS('width', '96px')
-  await expect(surface).toHaveCSS('padding-top', '16px')
-  const compactHeight = (await home.boundingBox())!.height
-  expect(compactHeight).toBeLessThan(standardHeight)
-  expect(compactHeight).toBeGreaterThanOrEqual(48)
-
-  await page.evaluate(() =>
-    document.documentElement.style.setProperty('--md-sys-density-spacing-scale', '0.75'),
-  )
-  await expect(surface).toHaveCSS('padding-top', '12px')
-
-  await selectM3Option(
-    page,
-    page.getByRole('combobox', { name: 'Navigation rail mode' }),
-    'expanded',
-  )
-  await expect(rail).toHaveCSS('width', '220px')
-  const expandedHeight = (await home.boundingBox())!.height
-  expect(expandedHeight).toBeGreaterThanOrEqual(48)
-  expect(expandedHeight).toBeLessThanOrEqual(49)
-})
-
-test('expanded rail exposes named child pages and maps child selection to its parent', async ({
-  page,
-}) => {
-  const rail = page.getByTestId('navigation-rail')
-  await rail.getByRole('button', { name: 'Expand navigation' }).click()
-  const childList = rail.getByRole('list', { name: 'Home' })
-  await expect(childList).toBeVisible()
-  const home = rail.getByRole('link', { name: 'Home' })
-  const overview = childList.getByRole('link', { name: 'Overview' })
-  const activity = childList.getByRole('link', { name: 'Activity' })
-
-  await home.focus()
-  await page.keyboard.press('ArrowDown')
-  await expect(overview).toBeFocused()
-  await page.keyboard.press('ArrowDown')
-  await expect(activity).toBeFocused()
-  await page.keyboard.press('Space')
-  await expect(activity).toHaveAttribute('aria-current', 'page')
-  await expect(home).not.toHaveAttribute('aria-current')
-
-  await rail.getByRole('button', { name: 'Collapse navigation' }).click()
-  await expect(childList).toHaveCount(0)
-  await expect(home).toHaveAttribute('aria-current', 'page')
-
-  await rail.getByRole('button', { name: 'Expand navigation' }).click()
-  await expect(activity).toHaveAttribute('aria-current', 'page')
-  await expect(childList).toHaveAttribute(
-    'aria-labelledby',
-    (await home.locator('.yam3x-navigation-rail__label').getAttribute('id')) ?? '',
-  )
 })
 
 test('center alignment keeps destinations centered while menu and FAB remain at the top', async ({
