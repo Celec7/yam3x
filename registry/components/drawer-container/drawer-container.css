@@ -169,11 +169,11 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.yam3x-drawer__panel--side.yam3x-drawer__panel--start[data-divider] {
+.yam3x-drawer__panel--push.yam3x-drawer__panel--start[data-divider] {
   border-inline-end: var(--yam3x-drawer-divider-thickness, 1px) solid
     var(--yam3x-drawer-divider-color, var(--_yam3x-drawer-system-color-outline-variant));
 }
-.yam3x-drawer__panel--side.yam3x-drawer__panel--end[data-divider] {
+.yam3x-drawer__panel--push.yam3x-drawer__panel--end[data-divider] {
   border-inline-start: var(--yam3x-drawer-divider-thickness, 1px) solid
     var(--yam3x-drawer-divider-color, var(--_yam3x-drawer-system-color-outline-variant));
 }

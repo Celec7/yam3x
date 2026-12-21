@@ -17,7 +17,8 @@ A side sheet presents optional contextual information or actions beside primary 
 
 The following are project decisions.
 
-- Use modal presentation on compact layouts and standard presentation when both regions can remain usable. The consuming layout owns the final presentation choice.
+- Use modal presentation on compact layouts and standard presentation when both regions can remain usable. The consuming layout owns the final presentation choice. The component's `adaptive` mode (the default) switches at a 600px container breakpoint: below it uses modal, at/above it uses standard; the consuming layout may override `mode`.
 - Modal sheets are detached from the window by the official 16 dp margin on the top, trailing, and bottom edges and use a 16 dp corner radius. Standard sheets remain attached to the edge.
-- The component defaults to a 400 px width, matching the official maximum-width measurement, while the token selector's docked width is 256 dp. Consumers can override the width and maximum width.
-- The shared density spacing scale adjusts measured spacing values. The header keeps a 64 px minimum height; the action row uses an 8 dp gap for multiple slotted actions; keyboard focus uses a 3 px secondary-color outline with a 2 px offset.
+- The component defaults to a 400 px width, matching the official maximum-width measurement, while the token selector's docked width is 256 dp. Consumers can override the width and maximum width. Standard presentation shares DrawerContainer's content reserve, so at a 640px container the panel shrinks to about 318px to keep the primary region usable; this boundary is a project behavior.
+- The optional `#back` slot supplies an in-sheet back affordance with a localized label; the close icon button is always rendered. `#actions` is optional and uses the project action row; `#sheet` is the only vertically scrolling region.
+- The shared density spacing scale adjusts measured spacing values. The header keeps a 64 px minimum height; the action row uses an 8 dp gap for multiple slotted actions; keyboard focus uses a 3 px secondary-color outline with a 2 px offset. Forced colors rely on the shared focus/forced-color layer. Adaptive mode resolves to modal before the first container measurement to avoid an unmeasured standard flash.

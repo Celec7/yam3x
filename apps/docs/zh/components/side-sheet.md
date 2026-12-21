@@ -75,7 +75,7 @@ const open = ref(false)
 - `modal` 在主要内容上方显示 scrim、约束焦点，并暴露 `aria-modal="true"`。
 - `standard` 会重新布局主要内容并保持其可交互，同时在两个区域之间显示分隔线。容器需要足够宽，才能为两侧区域保留可用空间。
 - `adaptive` 按容器宽度切换：低于 `adaptiveBreakpoint` 时以 modal 呈现，达到或超过时以 standard 呈现。响应式布局建议使用它；若在断点以下强制使用 `standard`，可能导致侧边面板空间不足。
-- 面板锚定在逻辑行末，因此在 RTL 布局中会移到左侧。
+- 面板锚定在逻辑行末，因此在 RTL 布局中会移到左侧。standard 呈现会在受限容器内收缩面板（例如 640px 容器中约为 318px）以保留主内容空间。
 
 ### 焦点与关闭
 

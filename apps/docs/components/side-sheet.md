@@ -75,7 +75,7 @@ Built-in interface text can inherit [LocaleProvider](/components/localization)'s
 - `modal` overlays the primary content with a scrim, contains focus, and exposes `aria-modal="true"`.
 - `standard` reflows the main content, keeps it interactive, and draws a divider between the two regions. It needs a container wide enough to preserve usable space for both regions.
 - `adaptive` resolves per container width: below `adaptiveBreakpoint` it presents as modal, at or above it as standard. Prefer it for responsive placement; explicitly forcing standard mode below the breakpoint can leave too little room for the sheet.
-- The sheet is anchored to the logical inline end, so it moves to the left in RTL.
+- The sheet is anchored to the logical inline end, so it moves to the left in RTL. Standard presentation can shrink its panel inside a constrained container (for example about 318px at a 640px container) to preserve primary content.
 
 ### Focus and dismissal
 

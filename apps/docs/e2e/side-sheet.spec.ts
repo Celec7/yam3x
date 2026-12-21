@@ -107,4 +107,31 @@ test('standard SideSheet exposes dialog semantics while leaving primary content 
   await expect(dialog).not.toHaveAttribute('aria-modal', 'true')
   await expect(page.getByRole('button', { name: 'Close from main content' })).toBeEnabled()
   await expect(page.locator('.side-sheet-demo__main')).toBeVisible()
+  const panel = page.locator('.yam3x-drawer__panel--push')
+  await expect(panel).toHaveCSS('border-left-width', '1px')
+  const outline = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--md-sys-color-outline-variant)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(panel).toHaveCSS('border-left-color', outline)
+})
+
+test('adaptive mode uses the 600px container breakpoint and shrinks standard width to fit', async ({
+  page,
+}) => {
+  await selectM3Option(page, page.getByRole('combobox', { name: 'Preview container' }), 'medium')
+  const toggle = page.getByRole('button', { name: 'Open settings' })
+  await toggle.click()
+  const dialog = page.getByRole('dialog', { name: 'Page settings' })
+  await expect(dialog).toBeVisible()
+  const panel = page.locator('.yam3x-drawer__panel--push')
+  await expect(panel).toBeVisible()
+  const box = (await panel.boundingBox())!
+  expect(box.width).toBeLessThanOrEqual(320)
+  await selectM3Option(page, page.getByRole('combobox', { name: 'Preview container' }), 'compact')
+  await expect(page.locator('.yam3x-drawer__panel--overlay')).toHaveClass(/panel--overlay/)
 })

@@ -17,7 +17,6 @@ const direction = ref<'ltr' | 'rtl'>('ltr')
 const previewSize = ref<'container' | 'compact' | 'medium' | 'wide'>('container')
 const showPageTitle = ref(true)
 const showBack = ref(false)
-const density = ref<'standard' | 'compact'>('standard')
 const step = ref<'root' | 'advanced'>('root')
 const lastChange = ref('')
 const previewInlineSize = computed(
@@ -193,19 +192,6 @@ function recordChange(value: boolean, reason: 'toggle' | 'dismiss'): void {
                 @click="step = 'advanced'"
                 >{{ t('Show advanced settings', '显示高级设置') }}</Button
               >
-            </p>
-            <p>
-              <label
-                >{{ t('Density', '密度') }}
-                <Select
-                  v-model="density"
-                  :aria-label="t('Density', '密度')"
-                  ><Option
-                    value="standard"
-                    :label="t('Standard', '标准')" /><Option
-                    value="compact"
-                    :label="t('Compact', '紧凑')" /></Select
-              ></label>
             </p>
           </template>
           <template #actions
