@@ -2,6 +2,7 @@
 import ListExample from './demos/ListExample.vue'
 import ListContentExample from './demos/ListContentExample.vue'
 import ListSelectionExample from './demos/ListSelectionExample.vue'
+import ListFullScreenExample from './demos/ListFullScreenExample.vue'
 </script>
 
 # Lists
@@ -41,6 +42,18 @@ The content demo compares one-, two-, and three-line static items, avatar and ic
 <div class="vp-raw yam3x-doc-demo-theme"><ListSelectionExample /></div>
 
 The selection demo combines a single-select listbox, a multiple listbox, and a native form. It shows selected and disabled options, keyboard roving, `required` validation with the invalid state, submitted values, and reset. The appearance and dragged-state controls apply to every list in the demo.
+
+### Full-screen expandable item
+
+<div class="vp-raw yam3x-doc-demo-theme"><ListFullScreenExample /></div>
+
+::: details View demo source
+
+<<< ./demos/ListFullScreenExample.vue{vue}
+
+:::
+
+The full-screen presentation opens a named modal dialog with focus trapped inside, a back action, Escape dismissal, and focus return to the header.
 
 ::: details View demo source
 
@@ -111,7 +124,7 @@ const open = ref(false)
 
   <SelectionList
     v-model="destination"
-    label="Default inbox"
+    label="Default inbox (single select)"
   >
     <ListOption value="inbox">Inbox</ListOption>
     <ListOption value="priority">Priority</ListOption>
@@ -141,7 +154,7 @@ Do not put `ListOption` directly in `List`; selection options belong inside `Sel
 
 - `lines="auto"` detects the presence of overline and supporting content, then measures wrapping. Set `lines="one" | "two" | "three"` for a fixed baseline.
 - Supporting text is limited to three lines and truncates responsively. Headline text stays the primary readable content.
-- `leadingType` sizes the leading region: `icon` at 20px, `avatar` at 40px, `image` at 56px, and `video` at 100 × 56px. `control` and `custom` leave sizing to the slot content.
+- `leadingType` sizes the leading region: `icon` at 20px, `avatar` at 40px, `image` at 56px, and `video` at 100 × 56px. `control` and `custom` leave sizing to the slot content. The baseline 114 × 64px large-video token is not exported; use `leadingType="custom"` for another media size.
 - Keep the content area widest. Leading media uses the small corner shape; images and video fill their leading box with `object-fit: cover`.
 - `dragged` only paints the external reorder state. The component does not implement sorting, drop zones, or drag events.
 
@@ -156,7 +169,7 @@ Do not put `ListOption` directly in `List`; selection options belong inside `Sel
 
 ### Selection and forms
 
-- `SelectionList` is a listbox with an accessible name from `label`. Single mode uses `aria-selected` on one option; `mode="multiple"` adds `aria-multiselectable`.
+- `SelectionList` is a listbox with an accessible name from `label`. The label must describe the selection type (for example, "Default inbox (single select)" or "Mail filters (multiple select)"). Single mode uses `aria-selected` on one option; `mode="multiple"` adds `aria-multiselectable`.
 - One enabled option is the tab stop. Arrow keys wrap through enabled options, Home and End move to the ends, and Space or Enter selects or toggles the focused option. Disabled options stay visible with `aria-disabled="true"` and are skipped.
 - A cancellable `beforeinput` event is dispatched on the listbox before the model changes. Cancelling it keeps the previous selection.
 - The model is a string, `null`, or a string array. Changing to `multiple` converts a single value into an array; changing back keeps the first value.
@@ -278,17 +291,17 @@ In an `ActionList`, the row itself and its `actions` controls share one roving t
 
 ### `SelectionList`
 
-| Prop and model | Type                         | Default      | Use                                               |
-| -------------- | ---------------------------- | ------------ | ------------------------------------------------- |
-| `label`        | `string`                     | Required     | Accessible name of the listbox.                   |
-| `v-model`      | `string \| string[] \| null` | `null`       | Accepted value, or values in multiple mode.       |
-| `mode`         | `'single' \| 'multiple'`     | `'single'`   | Selection behavior.                               |
-| `variant`      | `'standard' \| 'segmented'`  | `'standard'` | Row shape, gap, and group appearance.             |
-| `name`         | `string`                     | —            | Submits selected values through hidden inputs.    |
-| `form`         | `string`                     | —            | Associates the group with an external form by id. |
-| `required`     | `boolean`                    | `false`      | Requires a selection during native validation.    |
-| `disabled`     | `boolean`                    | `false`      | Disables every option and the listbox.            |
-| `invalid`      | `boolean`                    | `false`      | Marks the listbox invalid.                        |
+| Prop and model | Type                         | Default      | Use                                                                            |
+| -------------- | ---------------------------- | ------------ | ------------------------------------------------------------------------------ |
+| `label`        | `string`                     | Required     | Accessible name of the listbox; describe the selection type (single/multiple). |
+| `v-model`      | `string \| string[] \| null` | `null`       | Accepted value, or values in multiple mode.                                    |
+| `mode`         | `'single' \| 'multiple'`     | `'single'`   | Selection behavior.                                                            |
+| `variant`      | `'standard' \| 'segmented'`  | `'standard'` | Row shape, gap, and group appearance.                                          |
+| `name`         | `string`                     | —            | Submits selected values through hidden inputs.                                 |
+| `form`         | `string`                     | —            | Associates the group with an external form by id.                              |
+| `required`     | `boolean`                    | `false`      | Requires a selection during native validation.                                 |
+| `disabled`     | `boolean`                    | `false`      | Disables every option and the listbox.                                         |
+| `invalid`      | `boolean`                    | `false`      | Marks the listbox invalid.                                                     |
 
 | Event         | Payload | Use                                        |
 | ------------- | ------- | ------------------------------------------ |

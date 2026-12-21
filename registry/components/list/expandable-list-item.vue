@@ -56,17 +56,49 @@ const emit = defineEmits<{
 }>()
 const layerZ = ref<number>()
 let layer: OverlayLayer | undefined
+let inertTargets: HTMLElement[] = []
+let oldOverflow: string | null = null
+function setFullScreenBackground(active: boolean): void {
+  if (typeof document === 'undefined') return
+  if (!active) {
+    for (const target of inertTargets) target.inert = false
+    inertTargets = []
+    if (oldOverflow !== null) {
+      document.body.style.overflow = oldOverflow
+      oldOverflow = null
+    }
+    return
+  }
+  const host = root.value
+  if (!host) return
+  let node: Element | null = host
+  while (node && node.parentElement && node.parentElement !== document.documentElement) {
+    const parent: HTMLElement = node.parentElement
+    for (const sibling of [...parent.children]) {
+      if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert) continue
+      sibling.inert = true
+      inertTargets.push(sibling)
+    }
+    node = parent
+  }
+  if (oldOverflow === null) {
+    oldOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+}
 watch(
   [open, () => props.presentation],
   ([isOpen, presentation]) => {
     layer?.release()
     layer = undefined
     layerZ.value = undefined
-    if (!isOpen || presentation !== 'fullScreen') return
+    const fullScreenOpen = isOpen && presentation === 'fullScreen'
+    setFullScreenBackground(fullScreenOpen)
+    if (!fullScreenOpen) return
     layer = acquireOverlayLayer('dialog', () => setOpen(false))
     layerZ.value = layer.zIndex
   },
-  { immediate: true },
+  { immediate: true, flush: 'post' },
 )
 const { messages: actionMessages } = useComponentLocale(
   'actions',
@@ -172,11 +204,16 @@ watch(
         ?.focus({ preventScroll: true })
     }
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const fullScreen = props.presentation === 'fullScreen'
+    const durationProperty = fullScreen
+      ? '--_yam3x-list-expandable-container-transform-duration'
+      : '--_yam3x-list-expandable-item-expand-duration'
+    const fallbackDuration = fullScreen ? 400 : 300
     const motionDuration = reduceMotion
       ? 0
       : Number.parseFloat(
           getComputedStyle(root.value ?? document.documentElement).getPropertyValue(
-            '--_yam3x-list-expandable-item-expand-duration',
+            durationProperty,
           ),
         )
     transitionTimer = setTimeout(
@@ -184,7 +221,7 @@ watch(
         dispatch(next ? 'opened' : 'closed')
         transitioning.value = false
       },
-      Number.isFinite(motionDuration) ? motionDuration : 300,
+      Number.isFinite(motionDuration) ? motionDuration : fallbackDuration,
     )
   },
   { flush: 'post' },
@@ -193,6 +230,7 @@ watch(
 onBeforeUnmount(() => {
   layer?.release()
   layer = undefined
+  setFullScreenBackground(false)
   clearTimeout(transitionTimer)
 })
 </script>

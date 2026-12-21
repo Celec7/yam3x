@@ -54,7 +54,7 @@ function onFormSubmit(event: SubmitEvent): void {
         <SelectionList
           v-model="selectedDestination"
           :variant="variant"
-          :label="t('Default inbox', '默认收件箱')"
+          :label="t('Default inbox (single select)', '默认收件箱（单选）')"
         >
           <ListOption
             value="inbox"
@@ -88,7 +88,7 @@ function onFormSubmit(event: SubmitEvent): void {
           v-model="selectedFilters"
           :variant="variant"
           mode="multiple"
-          :label="t('Mail filters', '邮件筛选')"
+          :label="t('Mail filters (multiple select)', '邮件筛选（多选）')"
           class="yam3x-list-demo__filter-list"
         >
           <ListOption
@@ -116,7 +116,7 @@ function onFormSubmit(event: SubmitEvent): void {
             :variant="variant"
             name="destination"
             required
-            :label="t('Choose an inbox to submit', '选择要提交的收件箱')"
+            :label="t('Choose an inbox to submit (single select)', '选择要提交的收件箱（单选）')"
             @invalid="formStatus = t('Choose an inbox.', '请选择一个收件箱。')"
             @change="formStatus = ''"
           >

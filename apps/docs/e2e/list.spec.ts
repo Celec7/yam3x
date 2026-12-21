@@ -197,7 +197,7 @@ test('selection lists integrate with native required validation, submission, dis
   await page.goto('/components/list')
 
   const form = page.getByRole('form', { name: 'Inbox preferences form' })
-  const listbox = form.getByRole('listbox', { name: 'Choose an inbox to submit' })
+  const listbox = form.getByRole('listbox', { name: 'Choose an inbox to submit (single select)' })
   const primary = listbox.getByRole('option', { name: 'Primary' })
   const updates = listbox.getByRole('option', { name: 'Updates' })
   const disabled = listbox.getByRole('option', { name: 'Spam (unavailable)' })
@@ -466,7 +466,7 @@ test('lists preserve row geometry, selection semantics, theme roles, and RTL ord
   await draggedStateControl.uncheck()
   await expect(draggedRow).not.toHaveAttribute('data-yam3x-dragged')
 
-  const single = page.getByRole('listbox', { name: 'Default inbox' })
+  const single = page.getByRole('listbox', { name: 'Default inbox (single select)' })
   const inbox = single.getByRole('option', { name: 'Inbox' })
   const priority = single.getByRole('option', { name: 'Priority' })
   const disabled = single.getByRole('option', { name: 'Archive (unavailable)' })
@@ -548,7 +548,7 @@ test('lists preserve row geometry, selection semantics, theme roles, and RTL ord
   await expect(inbox).toHaveCSS('outline-style', 'solid')
   await expect(inbox).toHaveCSS('border-radius', '16px')
 
-  const multiple = page.getByRole('listbox', { name: 'Mail filters' })
+  const multiple = page.getByRole('listbox', { name: 'Mail filters (multiple select)' })
   const attachments = multiple.getByRole('option', { name: 'Has attachments' })
   const checkMark = attachments.locator('.yam3x-list-option__indicator .yam3x-icon__ligature')
   await expect(checkMark).toHaveText('check_box_outline_blank')
@@ -643,7 +643,7 @@ test('selectable list options show touch ripple feedback', async ({ browser }) =
   try {
     await page.goto('/components/list')
     const option = page
-      .getByRole('listbox', { name: 'Default inbox' })
+      .getByRole('listbox', { name: 'Default inbox (single select)' })
       .getByRole('option', { name: 'Inbox' })
     const bounds = await option.boundingBox()
     expect(bounds).not.toBeNull()
@@ -734,7 +734,7 @@ test('segmented item shape morphs smoothly between resting and hover shapes', as
   const demo = listDemo(page, 2)
   await selectM3Option(page, demo.getByRole('combobox', { name: 'List appearance' }), 'segmented')
   const option = demo
-    .getByRole('listbox', { name: 'Default inbox' })
+    .getByRole('listbox', { name: 'Default inbox (single select)' })
     .getByRole('option', { name: 'Priority' })
   await page.mouse.move(0, 0)
   await expect(option).toHaveCSS('border-radius', '4px')
@@ -789,7 +789,7 @@ test('reduced motion and forced colors preserve expandable and selection states'
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
   await page.goto('/components/list')
 
-  const single = page.getByRole('listbox', { name: 'Default inbox' })
+  const single = page.getByRole('listbox', { name: 'Default inbox (single select)' })
   const selected = single.getByRole('option', { name: 'Inbox' })
   const forcedColors = await page.evaluate(() => {
     const probe = document.createElement('span')
@@ -857,7 +857,7 @@ test('list defaults follow Expressive component tokens and global typography rol
   await expect(headline).toHaveCSS('font-size', '21px')
 
   const selected = page
-    .getByRole('listbox', { name: 'Default inbox' })
+    .getByRole('listbox', { name: 'Default inbox (single select)' })
     .getByRole('option', { name: 'Inbox' })
   await expect(selected).toHaveCSS(
     'background-color',
@@ -869,7 +869,7 @@ test('list defaults follow Expressive component tokens and global typography rol
   )
 
   const disabled = page
-    .getByRole('listbox', { name: 'Default inbox' })
+    .getByRole('listbox', { name: 'Default inbox (single select)' })
     .getByRole('option', { name: 'Archive (unavailable)' })
   await disabled.evaluate((element) => element.setAttribute('aria-selected', 'true'))
   const disabledContainerColor = await disabled.evaluate((element) => {
@@ -882,4 +882,45 @@ test('list defaults follow Expressive component tokens and global typography rol
     return color
   })
   await expect(disabled).toHaveCSS('background-color', disabledContainerColor)
+})
+
+test('list roots have no markdown padding offset and rows fill the list width', async ({
+  page,
+}) => {
+  await page.goto('/components/list')
+  const list = page.getByRole('list', { name: 'Mail actions' })
+  const rootBox = await list.boundingBox()
+  const firstRow = list.locator('.yam3x-list-item__surface').first()
+  const rowBox = await firstRow.boundingBox()
+  expect(rootBox).not.toBeNull()
+  expect(rowBox).not.toBeNull()
+  await expect(list).toHaveCSS('padding-left', '0px')
+  await expect(list).toHaveCSS('padding-right', '0px')
+  expect(Math.abs(rootBox!.x - rowBox!.x)).toBeLessThanOrEqual(1)
+})
+
+test('full-screen expandable item opens a named modal dialog with focus trap and return', async ({
+  page,
+}) => {
+  await page.goto('/components/list')
+  const demo = page.getByTestId('list-full-screen-demo')
+  const header = demo.getByRole('button', { name: /Full-screen folder/ })
+  await header.click()
+  const dialog = page.getByRole('dialog', { name: 'Full-screen folder', exact: true })
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAttribute('aria-modal', 'true')
+  const back = dialog.getByRole('button', { name: 'Back' })
+  await expect(back).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(dialog.getByRole('button', { name: 'Nested destination' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(back).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(header).toBeFocused()
+
+  await header.click()
+  await dialog.getByRole('button', { name: 'Back' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(header).toBeFocused()
 })

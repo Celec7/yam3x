@@ -42,6 +42,18 @@ List 属于 Material 3 Expressive 组件组。项目导出一个支持 standard 
 
 选择演示组合单选 listbox、多选 listbox 和原生表单。它展示选中与禁用选项、键盘漫游、`required` 校验及无效状态、提交值和重置。外观与拖动状态控件作用于演示中的每个列表。
 
+### 全屏展开项
+
+<div class="vp-raw yam3x-doc-demo-theme"><ListFullScreenExample /></div>
+
+::: details 查看演示源码
+
+<<< ./demos/ListFullScreenExample.vue{vue}
+
+:::
+
+全屏呈现会打开带名称的模态对话框，焦点限制在对话框内，提供返回操作，可按 Escape 关闭并把焦点归还到标题行。
+
 ::: details 查看演示源码
 
 <<< ../../components/demos/ListSelectionExample.vue{vue}
@@ -156,7 +168,7 @@ const open = ref(false)
 
 ### 选择与表单
 
-- `SelectionList` 是带 `label` 无障碍名称的 listbox。单选模式在唯一选项上使用 `aria-selected`；`mode="multiple"` 增加 `aria-multiselectable`。
+- `SelectionList` 是带 `label` 无障碍名称的 listbox。标签必须说明选择类型（例如“默认收件箱（单选）”或“邮件筛选（多选）”）。单选模式在唯一选项上使用 `aria-selected`；`mode="multiple"` 增加 `aria-multiselectable`。
 - 一个启用选项是 Tab 停靠点。方向键在启用选项间循环，Home 和 End 跳到两端，Space 或 Enter 选择或切换当前选项。禁用选项以 `aria-disabled="true"` 保持可见并被跳过。
 - 模型变化前会在 listbox 上派发可取消的 `beforeinput` 事件。取消该事件会保留之前的选择。
 - 模型是字符串、`null` 或字符串数组。切换到 `multiple` 会将单值转为数组；切回单选时保留第一个值。
@@ -278,17 +290,17 @@ const open = ref(false)
 
 ### `SelectionList`
 
-| 属性与模型 | 类型                         | 默认值       | 说明                         |
-| ---------- | ---------------------------- | ------------ | ---------------------------- |
-| `label`    | `string`                     | 必填         | listbox 的无障碍名称。       |
-| `v-model`  | `string \| string[] \| null` | `null`       | 已接受值；多选模式为值数组。 |
-| `mode`     | `'single' \| 'multiple'`     | `'single'`   | 选择行为。                   |
-| `variant`  | `'standard' \| 'segmented'`  | `'standard'` | 行形状、间距和分组外观。     |
-| `name`     | `string`                     | —            | 通过隐藏输入提交选中值。     |
-| `form`     | `string`                     | —            | 按 id 关联外部表单。         |
-| `required` | `boolean`                    | `false`      | 原生校验要求至少选择一个值。 |
-| `disabled` | `boolean`                    | `false`      | 禁用所有选项和 listbox。     |
-| `invalid`  | `boolean`                    | `false`      | 将 listbox 标记为无效。      |
+| 属性与模型 | 类型                         | 默认值       | 说明                                        |
+| ---------- | ---------------------------- | ------------ | ------------------------------------------- |
+| `label`    | `string`                     | 必填         | listbox 的无障碍名称；需说明单选/多选类型。 |
+| `v-model`  | `string \| string[] \| null` | `null`       | 已接受值；多选模式为值数组。                |
+| `mode`     | `'single' \| 'multiple'`     | `'single'`   | 选择行为。                                  |
+| `variant`  | `'standard' \| 'segmented'`  | `'standard'` | 行形状、间距和分组外观。                    |
+| `name`     | `string`                     | —            | 通过隐藏输入提交选中值。                    |
+| `form`     | `string`                     | —            | 按 id 关联外部表单。                        |
+| `required` | `boolean`                    | `false`      | 原生校验要求至少选择一个值。                |
+| `disabled` | `boolean`                    | `false`      | 禁用所有选项和 listbox。                    |
+| `invalid`  | `boolean`                    | `false`      | 将 listbox 标记为无效。                     |
 
 | 事件          | 载荷    | 说明                                  |
 | ------------- | ------- | ------------------------------------- |

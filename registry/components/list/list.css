@@ -79,9 +79,11 @@
   );
   --_yam3x-list-collapsible-animation-duration: var(--yam3x-collapsible-animation-duration, 300ms);
 }
-.yam3x-list,
-.yam3x-action-list,
-.yam3x-selection-list {
+:is(.yam3x-list, .yam3x-action-list, .yam3x-selection-list):is(
+  .yam3x-list,
+  .yam3x-action-list,
+  .yam3x-selection-list
+) {
   --_list-item-leading-space: calc(
     var(--_yam3x-list-item-leading-space, var(--_yam3x-list-item-padding-inline, 16px)) *
       var(--_yam3x-list-density-spacing-scale, 1)
