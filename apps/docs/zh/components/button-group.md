@@ -81,7 +81,7 @@ const view = ref('list')
 </template>
 ```
 
-使用默认插槽组合自定义控件。`ButtonGroup` 设置 `overflow="menu"` 后可提供 `#overflow-indicator`。插槽接收 `{ items, activate }`，用于呈现调用方的菜单；选中项目时调用 `activate(item.value)`。未提供溢出插槽时，组可横向滚动。
+使用默认插槽组合自定义控件。`ButtonGroup` 设置 `overflow="menu"` 后可提供 `#overflow-indicator`。插槽接收 `{ items, activate }`，用于呈现调用方的菜单；选中项目时调用 `activate(item.value)`。未提供溢出插槽时，组可横向滚动。组重新获得足够空间后，隐藏的溢出项会恢复显示。
 
 ## 行为与无障碍
 
@@ -92,7 +92,7 @@ const view = ref('list')
 - `ButtonGroupSelection` 选择变化时发出包含新值和选项的 `select` 事件；`#option` 插槽接收 `{ option, selected, disabled }`。
 - 选项支持 `kind: 'icon'`，使用 IconButton 外观。
 - Connected 组统一使用组级按钮变体；Standard 组允许单项使用不同变体。
-- 单选模式下，方向键移动焦点并更新选中项，跳过禁用项。
+- 方向键移动焦点并跳过禁用项。按 Space 或 Enter 激活当前焦点项；单选模式下激活即选中。
 
 ## API
 

@@ -179,7 +179,16 @@ function measureOverflow(): void {
   const inlinePadding =
     (Number.parseFloat(style.paddingInlineStart) || 0) +
     (Number.parseFloat(style.paddingInlineEnd) || 0)
-  const available = host.clientWidth - inlinePadding
+  const parent = host.parentElement
+  let parentAvailable = 0
+  if (parent) {
+    const parentStyle = getComputedStyle(parent)
+    const parentPadding =
+      (Number.parseFloat(parentStyle.paddingInlineStart) || 0) +
+      (Number.parseFloat(parentStyle.paddingInlineEnd) || 0)
+    parentAvailable = Math.max(0, parent.clientWidth - parentPadding)
+  }
+  const available = parentAvailable || host.clientWidth - inlinePadding
   if (!available || !items.length) {
     setOverflowedValues([])
     return
@@ -375,6 +384,7 @@ onMounted(async () => {
   await nextTick()
   resizeObserver = new ResizeObserver(requestMeasure)
   if (root.value) resizeObserver.observe(root.value)
+  if (root.value?.parentElement) resizeObserver.observe(root.value.parentElement)
   if (indicator.value) resizeObserver.observe(indicator.value)
   records.value.forEach((record) => resizeObserver?.observe(record.element))
   root.value?.addEventListener('pointerdown', onPointerDown, true)
@@ -584,6 +594,18 @@ onBeforeUnmount(() => {
   border-radius: inherit;
 }
 
+.yam3x-button-group--standard :deep(.yam3x-button-group__item) {
+  flex-shrink: 0;
+  min-width: var(--md-sys-touch-target-size);
+}
+.yam3x-button-group--standard
+  :deep(.yam3x-button-group__item :is(.yam3x-button, .yam3x-icon-button)) {
+  min-width: var(--md-sys-touch-target-size);
+}
+.yam3x-button-group--standard :deep(.yam3x-button-group__item .yam3x-icon-button) {
+  margin-inline: 0;
+  --_yam3x-icon-button-interaction-inset-inline: 0px;
+}
 .yam3x-button-group--standard :deep(.yam3x-button-group__item[data-group-pressed] .yam3x-button) {
   --_yam3x-button-group-standard-pressed-corner: var(--yam3x-control-pressed-shape);
   border-radius: var(--_yam3x-button-group-standard-pressed-corner);

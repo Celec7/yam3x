@@ -81,7 +81,7 @@ const view = ref('list')
 </template>
 ```
 
-Use the default slot to compose custom controls. `ButtonGroup` provides `#overflow-indicator` when `overflow="menu"`. The slot receives `{ items, activate }`; render the caller's menu and call `activate(item.value)` for the selected item. Without an overflow slot, the group can scroll horizontally.
+Use the default slot to compose custom controls. `ButtonGroup` provides `#overflow-indicator` when `overflow="menu"`. The slot receives `{ items, activate }`; render the caller's menu and call `activate(item.value)` for the selected item. Without an overflow slot, the group can scroll horizontally. Hidden overflow items return when the group regains enough space.
 
 ## Behavior and accessibility
 
@@ -92,7 +92,7 @@ Use the default slot to compose custom controls. `ButtonGroup` provides `#overfl
 - `ButtonGroupSelection` emits `select` with the updated value and option. The `#option` slot receives `{ option, selected, disabled }`.
 - Options with `kind: 'icon'` use `IconButton` presentation.
 - Connected groups use one group-level button variant. Standard groups allow per-option variants.
-- Arrow keys move focus and update the selected option in single-selection mode, skipping disabled options.
+- Arrow keys move focus and skip disabled options. Space or Enter activates the focused option; in single-selection mode activation selects it.
 
 ## API
 

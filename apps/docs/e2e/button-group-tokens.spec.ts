@@ -148,6 +148,17 @@ test('group spacing and corners follow size and shape, including icon options', 
   await connected.evaluate((group) => group.style.setProperty('--yam3x-button-group-gap', '10px'))
   await expect.poll(() => connected.evaluate((group) => getComputedStyle(group).gap)).toBe('10px')
 
+  await page.getByRole('combobox', { name: 'Icon group variant' }).click()
+  await page.getByRole('option', { name: 'Standard' }).click()
+  await expect
+    .poll(() => icons.first().evaluate((button) => getComputedStyle(button).marginInlineStart))
+    .toBe('0px')
+  const standardFirst = await icons.nth(0).boundingBox()
+  const standardSecond = await icons.nth(1).boundingBox()
+  expect(standardSecond!.x - (standardFirst!.x + standardFirst!.width)).toBeCloseTo(8, 0)
+  await page.getByRole('combobox', { name: 'Icon group variant' }).click()
+  await page.getByRole('option', { name: 'Connected' }).click()
+
   await icons.first().hover()
   await page.mouse.down()
   await expect
@@ -160,4 +171,25 @@ test('group spacing and corners follow size and shape, including icon options', 
     )
     .toEqual(['20px', '16px', '16px'])
   await page.mouse.up()
+})
+
+test('standard groups preserve 48px targets and intrinsic labels in narrow hosts', async ({
+  page,
+}) => {
+  await page.goto('/components/button-group')
+  const group = page.getByRole('group', { name: 'Document actions' })
+  await group.evaluate((element) => {
+    ;(element.parentElement as HTMLElement).style.width = '240px'
+  })
+  const geometry = await group.evaluate((element) => {
+    const buttons = [...element.querySelectorAll<HTMLElement>('.yam3x-button')]
+    return {
+      widths: buttons.map((button) => button.getBoundingClientRect().width),
+      clipped: buttons.map((button) => button.scrollWidth > button.clientWidth + 1),
+      scrollable: element.scrollWidth > element.clientWidth + 1,
+    }
+  })
+  expect(geometry.widths.every((width) => width >= 48)).toBe(true)
+  expect(geometry.clipped.every((clipped) => !clipped)).toBe(true)
+  expect(geometry.scrollable).toBe(true)
 })

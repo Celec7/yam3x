@@ -60,13 +60,13 @@ function onActivate({ value }: { value: string }) {
         value="preview"
         label="Preview"
       >
-        <Button variant="text">{{ t('Preview', '预览') }}</Button>
+        <Button variant="outlined">{{ t('Preview', '预览') }}</Button>
       </ButtonGroupItem>
       <ButtonGroupItem
         value="publish"
         label="Publish"
       >
-        <Button variant="text">{{ t('Publish', '发布') }}</Button>
+        <Button variant="outlined">{{ t('Publish', '发布') }}</Button>
       </ButtonGroupItem>
     </ButtonGroup>
     <p class="yam3x-demo__status">
