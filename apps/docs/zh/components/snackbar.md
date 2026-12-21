@@ -129,7 +129,7 @@ const anchor = ref<HTMLElement | null>(null)
 
 ### 定位与锚点
 
-- `SnackbarProvider` 为其后代提供单一 host。Host 接受 `alignment="center" | "start"` 和 `bottom-offset`。
+- `SnackbarProvider` 为其后代提供单一 host。Host 接受 `alignment="center" | "start"` 和 `bottom-offset`。消息使用 Body Medium 14/20 和 0.25pt 字距；操作标签使用 Label Large。
 - 将模板 ref 指向的 `HTMLElement` 传给 `anchor`，即可让通知显示在 FAB 或其他元素上方。Host 会保留 16px 间距；`bottom-offset` 可在锚点上方增加额外间距。
 - 锚点为空、已断开或隐藏时，Host 会回退到视口底部布局。
 - Host 与已聚焦的页面控件重叠时，也会移到该控件上方。
@@ -139,7 +139,7 @@ const anchor = ref<HTMLElement | null>(null)
 
 - 通知不会夺取焦点。按 provider 的快捷键（默认 Alt+G）可聚焦当前通知的操作或关闭按钮。
 - 按 Escape 可关闭已聚焦的通知。设置 `shortcut: null` 可禁用快捷键。
-- 通知关闭后，焦点返回快捷键移动焦点前所在的控件。
+- 通知关闭后，焦点返回快捷键移动焦点前所在的控件。如果该控件已从页面移除，焦点会移到下一个逻辑上最合适的可聚焦元素（若后面没有控件，则移到前一个）。
 - 通知以 `status` 区域播报，并设置 `aria-live="polite"` 与 `aria-atomic="true"`。
 
 ## API

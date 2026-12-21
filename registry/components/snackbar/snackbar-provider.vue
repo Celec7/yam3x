@@ -60,6 +60,7 @@ let timerDeadline = 0
 let timerRemaining = 0
 let positionFrame: number | undefined
 let restoreTarget: HTMLElement | null = null
+let restoreFallback: HTMLElement | null = null
 let stopAnchorUpdates: (() => void) | undefined
 let anchorAttributeObserver: MutationObserver | undefined
 const isPaused = computed(
@@ -208,10 +209,36 @@ function watchAnchorPosition(): void {
   schedulePositionUpdate()
 }
 
+function focusablePageElements(): HTMLElement[] {
+  if (typeof document === 'undefined') return []
+  return [
+    ...document.querySelectorAll<HTMLElement>(
+      'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]',
+    ),
+  ].filter(
+    (element) =>
+      !host.value?.contains(element) &&
+      !element.closest('[hidden],[inert],[aria-hidden="true"]') &&
+      element.getClientRects().length > 0,
+  )
+}
+function setRestoreTarget(target: HTMLElement | null): void {
+  restoreTarget = target
+  restoreFallback = null
+  if (!target) return
+  const candidates = focusablePageElements()
+  const index = candidates.indexOf(target)
+  if (index < 0) return
+  restoreFallback = candidates[index + 1] ?? candidates[index - 1] ?? null
+}
 function restoreShortcutFocus(): void {
   const target = restoreTarget
+  const fallback = restoreFallback
   restoreTarget = null
+  restoreFallback = null
   if (target?.isConnected) target.focus({ preventScroll: true })
+  else if (fallback?.isConnected) fallback.focus({ preventScroll: true })
+  else focusablePageElements()[0]?.focus({ preventScroll: true })
 }
 
 function settleEntry(entry: SnackbarEntry, result: SnackbarResult, resolve = true): void {
@@ -333,7 +360,7 @@ function onShortcut(event: KeyboardEvent): void {
     document.activeElement instanceof HTMLElement &&
     !host.value?.contains(document.activeElement)
   ) {
-    restoreTarget = document.activeElement
+    setRestoreTarget(document.activeElement)
   }
   const firstAction = host.value?.querySelector<HTMLElement>(
     '[data-snackbar-action], [data-snackbar-close]',
@@ -358,7 +385,7 @@ function onPointerLeave(): void {
 }
 function onFocusIn(event: FocusEvent): void {
   if (event.relatedTarget instanceof HTMLElement && !host.value?.contains(event.relatedTarget))
-    restoreTarget = event.relatedTarget
+    setRestoreTarget(event.relatedTarget)
   focusInside.value = true
   pauseTimer()
   schedulePositionUpdate()
@@ -366,7 +393,10 @@ function onFocusIn(event: FocusEvent): void {
 function onFocusOut(): void {
   void nextTick(() => {
     focusInside.value = Boolean(host.value?.contains(document.activeElement))
-    if (!focusInside.value) restoreTarget = null
+    if (!focusInside.value) {
+      restoreTarget = null
+      restoreFallback = null
+    }
     if (!focusInside.value && !pointerInside.value) resumeTimer()
     schedulePositionUpdate()
   })

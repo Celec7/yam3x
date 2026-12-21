@@ -39,6 +39,32 @@ test('announces a persistent status without moving focus and exposes keyboard ac
   await expect(trigger).toBeFocused()
 })
 
+test('returns focus to the next logical element when the shortcut origin was removed', async ({
+  page,
+}) => {
+  const trigger = page.getByRole('button', { name: 'Plain snackbar' })
+  await trigger.click()
+  const snackbar = page.getByRole('status')
+  await expect(snackbar).toContainText('Changes saved')
+  await page.keyboard.press('Alt+g')
+  await expect(snackbar.getByRole('button', { name: 'Dismiss notification' })).toBeFocused()
+  await trigger.evaluate((element) => element.remove())
+  await page.keyboard.press('Escape')
+  await expect(snackbar).toBeHidden()
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const active = document.activeElement
+        return {
+          tag: active?.tagName ?? '',
+          body: active === document.body,
+          inSnackbar: Boolean(active?.closest('.yam3x-snackbar-host')),
+        }
+      }),
+    )
+    .toEqual({ tag: 'BUTTON', body: false, inSnackbar: false })
+})
+
 test('queues distinct messages, replaces matching keys, and resolves actions once', async ({
   page,
 }) => {
@@ -182,7 +208,10 @@ test('honors RTL, light/dark color roles, reduced motion, and forced colors', as
   await page.getByRole('button', { name: 'Snackbar with action' }).click()
   const snackbar = page.getByRole('status')
   await expect(snackbar.locator('.yam3x-snackbar__message')).toHaveCSS('font-weight', '400')
-  await expect(snackbar.locator('.yam3x-snackbar__message')).toHaveCSS('letter-spacing', '0.2px')
+  await expect(snackbar.locator('.yam3x-snackbar__message')).toHaveCSS(
+    'letter-spacing',
+    '0.333333px',
+  )
   await expect(snackbar.locator('[data-snackbar-action]')).toHaveCSS('font-weight', '500')
   await expect(snackbar).toHaveCSS('column-gap', '0px')
   await expect(snackbar.locator('[data-snackbar-action]')).toHaveCSS('min-width', '64px')

@@ -129,7 +129,7 @@ Without an anchor, pass `bottom-offset` to clear fixed navigation bars or FABs.
 
 ### Placement and anchoring
 
-- `SnackbarProvider` gives its descendants a single host. The host accepts `alignment="center" | "start"` and `bottom-offset`.
+- `SnackbarProvider` gives its descendants a single host. The message uses Body Medium 14/20 with 0.25pt tracking; action labels use Label Large. The host accepts `alignment="center" | "start"` and `bottom-offset`.
 - Pass an `HTMLElement` through a template ref to `anchor` to place the snackbar above a FAB or another element. The host keeps its 16px gap, and `bottom-offset` adds extra space above the anchor.
 - If the anchor is missing, disconnected, or hidden, the host uses its viewport-bottom position.
 - The host also moves above a focused page control when the two would overlap.
@@ -139,7 +139,7 @@ Without an anchor, pass `bottom-offset` to clear fixed navigation bars or FABs.
 
 - Notifications do not steal focus. Press the provider's shortcut, Alt+G by default, to focus the current notification's action or close button.
 - Press Escape to close a focused notification. `shortcut: null` disables the shortcut.
-- After the notification closes, focus returns to the control that was focused before the shortcut moved it.
+- After the notification closes, focus returns to the control that was focused before the shortcut moved it. If that control was removed from the page, focus moves to the next logical focusable element (or the previous one when no later control exists).
 - The notification is announced as a `status` region with `aria-live="polite"` and `aria-atomic="true"`.
 
 ## API

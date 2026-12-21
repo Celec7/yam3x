@@ -35,7 +35,7 @@
   --_yam3x-snackbar-supporting-text-font-size: var(--md-sys-typescale-body-medium-font-size);
   --_yam3x-snackbar-supporting-text-font-weight: var(--md-sys-typescale-body-medium-font-weight);
   --_yam3x-snackbar-supporting-text-line-height: var(--md-sys-typescale-body-medium-line-height);
-  --_yam3x-snackbar-supporting-text-tracking: var(--md-sys-typescale-body-medium-tracking);
+  --_yam3x-snackbar-supporting-text-tracking: 0.25pt;
   --_yam3x-snackbar-action-color: var(--md-sys-color-inverse-primary);
   --_yam3x-snackbar-action-font-family: var(--md-sys-typescale-label-large-font-family);
   --_yam3x-snackbar-action-font-size: var(--md-sys-typescale-label-large-font-size);
