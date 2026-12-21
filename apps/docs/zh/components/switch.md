@@ -181,7 +181,7 @@ const announcements = ref(false)
 
 没有公开的组件级 CSS 自定义属性。开关通过内部 token 映射共享 System 角色。
 
-轨道为 52 × 32px，关闭时带 2px 描边，完全圆角。滑块关闭时为 16px、开启时为 24px；任一状态显示图标时使用 24px，按下时扩展到 28px。未选中与选中的滑块中心分别距轨道起始边 16px 和 36px。选中轨道使用 `primary`，滑块使用 `on-primary`；未选中滑块使用 `outline`，悬停时使用 `on-surface-variant`。焦点使用 3px 的 `secondary` 指示器，偏移 2px。选中图标使用 `primary`，选中的悬停滑块使用 `primary-container`；这些映射属于项目决策。
+轨道为 52 × 32px，关闭时带 2px 描边，完全圆角。滑块关闭时为 16px、开启时为 24px；任一状态显示图标时使用 24px，按下时扩展到 28px。未选中与选中的滑块中心分别距轨道起始边 16px 和 36px。选中轨道使用 `primary`，滑块使用 `on-primary`；未选中滑块使用 `outline`，悬停、聚焦和按下时使用 `on-surface-variant`。焦点使用 3px 的 `secondary` 指示器，偏移 2px。选中图标使用 `primary`，选中的悬停、聚焦和按下滑块使用 `primary-container`；这些映射属于项目决策。
 
 ## Material 参考
 

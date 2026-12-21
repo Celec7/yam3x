@@ -289,6 +289,9 @@ onBeforeUnmount(() => {
     height var(--_yam3x-switch-motion-effects);
   transform: translate(-50%, -50%);
 }
+.yam3x-switch:dir(rtl) .yam3x-switch__thumb {
+  transform: translate(50%, -50%);
+}
 .yam3x-switch__thumb::before {
   position: absolute;
   z-index: 0;
@@ -319,7 +322,7 @@ onBeforeUnmount(() => {
 .yam3x-switch__label-content {
   display: grid;
   gap: var(--_yam3x-switch-description-gap);
-  text-align: left;
+  text-align: start;
 }
 .yam3x-switch__label {
   color: var(--_yam3x-switch-color-label);
@@ -439,6 +442,10 @@ onBeforeUnmount(() => {
   .yam3x-switch__thumb {
   background: var(--_yam3x-switch-color-handle-hover-selected);
 }
+.yam3x-switch[data-state='unchecked']:is([data-active], [data-touch-active]):not([data-disabled])
+  .yam3x-switch__thumb {
+  background: var(--_yam3x-switch-color-handle-hover-unselected);
+}
 .yam3x-switch[data-state='checked']:is([data-active], [data-touch-active]):not([data-disabled])
   .yam3x-switch__thumb::before {
   background-color: color-mix(
@@ -524,47 +531,47 @@ onBeforeUnmount(() => {
     forced-color-adjust: none;
   }
   .yam3x-switch[data-state='unchecked'] .yam3x-switch__track {
-    border-color: ButtonText;
-    background: Canvas;
+    border-color: ButtonText !important;
+    background: Canvas !important;
   }
   .yam3x-switch[data-state='checked'] .yam3x-switch__track {
     border-width: 0;
-    border-color: ButtonText;
-    background: ButtonText;
+    border-color: ButtonText !important;
+    background: ButtonText !important;
   }
   .yam3x-switch[data-state='unchecked'] .yam3x-switch__thumb {
-    background: ButtonText;
+    background: ButtonText !important;
   }
   .yam3x-switch[data-state='checked'] .yam3x-switch__thumb {
-    background: Canvas;
-    color: CanvasText;
+    background: Canvas !important;
+    color: CanvasText !important;
   }
   .yam3x-switch[data-disabled][data-state='unchecked'] .yam3x-switch__track {
-    border-color: GrayText;
-    background: Canvas;
+    border-color: GrayText !important;
+    background: Canvas !important;
   }
   .yam3x-switch[data-disabled][data-state='checked'] .yam3x-switch__track {
-    border-color: GrayText;
-    background: GrayText;
+    border-color: GrayText !important;
+    background: GrayText !important;
   }
   .yam3x-switch[data-disabled][data-state='unchecked'] .yam3x-switch__thumb {
-    background: GrayText;
+    background: GrayText !important;
   }
   .yam3x-switch[data-disabled][data-state='checked'] .yam3x-switch__thumb {
-    background: Canvas;
-    color: GrayText;
+    background: Canvas !important;
+    color: GrayText !important;
   }
   .yam3x-switch[data-focus-visible]:not([data-disabled]) .yam3x-switch__track {
-    outline-color: Highlight;
+    outline-color: Highlight !important;
   }
   .yam3x-switch__thumb::before {
     display: none;
   }
   .yam3x-switch[data-state='unchecked'] .yam3x-switch__icon {
-    color: Canvas;
+    color: Canvas !important;
   }
   .yam3x-switch[data-state='checked'] .yam3x-switch__icon {
-    color: CanvasText;
+    color: CanvasText !important;
   }
   .yam3x-switch__thumb {
     transition:
@@ -573,7 +580,7 @@ onBeforeUnmount(() => {
       height var(--_yam3x-switch-motion-effects);
   }
   .yam3x-switch[data-disabled][data-state='checked'] .yam3x-switch__icon {
-    color: GrayText;
+    color: GrayText !important;
   }
   .yam3x-switch__track {
     transition: none;

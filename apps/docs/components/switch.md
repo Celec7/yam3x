@@ -181,7 +181,7 @@ The component exposes no instance methods.
 
 No public component-specific CSS custom properties exist. The switch maps shared System roles through its own internal tokens.
 
-The track is 52 × 32px with a 2px outline when off and a fully rounded shape. The handle is 16px when off and 24px when on; showing an icon in either state uses 24px, and the pressed handle expands to 28px. The unselected and selected centers sit 16px and 36px from the leading track edge. Selected tracks use `primary` with an `on-primary` handle; the unselected handle uses `outline` and hover uses `on-surface-variant`. Focus uses a 3px `secondary` indicator with a 2px offset. Selected icons use `primary` and the selected hover handle uses `primary-container`; these mappings are project decisions.
+The track is 52 × 32px with a 2px outline when off and a fully rounded shape. The handle is 16px when off and 24px when on; showing an icon in either state uses 24px, and the pressed handle expands to 28px. The unselected and selected centers sit 16px and 36px from the leading track edge. Selected tracks use `primary` with an `on-primary` handle; the unselected handle uses `outline`, and hover, focus, and press use `on-surface-variant`. Focus uses a 3px `secondary` indicator with a 2px offset. Selected icons use `primary` and the selected hover, focus, and pressed handle uses `primary-container`; these mappings are project decisions.
 
 ## Material references
 

@@ -196,6 +196,46 @@ test('descriptions, disabled states, dark colors, RTL, forced colors, and reduce
   await notificationControl.evaluate((root) => root.parentElement?.setAttribute('dir', 'rtl'))
   await expect(notificationControl).toHaveCSS('direction', 'rtl')
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await page.waitForTimeout(150)
+  await page.mouse.move(0, 0)
+  const systemColors = await page.evaluate(() => {
+    const read = (token: string) => {
+      const probe = document.createElement('span')
+      probe.style.forcedColorAdjust = 'none'
+      probe.style.color = token
+      document.body.appendChild(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }
+    return {
+      canvas: read('Canvas'),
+      canvasText: read('CanvasText'),
+      buttonText: read('ButtonText'),
+      highlight: read('Highlight'),
+    }
+  })
+  const locationControl = control(page, 'Location services')
+  const locationInput = page.getByRole('switch', { name: 'Location services', exact: true })
+  await expect(locationInput).toHaveAttribute('aria-checked', 'false')
+  await expect(locationControl.locator('.yam3x-switch__track')).toHaveCSS(
+    'border-top-color',
+    systemColors.buttonText,
+  )
+  await expect(locationControl.locator('.yam3x-switch__track')).toHaveCSS(
+    'background-color',
+    systemColors.canvas,
+  )
+  await expect(locationControl.locator('.yam3x-switch__thumb')).toHaveCSS(
+    'background-color',
+    systemColors.buttonText,
+  )
+  await expect(locationControl.locator('.yam3x-switch__icon')).toHaveCSS(
+    'color',
+    systemColors.canvas,
+  )
+  if ((await notifications.getAttribute('aria-checked')) === 'false') await notifications.click()
+  await page.mouse.move(0, 0)
   await notifications.focus()
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Tab')
@@ -204,6 +244,22 @@ test('descriptions, disabled states, dark colors, RTL, forced colors, and reduce
   await expect(notificationControl.locator('.yam3x-switch__track')).toHaveCSS(
     'outline-style',
     'solid',
+  )
+  await expect(notificationControl.locator('.yam3x-switch__track')).toHaveCSS(
+    'background-color',
+    systemColors.buttonText,
+  )
+  await expect(notificationControl.locator('.yam3x-switch__track')).toHaveCSS(
+    'outline-color',
+    systemColors.highlight,
+  )
+  await expect(notificationControl.locator('.yam3x-switch__thumb')).toHaveCSS(
+    'background-color',
+    systemColors.canvas,
+  )
+  await expect(notificationControl.locator('.yam3x-switch__thumb')).toHaveCSS(
+    'color',
+    systemColors.canvasText,
   )
   const transition = await notificationControl
     .locator('.yam3x-switch__track')
@@ -234,4 +290,136 @@ test('selected icon and hover handle colors follow mapped System roles', async (
   // switch.color.selected-hover-handle
   await expect(thumb).toHaveCSS('background-color', 'rgb(4, 5, 6)')
   await expect(icon).toHaveCSS('color', 'rgb(1, 2, 3)')
+})
+
+test('RTL mirrors handle centers from the leading edge and aligns label text to the writing start', async ({
+  page,
+}) => {
+  await page.goto('/components/switch')
+  const root = control(page, 'Writing direction')
+  const input = page.getByRole('switch', { name: 'Writing direction', exact: true })
+  const thumb = root.locator('.yam3x-switch__thumb')
+  const labelContent = root.locator('.yam3x-switch__label-content')
+  const metrics = () =>
+    thumb.evaluate((element) => {
+      const track = element.parentElement!.getBoundingClientRect()
+      const handle = element.getBoundingClientRect()
+      const center = handle.left + handle.width / 2
+      return {
+        leftGap: Math.round(center - track.left),
+        rightGap: Math.round(track.right - center),
+        width: Math.round(handle.width),
+        inside: handle.left >= track.left - 0.5 && handle.right <= track.right + 0.5,
+      }
+    })
+
+  await expect(input).toHaveAttribute('aria-checked', 'true')
+  await expect.poll(metrics).toMatchObject({ leftGap: 36, width: 24, inside: true })
+
+  await page.getByRole('button', { name: 'Toggle direction' }).click()
+  await expect(root).toHaveCSS('direction', 'rtl')
+  await expect.poll(metrics).toMatchObject({ rightGap: 36, width: 24, inside: true })
+
+  await root.click()
+  await expect(input).toHaveAttribute('aria-checked', 'false')
+  await expect.poll(metrics).toMatchObject({ rightGap: 16, width: 24, inside: true })
+  await expect(labelContent).toHaveCSS('text-align', 'start')
+
+  const notifications = control(page, 'Notifications')
+  const notificationsInput = page.getByRole('switch', { name: 'Notifications', exact: true })
+  const notificationsThumb = notifications.locator('.yam3x-switch__thumb')
+  await notifications.evaluate((element) => element.parentElement?.setAttribute('dir', 'rtl'))
+  await expect(notifications).toHaveCSS('direction', 'rtl')
+  await expect(notificationsInput).toHaveAttribute('aria-checked', 'true')
+  await expect
+    .poll(() =>
+      notificationsThumb.evaluate((element) => {
+        const track = element.parentElement!.getBoundingClientRect()
+        const handle = element.getBoundingClientRect()
+        const center = handle.left + handle.width / 2
+        return {
+          rightGap: Math.round(track.right - center),
+          width: Math.round(handle.width),
+          inside: handle.left >= track.left - 0.5 && handle.right <= track.right + 0.5,
+        }
+      }),
+    )
+    .toMatchObject({ rightGap: 36, width: 24, inside: true })
+  await notifications.click()
+  await expect(notificationsInput).toHaveAttribute('aria-checked', 'false')
+  await expect
+    .poll(() =>
+      notificationsThumb.evaluate((element) => {
+        const track = element.parentElement!.getBoundingClientRect()
+        const handle = element.getBoundingClientRect()
+        const center = handle.left + handle.width / 2
+        return {
+          rightGap: Math.round(track.right - center),
+          width: Math.round(handle.width),
+          inside: handle.left >= track.left - 0.5 && handle.right <= track.right + 0.5,
+        }
+      }),
+    )
+    .toMatchObject({ rightGap: 16, width: 16, inside: true })
+})
+
+test.describe('touch feedback', () => {
+  test.use({ hasTouch: true })
+
+  test('touch-pressed switches expand to 28px and use pressed handle colors', async ({ page }) => {
+    await page.goto('/components/switch')
+    const client = await page.context().newCDPSession(page)
+    const root = control(page, 'Location services')
+    const input = page.getByRole('switch', { name: 'Location services', exact: true })
+    const track = root.locator('.yam3x-switch__track')
+    const thumb = root.locator('.yam3x-switch__thumb')
+    await root.evaluate((element) => {
+      const style = (element as HTMLElement).style
+      style.setProperty('--md-sys-color-on-surface-variant', 'rgb(8, 9, 10)')
+      style.setProperty('--md-sys-color-primary-container', 'rgb(11, 12, 13)')
+    })
+
+    await track.scrollIntoViewIfNeeded()
+    const box = await track.boundingBox()
+    expect(box).not.toBeNull()
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box!.x + box!.width / 2, y: box!.y + box!.height / 2, id: 1 }],
+    })
+    await expect(root).toHaveAttribute('data-touch-active', '')
+    await expect(thumb).toHaveCSS('width', '28px')
+    await expect(thumb).toHaveCSS('height', '28px')
+    await expect(thumb).toHaveCSS('background-color', 'rgb(8, 9, 10)')
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(input).toHaveAttribute('aria-checked', 'true')
+
+    const notifications = control(page, 'Notifications')
+    const notificationsInput = page.getByRole('switch', { name: 'Notifications', exact: true })
+    const notificationsTrack = notifications.locator('.yam3x-switch__track')
+    const notificationsThumb = notifications.locator('.yam3x-switch__thumb')
+    await notifications.evaluate((element) => {
+      ;(element as HTMLElement).style.setProperty(
+        '--md-sys-color-primary-container',
+        'rgb(11, 12, 13)',
+      )
+    })
+    await expect(notificationsInput).toHaveAttribute('aria-checked', 'true')
+    await notificationsTrack.scrollIntoViewIfNeeded()
+    const notificationsBox = await notificationsTrack.boundingBox()
+    expect(notificationsBox).not.toBeNull()
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        {
+          x: notificationsBox!.x + notificationsBox!.width / 2,
+          y: notificationsBox!.y + notificationsBox!.height / 2,
+          id: 2,
+        },
+      ],
+    })
+    await expect(notifications).toHaveAttribute('data-touch-active', '')
+    await expect(notificationsThumb).toHaveCSS('width', '28px')
+    await expect(notificationsThumb).toHaveCSS('background-color', 'rgb(11, 12, 13)')
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  })
 })
