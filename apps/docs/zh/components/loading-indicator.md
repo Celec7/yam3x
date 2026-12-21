@@ -7,7 +7,7 @@ import LoadingIndicatorSizesExample from '../../components/demos/LoadingIndicato
 
 Loading indicator 表示操作仍在进行，但无法确定完成进度。可用于等待状态，并尽可能保留周围内容的可用性。
 
-Loading indicator 是 Material 3 Expressive 组件。项目渲染一个不确定的 `progressbar`，使用 Expressive 形状变形动画；通过 CLI 复制的源码提供与其他组件相同的公开样式接口。它适合预计较短的等待；当任务能够报告数值时，应改用[进度指示器](/zh/components/progress-indicator)。
+Loading indicator 是 Material 3 Expressive 组件。项目渲染一个不确定的 `progressbar`，使用 Expressive 形状变形动画；通过 CLI 复制的源码提供与其他组件相同的公开样式接口。它适合预计较短的等待（不足 200ms 的等待不要显示；约 200ms–5s 是常见范围）；当任务能够报告数值或预计超过 5s 时，应改用[进度指示器](/zh/components/progress-indicator)。
 
 ## 示例
 
@@ -98,7 +98,7 @@ const loading = ref(true)
 
 默认占位为 `48px` 正方形，活动形状约为 `38px`。Material 建议整体尺寸在 24 到 240 dp 之间，默认 48 dp。更大尺寸需要周围空间足以支撑。CSS 接口不会把值限制在该范围内。
 
-将指示器放在它所描述的区域中，并在操作不阻塞时保留受影响内容。用于下拉刷新时，还应提供不依赖手势的刷新操作。
+将指示器放在它所描述的区域中，居中于相关空白或控件内部，并在操作不阻塞时保留受影响内容。仅在空间充足的大窗口中放大尺寸。下拉刷新属于 Compose/平台模式，本组件不实现 Web 下拉手势；使用该模式的 Web 功能还必须提供不依赖手势的刷新操作。
 
 ### 组件选择
 

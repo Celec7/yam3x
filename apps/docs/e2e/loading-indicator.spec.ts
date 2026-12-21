@@ -194,3 +194,19 @@ test('forced colors retain an active shape and contained boundary', async ({ pag
   }))
   expect(colors.active).not.toBe(colors.container)
 })
+
+test('contained loading indicator uses CanvasText in forced colors', async ({ page }) => {
+  await page.goto('/components/loading-indicator')
+  await page.emulateMedia({ forcedColors: 'active' })
+  const contained = page.locator('.yam3x-loading-indicator--contained')
+  const active = contained.locator('.yam3x-loading-indicator__active')
+  const expected = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'CanvasText'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(active).toHaveCSS('background-color', expected)
+})

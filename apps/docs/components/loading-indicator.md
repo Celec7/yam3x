@@ -7,7 +7,7 @@ import LoadingIndicatorSizesExample from './demos/LoadingIndicatorSizesExample.v
 
 Loading indicators communicate that an operation is still underway when its completion progress is not known. Use them for waiting states and keep surrounding content available when possible.
 
-Loading indicator is a Material 3 Expressive component. The project renders one indeterminate `progressbar` with the Expressive shape-morph animation; the CLI copy adds the same public style hooks used by the other components. Use it for waits expected to stay short, and switch to a [progress indicator](/components/progress-indicator) when the work can report a value.
+Loading indicator is a Material 3 Expressive component. The project renders one indeterminate `progressbar` with the Expressive shape-morph animation; the CLI copy adds the same public style hooks used by the other components. Use it for waits expected to stay short (avoid showing it for waits under 200ms; around 200ms–5s is the common range), and switch to a [progress indicator](/components/progress-indicator) when the work can report a value or is expected to exceed 5s.
 
 ## Examples
 
@@ -98,7 +98,7 @@ The active shape morphs through seven Material Shape Library forms while the out
 
 The default footprint is `48px` square and the active shape is about `38px`. Material recommends an overall size between 24 and 240 dp, with 48 dp as the default. Larger sizes need surrounding space that justifies them. The CSS hooks do not clamp values to that range.
 
-Keep the indicator in the region it describes, and keep affected content available when the operation is not blocking. For pull-to-refresh, also provide a refresh action that does not require a gesture.
+Keep the indicator in the region it describes, centered in relevant empty space or inside the control it describes, and keep affected content available when the operation is not blocking. Use larger sizes only in large windows with enough space. Pull-to-refresh is a Compose/platform pattern, not a Web gesture in this component; a Web feature that uses it must also provide a non-gesture refresh action.
 
 ### Choosing the component
 

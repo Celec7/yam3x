@@ -157,7 +157,8 @@ const shapeStyles = {
     background: Canvas;
     outline: 1px solid GrayText;
   }
-  .yam3x-loading-indicator__active {
+  .yam3x-loading-indicator__active,
+  .yam3x-loading-indicator--contained .yam3x-loading-indicator__active {
     forced-color-adjust: none;
     background: CanvasText;
   }
