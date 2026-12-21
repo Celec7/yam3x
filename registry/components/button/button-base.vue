@@ -155,11 +155,7 @@ function onClick(event: MouseEvent) {
     var(--md-sys-color-on-surface) 38%,
     transparent
   );
-  --_yam3x-button-disabled-outline-color: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) 12%,
-    transparent
-  );
+  --_yam3x-button-disabled-outline-color: var(--md-sys-color-outline-variant);
   --_yam3x-button-effects-motion: var(--md-sys-motion-spring-fast-effects);
   --_yam3x-button-shape-motion: var(--md-sys-motion-spring-shape-morph);
   --yam3x-state-layer-color: var(--_yam3x-button-state-layer-color);
@@ -302,7 +298,8 @@ function onClick(event: MouseEvent) {
 }
 .yam3x-button--filled:is(:disabled, [aria-disabled='true']),
 .yam3x-button--filled-tonal:is(:disabled, [aria-disabled='true']),
-.yam3x-button--elevated:is(:disabled, [aria-disabled='true']) {
+.yam3x-button--elevated:is(:disabled, [aria-disabled='true']),
+.yam3x-button--text:is(:disabled, [aria-disabled='true']) {
   --_yam3x-button-outline-color: transparent;
   --_yam3x-button-container-color: var(--_yam3x-button-disabled-container-color);
 }
@@ -314,8 +311,12 @@ function onClick(event: MouseEvent) {
   --_yam3x-button-outline-color: var(--_yam3x-button-disabled-outline-color);
   --_yam3x-button-container-color: transparent;
 }
-.yam3x-button--text:is(:disabled, [aria-disabled='true']) {
-  --_yam3x-button-container-color: transparent;
+.yam3x-button--outlined:is([aria-pressed='true'], [aria-checked='true']):is(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  --_yam3x-button-container-color: var(--_yam3x-button-disabled-container-color);
+  --_yam3x-button-outline-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

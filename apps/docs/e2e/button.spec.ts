@@ -186,8 +186,7 @@ test('disabled button colors follow Material on-surface opacity roles in both th
       probe.style.backgroundColor =
         'color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent)'
       probe.style.color = 'color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent)'
-      probe.style.borderColor =
-        'color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)'
+      probe.style.borderColor = 'var(--md-sys-color-outline-variant)'
       document.body.append(probe)
       const style = getComputedStyle(probe)
       const values = {
@@ -208,7 +207,8 @@ test('disabled button colors follow Material on-surface opacity roles in both th
       if (
         variant?.includes('filled') ||
         variant?.includes('tonal') ||
-        variant?.includes('elevated')
+        variant?.includes('elevated') ||
+        variant?.includes('text')
       ) {
         await expect(button).toHaveCSS('background-color', expected.container)
       } else {
@@ -357,4 +357,50 @@ test('button focus stays visible in forced colors and disabled controls remain i
   const disabled = page.getByRole('button', { name: 'Submitting', exact: true })
   await expect(disabled).toHaveAttribute('aria-disabled', 'true')
   await expect(disabled).toHaveCSS('box-shadow', 'none')
+})
+
+test('button native submit/reset and toggle click cancellation preserve behavior', async ({
+  page,
+}) => {
+  await page.goto('/components/button')
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>(
+      'button.yam3x-button:not(:disabled):not([aria-disabled="true"])',
+    )!
+    const form = document.createElement('form')
+    form.id = 'native-button-form'
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      form.dataset.submitted = 'true'
+    })
+    form.addEventListener('reset', () => {
+      form.dataset.reset = 'true'
+    })
+    button.setAttribute('type', 'submit')
+    form.append(button)
+    document.body.append(form)
+  })
+  await page
+    .locator('#native-button-form button')
+    .evaluate((element) => (element as HTMLButtonElement).click())
+  await expect(page.locator('#native-button-form')).toHaveAttribute('data-submitted', 'true')
+  await page.locator('#native-button-form button').evaluate((element) => {
+    element.setAttribute('type', 'reset')
+  })
+  await page
+    .locator('#native-button-form button')
+    .evaluate((element) => (element as HTMLButtonElement).click())
+  await expect(page.locator('#native-button-form')).toHaveAttribute('data-reset', 'true')
+
+  const favorite = page.getByRole('button', { name: 'Favorite', exact: true })
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false')
+  await favorite.evaluate((element) => {
+    element.addEventListener('click', (event) => event.preventDefault(), {
+      once: true,
+      capture: true,
+    })
+  })
+  await favorite.click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false')
+  await expect(favorite.locator('.yam3x-button__label')).toHaveText('Favorite')
 })

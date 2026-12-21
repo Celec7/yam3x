@@ -164,7 +164,7 @@ A button without `href` participates in native form submission with the configur
 ### Labels and icons
 
 - The visible label supplies the accessible name. Keep it concise and on one line; icon-only content is not supported because the icon slots are decorative.
-- The optional leading icon sits before the label in LTR and after it in RTL. `#trailing-icon` is a project extension that always follows the label.
+- The optional leading icon sits before the label in LTR and after it in RTL. `#trailing-icon` is a project extension that follows the label in logical reading order (after in LTR, before in RTL). Avoid using both leading and trailing icons together, per Material's two-icon restriction.
 - Both components have no built-in loading state. While work is pending, disable the trigger or change its label instead of adding a spinner-only state.
 
 ## API
