@@ -100,7 +100,7 @@ test('four current variants keep their geometry, headline hierarchy, and Search 
   await expect(bar).toHaveCSS('border-radius', '0px')
   await expect(page.getByTestId('app-bar').locator('.yam3x-app-bar__flexible')).toHaveCSS(
     'min-height',
-    '176px',
+    '152px',
   )
   await expect(page.getByTestId('app-bar').locator('.yam3x-app-bar__title')).toHaveCSS(
     'font-size',
@@ -137,6 +137,11 @@ test('Search label maintains at least 3:1 contrast in light and dark themes', as
     })
 
   expect(await contrast()).toBeGreaterThanOrEqual(3)
+  await expect(search).toHaveCSS('letter-spacing', '0.666667px')
+  await search.focus()
+  const container = page.getByTestId('app-bar').locator('.yam3x-app-bar__search-container')
+  await expect(container).toHaveCSS('outline-width', '3px')
+  await expect(container).toHaveCSS('outline-offset', '2px')
   await page.locator('html').evaluate((element) => element.classList.add('dark'))
   expect(await contrast()).toBeGreaterThanOrEqual(3)
 })
@@ -329,12 +334,12 @@ test('flexible variants collapse after the selected scroll target moves and expa
   await page.getByRole('checkbox', { name: 'Show subtitle' }).uncheck()
   await expect(page.getByTestId('app-bar').locator('.yam3x-app-bar__flexible')).toHaveCSS(
     'min-height',
-    '152px',
+    '120px',
   )
   await page.getByRole('checkbox', { name: 'Show subtitle' }).check()
   await expect(page.getByTestId('app-bar').locator('.yam3x-app-bar__flexible')).toHaveCSS(
     'min-height',
-    '176px',
+    '152px',
   )
   const largeTitle = page.getByTestId('app-bar').locator('.yam3x-app-bar__title')
   await page.getByRole('slider', { name: 'Available app bar width' }).press('Home')
@@ -347,7 +352,7 @@ test('flexible variants collapse after the selected scroll target moves and expa
   expect(twoLineTitleHeight).toBeGreaterThan(44)
   expect(
     (await page.getByTestId('app-bar').locator('.yam3x-app-bar__flexible').boundingBox())!.height,
-  ).toBeGreaterThan(176)
+  ).toBeGreaterThan(152)
 })
 
 test('scroll behavior presets pin, hide and reveal, or collapse flexible variants', async ({

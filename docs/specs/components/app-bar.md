@@ -10,9 +10,11 @@ App bars provide page context, navigation, and essential actions. This guide ado
 
 - `app-bar.variants.geometry`: Use Search when search is a primary entry point, Small for a dense layout, Medium flexible for a larger headline, and Large flexible for greater headline emphasis. Each variant's anatomy and measurements come from [App bars specifications](https://m3.material.io/components/app-bars/specs).
 - Keep the app bar at the top of the window, full width, and square-edged. Small is 64 dp high. Search uses a 64 dp row with a 56 dp search container; flexible variants grow to fit visible content.
-- Show the page, section, or product headline. A leading control is for product navigation, commonly Back or opening expanded navigation. Show one or two essential trailing actions, with the more-used action first. Move larger action sets to a Toolbar. At smaller widths, collapse trailing actions into overflow. See [App bars guidelines](https://m3.material.io/components/app-bars/guidelines).
+- Show the page, section, or product headline. A leading control is for product navigation, commonly Back or opening expanded navigation. Show one or two essential trailing actions, with the more-used action first. Move larger action sets to a Toolbar. At smaller widths, the consuming page owns collapsing trailing actions into an overflow menu; the component exposes trailing slots but does not implement automatic overflow. See [App bars guidelines](https://m3.material.io/components/app-bars/guidelines).
 - `app-bar.flexible.headlines`: Medium flexible and Large flexible support up to two headline lines. Small headlines stay on one line without truncation.
-- Use Body Large for Search, Title Large for Small, Headline Medium for Medium flexible, and Display Small for Large flexible. See [App bars specifications](https://m3.material.io/components/app-bars/specs).
+- Use Body Large for Search, Title Large for Small, Headline Medium for Medium flexible, and Display Small for Large flexible. See [App bars specifications](https://m3.material.io/components/app-bars/specs). Large flexible uses the current 120dp height (152dp with a subtitle); medium flexible uses 112dp (136dp with subtitle). Search label uses Body Large 16/24 weight 400 with 0.5pt tracking and a 3dp secondary focus outline offset 2dp.
+- Subtitles use Label Medium for Small (12/16/500, 0.5px tracking), Label Large for Medium (14/20/500, 0.1px), and Title Medium for Large (16/24/500, 0 tracking).
+- The `logo` slot replaces the title position in Small; in flexible variants it appears above the title. A Small logo may coexist with a subtitle; the official Guidelines and Specs wording differ on whether a logo replaces all text, so the project keeps the subtitle when provided.
 
 ### Search and scroll behavior
 
@@ -32,3 +34,5 @@ App bars provide page context, navigation, and essential actions. This guide ado
 - Flexible variants collapse on scroll by default; Search and Small remain pinned. The collapsed state may enter immediately or after the content leaves its original position. A scroll target must contain the app bar so sticky positioning and scroll tracking share a container.
 - Search's responsive width follows the official 312 dp and half-width thresholds.
 - Keep the flexible headline sizes at their specified scales.
+- Automatic trailing-action overflow is a consuming-page responsibility; use a Menu/Toolbar composition when actions must collapse at narrow widths.
+- Custom `alignment`, `search-leading`, `search-trailing`, logo, and subtitle composition are project Web API extensions documented in the public API; `search-leading` is decorative and must not contain focusable controls.

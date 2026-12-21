@@ -136,7 +136,10 @@ function bindScrollTarget(): void {
 watch([() => props.scrollTarget, scrollBehavior], bindScrollTarget, { flush: 'post' })
 onMounted(bindScrollTarget)
 onMounted(syncSubtitlePresence)
-onUpdated(syncSubtitlePresence)
+onUpdated(() => {
+  syncSubtitlePresence()
+  if (resolveScrollTarget() !== scrollTargetElement) bindScrollTarget()
+})
 onBeforeUnmount(() => scrollTargetElement?.removeEventListener('scroll', readScrollState))
 
 defineExpose({
@@ -319,8 +322,8 @@ defineExpose({
   --_yam3x-app-bar-medium-subtitle-text-font-weight: 500;
   --_yam3x-app-bar-medium-subtitle-text-line-height: 20px;
   --_yam3x-app-bar-medium-subtitle-text-tracking: 0.1px;
-  --_yam3x-app-bar-large-container-height: 152px;
-  --_yam3x-app-bar-large-container-height-with-subtitle: 176px;
+  --_yam3x-app-bar-large-container-height: 120px;
+  --_yam3x-app-bar-large-container-height-with-subtitle: 152px;
   --_yam3x-app-bar-large-heading-padding-left: calc(
     16px * var(--_yam3x-app-bar-density-spacing-scale)
   );
@@ -345,6 +348,7 @@ defineExpose({
   --_yam3x-app-bar-search-control-height: 56px;
   --_yam3x-app-bar-search-label-font-size: 16px;
   --_yam3x-app-bar-search-label-line-height: 24px;
+  --_yam3x-app-bar-search-label-tracking: 0.5pt;
   --_yam3x-app-bar-search-icon-size: 24px;
   --_yam3x-app-bar-search-icon-label-space: calc(8px * var(--_yam3x-app-bar-density-spacing-scale));
   --_yam3x-app-bar-search-action-space: calc(8px * var(--_yam3x-app-bar-density-spacing-scale));
@@ -690,6 +694,7 @@ defineExpose({
   line-height: calc(
     var(--_yam3x-app-bar-search-label-line-height) * var(--_yam3x-app-bar-line-height-scale)
   );
+  letter-spacing: var(--_yam3x-app-bar-search-label-tracking);
   text-align: start;
   cursor: pointer;
   --yam3x-state-layer-color: currentColor;
@@ -703,8 +708,11 @@ defineExpose({
   font-size: var(--_yam3x-app-bar-search-icon-size);
 }
 .yam3x-app-bar__search-trigger:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+  outline: none;
+}
+.yam3x-app-bar__search-container:has(.yam3x-app-bar__search-trigger:focus-visible) {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
 }
 .yam3x-app-bar__search-label {
   min-width: 0;

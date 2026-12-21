@@ -128,7 +128,7 @@ const items: MenuItem[] = [
 - `exit-until-collapsed` collapses a Medium or Large flexible bar to the 64 px Small height after scrolling starts and restores it when the target returns to the top.
 - Search and Small default to `pinned`; flexible bars default to `exit-until-collapsed`.
 - The bar belongs at the top of a full-width page shell. It does not provide a bottom placement; use a docked [Toolbar](/components/toolbar) for bottom actions.
-- A subtitle keeps its space only while the slot has content. Removing the subtitle shortens the flexible bar instead of leaving an empty line.
+- A subtitle keeps its space only while the slot has content. Removing the subtitle shortens the flexible bar instead of leaving an empty line. Large flexible is 120px tall (152px with subtitle); medium flexible is 112px (136px with subtitle).
 
 ### Search
 

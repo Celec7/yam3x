@@ -39,7 +39,7 @@ Small 应用栏保持单行标题，并将页面操作放在逻辑末尾。此�
 
 Search 渲染的是按钮，不是文本框。激活后发出 `search` 事件，由页面打开 Search View。按钮保持 56 px 最小高度，并按前置与后置插槽之间的空间调整自身：紧凑布局中占满剩余宽度，中等布局中保持 312 px，宽布局中最多扩展到可用宽度的一半。
 
-交互控件应放在 `search-trailing` 或 `trailing`。`search-leading` 位于按钮内部，属于装饰内容；在其中放置可聚焦控件会形成嵌套交互内容。
+交互控件应放在 `search-trailing` 或 `trailing`。`search-leading` 位于按钮内部，属于装饰内容；在其中放置可聚焦控件会形成嵌套交互内容。尾部操作不会在窄宽度自动折叠；由页面负责使用 Menu/Toolbar 组合实现溢出。
 
 ## 在应用中导入
 
@@ -128,7 +128,7 @@ const items: MenuItem[] = [
 - `exit-until-collapsed` 在滚动开始后将 Medium 或 Large flexible 收起为 64 px 的 Small 高度，并在目标回到顶部时恢复。
 - Search 与 Small 默认 `pinned`；flexible 默认 `exit-until-collapsed`。
 - 应用栏位于全宽页面外壳的顶部，不提供底部放置；底部操作请使用 docked [Toolbar](/zh/components/toolbar)。
-- 副标题只在插槽有内容时保留空间。移除副标题会缩短 flexible 应用栏，而不会留下空行。
+- 副标题只在插槽有内容时保留空间。移除副标题会缩短 flexible 应用栏，而不会留下空行。Large flexible 高 120px（带副标题 152px）；medium flexible 高 112px（带副标题 136px）。
 
 ### Search
 
