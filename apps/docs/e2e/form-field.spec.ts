@@ -20,6 +20,13 @@ test('FormField associates and sizes its slotted native input', async ({ page })
   await expect(amountInput).toHaveAttribute('aria-describedby', /yam3x-form-field-hint/)
   await expect(field.locator('.yam3x-form-field__hint')).toBeVisible()
   await expect(field.locator('.yam3x-form-field__container')).toHaveCSS('height', '56px')
+  const basicField = page.locator('[data-testid="form-field-basic"] .yam3x-form-field')
+  await expect(basicField).toHaveClass(/yam3x-form-field--filled/)
+  await expect(basicField.locator('.yam3x-form-field__container')).toHaveCSS(
+    'border-top-left-radius',
+    '16px',
+  )
+  await expect(basicField.locator('.yam3x-form-field__container')).toHaveCSS('padding-left', '16px')
   const prefix = field.locator('.yam3x-form-field__prefix')
   const assertLabelClearsPrefix = async () => {
     const [prefixBox, labelBox] = await Promise.all([prefix.boundingBox(), label.boundingBox()])
@@ -126,7 +133,7 @@ test('filled FormField centers its label and icons and keeps the 56px container 
   })
   expect(empty.height).toBe(56)
   expect(Math.abs(empty.labelCenter - empty.center)).toBeLessThan(1)
-  expect(empty.prefixStart).toBe(12)
+  expect(empty.prefixStart).toBe(16)
 
   await input.fill('person@example.com')
   await expect(field).toHaveClass(/yam3x-form-field--floating/)
@@ -167,13 +174,13 @@ test('filled FormField centers its label and icons and keeps the 56px container 
   expect(populated.inputTop - populated.labelBottom).toBeGreaterThanOrEqual(-0.5)
   expect(populated.fieldBottom - populated.inputBottom).toBe(8)
   expect(populated.labelStart).toBe(populated.inputStart)
-  expect(populated.suffixEnd).toBe(12)
+  expect(populated.suffixEnd).toBe(16)
 
   const beforeFocus = await input.boundingBox()
   await input.focus()
   const afterFocus = await input.boundingBox()
   expect(afterFocus!.x).toBe(beforeFocus!.x)
-  await expect(container).toHaveCSS('border-bottom-width', '3px')
+  await expect(container).toHaveCSS('border-bottom-width', '0px')
 })
 
 test('FormField variants, wrapping, RTL, focus, and reduced motion work on desktop', async ({
@@ -194,21 +201,28 @@ test('FormField variants, wrapping, RTL, focus, and reduced motion work on deskt
       .getBoundingClientRect()
     return {
       height: label.height,
+      topOffset: label.top - outline.top,
       centerOffset: (label.top + label.bottom - 2 * outline.top) / 2,
     }
   })
   expect(Math.abs(floatingLabel.height - 16)).toBeLessThan(1)
-  expect(Math.abs(floatingLabel.centerOffset)).toBeLessThan(1)
+  expect(floatingLabel.topOffset).toBeGreaterThanOrEqual(7.5)
+  expect(floatingLabel.topOffset).toBeLessThanOrEqual(8.5)
+  expect(floatingLabel.centerOffset).toBeGreaterThanOrEqual(15.5)
+  await expect(field.locator('.yam3x-form-field__outline')).toHaveCSS(
+    'border-top-left-radius',
+    '16px',
+  )
   await selectM3Option(page, page.getByLabel('Appearance'), 'filled')
   await expect(field).toHaveClass(/yam3x-form-field--filled/)
   await expect(field.locator('.yam3x-form-field__container')).toHaveCSS(
     'border-bottom-width',
-    '1px',
+    '0px',
   )
   await page.locator('.form-field-demo').evaluate((element) => {
     element.setAttribute('dir', 'rtl')
   })
-  await expect(field.locator('.yam3x-form-field__label')).toHaveCSS('inset-inline-start', '52px')
+  await expect(field.locator('.yam3x-form-field__label')).toHaveCSS('inset-inline-start', '56px')
   const [prefixBox, labelBox] = await Promise.all([
     field.locator('.yam3x-form-field__prefix').boundingBox(),
     field.locator('.yam3x-form-field__label').boundingBox(),
@@ -364,7 +378,7 @@ test('FormField uses the specified focus geometry, hover label, and error hover 
     .poll(() => container.evaluate((element) => getComputedStyle(element, '::before').opacity))
     .toBe('0.08')
   await input.focus()
-  await expect(container).toHaveCSS('border-bottom-width', '3px')
+  await expect(container).toHaveCSS('border-bottom-width', '0px')
 })
 
 test('FormField text and outline keep Material color contrast in light and dark themes', async ({

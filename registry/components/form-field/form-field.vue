@@ -22,7 +22,7 @@ const props = withDefaults(
     counterLabel?: string
   }>(),
   {
-    variant: 'outlined',
+    variant: 'filled',
     hideRequiredMarker: false,
     hideSubscript: 'never',
     floatLabel: 'auto',
@@ -147,7 +147,7 @@ function syncLabelInset() {
   if (!root.value) return
   const prefix = root.value.querySelector<HTMLElement>('.yam3x-form-field__prefix')
   const prefixText = root.value.querySelector<HTMLElement>('.yam3x-form-field__prefix-text')
-  const leadingInset = prefix || prefixText ? 12 : 16
+  const leadingInset = 16
   const prefixWidth =
     prefix?.getBoundingClientRect().width ?? prefixText?.getBoundingClientRect().width ?? 0
   const gap = prefix ? 16 : prefixText ? 8 : 0
@@ -518,7 +518,7 @@ onBeforeUnmount(() => {
   --_yam3x-form-field-notch-start: 0px;
   --_yam3x-form-field-notch-end: 0px;
   --_yam3x-form-field-icon-size: 24px;
-  --_yam3x-form-field-subscript-line-height: var(--md-sys-typescale-body-small-line-height, 16px);
+  --_yam3x-form-field-subscript-line-height: 12px;
   --_yam3x-form-field-subscript-color: var(--md-sys-color-on-surface-variant);
   --_yam3x-form-field-subscript-font-size: var(--md-sys-typescale-body-small-size, 12px);
   --_yam3x-form-field-subscript-font-weight: var(--md-sys-typescale-body-small-weight, 400);
@@ -533,11 +533,11 @@ onBeforeUnmount(() => {
   );
   --_yam3x-form-field-container-shape: var(
     --yam3x-form-field-container-shape,
-    var(--md-sys-shape-corner-extra-small, 4px)
+    var(--md-sys-shape-corner-large, 16px)
   );
   --_yam3x-form-field-container-color: var(
     --yam3x-form-field-container-color,
-    var(--md-sys-color-surface-container-highest)
+    var(--md-sys-color-surface-container)
   );
   --_yam3x-form-field-focused-outline-color: var(
     --yam3x-form-field-focused-outline-color,
@@ -545,7 +545,7 @@ onBeforeUnmount(() => {
   );
   --_yam3x-form-field-focused-color: var(
     --yam3x-form-field-focused-color,
-    var(--md-sys-color-primary)
+    var(--md-sys-color-on-surface-variant)
   );
   --_yam3x-form-field-invalid-color: var(
     --yam3x-form-field-invalid-color,
@@ -663,9 +663,9 @@ onBeforeUnmount(() => {
   color: transparent;
 }
 .yam3x-form-field__label--floating {
-  top: 3px;
+  top: 8px;
   line-height: calc(16px / 0.75);
-  transform: translateY(-50%) scale(var(--_yam3x-form-field-label-scale));
+  transform: scale(var(--_yam3x-form-field-label-scale));
 }
 .yam3x-form-field:dir(rtl) .yam3x-form-field__label {
   transform-origin: top right;
@@ -708,7 +708,7 @@ onBeforeUnmount(() => {
   display: flex;
   box-sizing: border-box;
   min-height: var(--_yam3x-form-field-subscript-line-height);
-  margin: calc(4px * var(--_yam3x-form-field-density-spacing-scale, 1))
+  margin: calc(2px * var(--_yam3x-form-field-density-spacing-scale, 1))
     calc(16px * var(--_yam3x-form-field-density-spacing-scale, 1)) 0;
   color: var(--_yam3x-form-field-subscript-color);
   font-size: var(--_yam3x-form-field-subscript-font-size);
@@ -769,38 +769,18 @@ onBeforeUnmount(() => {
   border-color: var(--_yam3x-form-field-outline-color);
   border-radius: var(--_yam3x-form-field-container-shape);
   pointer-events: none;
-  clip-path: polygon(
-    0 0,
-    var(--_yam3x-form-field-notch-start) 0,
-    var(--_yam3x-form-field-notch-start) var(--_yam3x-form-field-outline-width),
-    var(--_yam3x-form-field-notch-end) var(--_yam3x-form-field-outline-width),
-    var(--_yam3x-form-field-notch-end) 0,
-    100% 0,
-    100% 100%,
-    0 100%
-  );
   transition: border-color var(--_yam3x-form-field-motion-effects);
 }
 .yam3x-form-field--filled .yam3x-form-field__container {
   align-items: center;
   padding-block: calc(6px * var(--_yam3x-form-field-density-spacing-scale, 1));
   border: 0;
-  border-bottom: 1px solid var(--_yam3x-form-field-filled-indicator-color);
-  border-start-start-radius: var(--_yam3x-form-field-container-shape);
-  border-start-end-radius: var(--_yam3x-form-field-container-shape);
+  border-radius: var(--_yam3x-form-field-container-shape);
   background: var(--_yam3x-form-field-container-color);
 }
 .yam3x-form-field--filled .yam3x-form-field__control {
   align-self: flex-end;
-  margin-block-end: calc(-1px * var(--_yam3x-form-field-density-spacing-scale, 1));
-}
-.yam3x-form-field--filled .yam3x-form-field__label {
-  top: 50%;
-  transform: translateY(-50%);
-}
-.yam3x-form-field--filled .yam3x-form-field__label--floating {
-  top: 8px;
-  transform: scale(var(--_yam3x-form-field-label-scale));
+  margin-block-end: calc(2px * var(--_yam3x-form-field-density-spacing-scale, 1));
 }
 .yam3x-form-field--focused .yam3x-form-field__label {
   color: var(--_yam3x-form-field-focused-color);
@@ -808,10 +788,6 @@ onBeforeUnmount(() => {
 .yam3x-form-field--focused.yam3x-form-field--outlined .yam3x-form-field__outline {
   --_yam3x-form-field-outline-width: 3px;
   border-color: var(--_yam3x-form-field-focused-outline-color);
-}
-.yam3x-form-field--focused.yam3x-form-field--filled .yam3x-form-field__container {
-  border-bottom-color: var(--_yam3x-form-field-focused-outline-color);
-  border-bottom-width: 3px;
 }
 .yam3x-form-field--invalid .yam3x-form-field__container,
 .yam3x-form-field--invalid .yam3x-form-field__outline {
@@ -896,9 +872,6 @@ onBeforeUnmount(() => {
 .yam3x-form-field--disabled.yam3x-form-field--outlined .yam3x-form-field__outline {
   border-color: color-mix(in srgb, var(--_yam3x-form-field-on-surface) 12%, transparent);
 }
-.yam3x-form-field--disabled.yam3x-form-field--filled .yam3x-form-field__container {
-  border-color: color-mix(in srgb, var(--_yam3x-form-field-on-surface) 38%, transparent);
-}
 .yam3x-form-field--disabled.yam3x-form-field--outlined .yam3x-form-field__container {
   background: transparent;
 }
@@ -909,16 +882,10 @@ onBeforeUnmount(() => {
   cursor: text;
 }
 .yam3x-form-field--with-prefix .yam3x-form-field__container {
-  padding-inline-start: calc(12px * var(--_yam3x-form-field-density-spacing-scale, 1));
+  padding-inline-start: calc(16px * var(--_yam3x-form-field-density-spacing-scale, 1));
 }
 .yam3x-form-field--with-suffix .yam3x-form-field__container {
-  padding-inline-end: calc(12px * var(--_yam3x-form-field-density-spacing-scale, 1));
-}
-.yam3x-form-field--outlined.yam3x-form-field--floating .yam3x-form-field__label {
-  padding-inline: calc(4px * var(--_yam3x-form-field-density-spacing-scale, 1));
-}
-.yam3x-form-field--filled .yam3x-form-field__subscript {
-  margin-top: calc(4px * var(--_yam3x-form-field-density-spacing-scale, 1));
+  padding-inline-end: calc(16px * var(--_yam3x-form-field-density-spacing-scale, 1));
 }
 .yam3x-form-field:focus-within .yam3x-form-field__container {
   transition:

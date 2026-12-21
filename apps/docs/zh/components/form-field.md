@@ -155,7 +155,7 @@ import { FormField } from './components/yam3x/form-field'
 | `label`              | `string`                        | 必填               | 可见字段标签；`#label` 插槽可替换其内容。                |
 | `locale`             | `string`                        | Provider → `en-US` | 内置计数器文字的语言。                                   |
 | `id`                 | `string`                        | 生成               | 控件没有 ID 时分配给插槽控件。                           |
-| `variant`            | `'outlined' \| 'filled'`        | `'outlined'`       | 字段容器样式。                                           |
+| `variant`            | `'outlined' \| 'filled'`        | `'filled'`         | 字段容器样式；同一表单只使用一种变体。                   |
 | `hint`               | `string`                        | —                  | 补充说明；`#hint` 插槽是替代方案。                       |
 | `error`              | `string \| boolean`             | —                  | 错误文本或无效标记；`#error` 插槽是替代方案。            |
 | `hideRequiredMarker` | `boolean`                       | `false`            | 隐藏可见的必填星号。                                     |
@@ -188,20 +188,20 @@ import { FormField } from './components/yam3x/form-field'
 
 ## 样式
 
-标签保持完整可见；标签较长时请增加 `width`。默认容器高 56px，首选宽度 270px。描边字段使用 1px 启用描边和 3px 聚焦描边；错误样式优先于聚焦样式。
+标签保持完整可见；标签较长时请增加 `width`。默认容器高 56px，首选宽度 270px，圆角 16px。填充字段没有激活指示条，并使用 surface-container 角色。描边字段使用 1px 启用描边和 3px 聚焦描边；错误样式优先于聚焦样式。两种变体的浮动标签都位于容器内部。
 
 ::: details CSS 覆盖
 
 在 `FormField` 根节点设置以下受支持的项目 CSS 属性：
 
-| 属性                                       | 应用位置                         |
-| ------------------------------------------ | -------------------------------- |
-| `--yam3x-form-field-container-shape`       | 描边和填充容器的圆角             |
-| `--yam3x-form-field-container-color`       | 填充容器背景                     |
-| `--yam3x-form-field-outline-color`         | 启用描边与填充指示条             |
-| `--yam3x-form-field-focused-color`         | 聚焦标签                         |
-| `--yam3x-form-field-focused-outline-color` | 聚焦描边或激活指示条             |
-| `--yam3x-form-field-invalid-color`         | 错误描边或指示条、标签和支持文字 |
+| 属性                                       | 应用位置                 |
+| ------------------------------------------ | ------------------------ |
+| `--yam3x-form-field-container-shape`       | 描边和填充容器的圆角     |
+| `--yam3x-form-field-container-color`       | 填充容器背景             |
+| `--yam3x-form-field-outline-color`         | 启用描边                 |
+| `--yam3x-form-field-focused-color`         | 聚焦标签                 |
+| `--yam3x-form-field-focused-outline-color` | 聚焦描边                 |
+| `--yam3x-form-field-invalid-color`         | 错误描边、标签和支持文字 |
 
 错误悬停会从配置的无效颜色和当前 on-surface 角色派生指示条与标签颜色；支持文字保持无效颜色。密度可降低容器高度，但目标区域至少保持 48px。
 

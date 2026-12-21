@@ -39,7 +39,7 @@ For an audit, use the component's Expressive or baseline overview, guidelines, s
 | Snackbar                       | M3 baseline                                                  | [Snackbar](../specs/components/snackbar.md)                             | `snackbar`                        |
 | Switch                         | M3 baseline                                                  | [Switch](../specs/components/switch.md)                                 | `switch`                          |
 | Tabs                           | M3 baseline                                                  | [Tabs](../specs/components/tabs.md)                                     | `tabs`                            |
-| Text fields                    | M3 baseline                                                  | [Text fields](../specs/components/form-field.md)                        | `FormField` around a native input |
+| Text fields                    | Expressive                                                   | [Text fields](../specs/components/form-field.md)                        | `FormField` around a native input |
 | Toolbars                       | Expressive                                                   | [Toolbars](../specs/components/toolbar.md)                              | `toolbar`                         |
 | Tooltips                       | M3 baseline                                                  | [Tooltips](../specs/components/tooltip.md)                              | `tooltip`                         |
 | Scroll fields                  | Expressive                                                   | [Scroll fields](../specs/components/scroll-field.md)                    | `scroll-field`                    |

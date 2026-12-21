@@ -8,7 +8,7 @@ import FormFieldSlotsExample from './demos/FormFieldSlotsExample.vue'
 
 Text fields let users enter text into a UI. They typically appear in forms and dialogs.
 
-`FormField` is a project wrapper that applies the Material text-field container, label, and supporting or error text to a native `input`, `textarea`, or `select`. Compose Material 3 has no equivalent slot-based wrapper; the closest composition is `OutlinedTextField` or `TextField`. The wrapper owns presentation and accessible association, while the composed control owns its value, validation, and submission.
+`FormField` is a project wrapper that applies the Material 3 Expressive text-field container, label, and supporting or error text to a native `input`, `textarea`, or `select`. Expressive fields use 16px corners, inside-container floating labels, no filled active indicator, and filled fields by default. Compose Material 3 has no equivalent slot-based wrapper; the closest composition is `OutlinedTextField` or `TextField`. The wrapper owns presentation and accessible association, while the composed control owns its value, validation, and submission.
 
 ## Examples
 
@@ -155,7 +155,7 @@ Built-in interface text can inherit shared [LocaleProvider](/components/localiza
 | `label`              | `string`                        | Required           | Visible field label; the `#label` slot can replace its content.              |
 | `locale`             | `string`                        | Provider → `en-US` | Language of built-in counter text.                                           |
 | `id`                 | `string`                        | Generated          | ID assigned to the slotted control when it has none.                         |
-| `variant`            | `'outlined' \| 'filled'`        | `'outlined'`       | Field container style.                                                       |
+| `variant`            | `'outlined' \| 'filled'`        | `'filled'`         | Field container style; use one variant per form.                             |
 | `hint`               | `string`                        | —                  | Supporting text; the `#hint` slot is an alternative.                         |
 | `error`              | `string \| boolean`             | —                  | Error text or invalidity flag; the `#error` slot is an alternative.          |
 | `hideRequiredMarker` | `boolean`                       | `false`            | Hides the visible required asterisk.                                         |
@@ -188,20 +188,20 @@ Built-in interface text can inherit shared [LocaleProvider](/components/localiza
 
 ## Styling
 
-Labels remain fully visible; increase `width` for long labels. The default container is 56px tall with a 270px preferred width. Outlined fields use a 1px enabled outline and a 3px focused outline; error styling takes precedence over focus styling.
+Labels remain fully visible; increase `width` for long labels. The default container is 56px tall with a 270px preferred width and 16px corners. Filled fields have no active indicator and use the surface-container role. Outlined fields use a 1px enabled outline and a 3px focused outline; error styling takes precedence over focus styling. The floating label sits inside the container for both variants.
 
 ::: details CSS overrides
 
 Set these supported project CSS properties on the `FormField` root:
 
-| Property                                   | Applies to                                          |
-| ------------------------------------------ | --------------------------------------------------- |
-| `--yam3x-form-field-container-shape`       | Outlined and filled container corners               |
-| `--yam3x-form-field-container-color`       | Filled container background                         |
-| `--yam3x-form-field-outline-color`         | Enabled outlined stroke and filled indicator        |
-| `--yam3x-form-field-focused-color`         | Focused label                                       |
-| `--yam3x-form-field-focused-outline-color` | Focused outline or active indicator                 |
-| `--yam3x-form-field-invalid-color`         | Error outline or indicator, label, and support text |
+| Property                                   | Applies to                                     |
+| ------------------------------------------ | ---------------------------------------------- |
+| `--yam3x-form-field-container-shape`       | Outlined and filled container corners          |
+| `--yam3x-form-field-container-color`       | Filled container background                    |
+| `--yam3x-form-field-outline-color`         | Enabled outlined stroke                        |
+| `--yam3x-form-field-focused-color`         | Focused label (defaults to on-surface-variant) |
+| `--yam3x-form-field-focused-outline-color` | Focused outline                                |
+| `--yam3x-form-field-invalid-color`         | Error outline, label, and supporting text      |
 
 Error hover derives its indicator and label color from the configured invalid color and the current on-surface role; supporting text keeps the invalid color. Density may reduce the container height, but the target stays at least 48px.
 
