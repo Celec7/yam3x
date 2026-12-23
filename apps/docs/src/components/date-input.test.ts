@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import DateInput from '../../../../registry/components/date-input/date-input.vue'
 import {
   dateFromSegments,
@@ -84,6 +84,49 @@ describe('DateInput accessible group label', () => {
     const wrapper = mount(DateInput, { props: { type: 'time', label: 'Meeting start' } })
 
     expect(wrapper.get('.yam3x-date-input-field__label').text()).toBe('Meeting start')
+    wrapper.unmount()
+  })
+
+  it('waits for a complete segment before committing typed digits', async () => {
+    const wrapper = mount(DateInput, {
+      props: {
+        type: 'date',
+        locale: 'en-US',
+        modelValue: new Date(2026, 9, 5),
+      },
+    })
+    const month = wrapper.findAll('.yam3x-date-input__segment')[0]!
+
+    await month.setValue('1')
+    expect((month.element as HTMLInputElement).value).toBe('1')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+    await month.setValue('12')
+    await flushPromises()
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toBeInstanceOf(Date)
+    expect((wrapper.emitted('update:modelValue')!.at(-1)![0] as Date).getMonth()).toBe(11)
+    wrapper.unmount()
+  })
+
+  it('keeps an invalid typed segment visible and explains it after blur', async () => {
+    const wrapper = mount(DateInput, {
+      props: {
+        type: 'date',
+        locale: 'en-US',
+        modelValue: new Date(2026, 1, 5),
+      },
+      attachTo: document.body,
+    })
+    const day = wrapper.findAll('.yam3x-date-input__segment')[1]!
+    day.element.focus()
+    await day.setValue('29')
+    ;(day.element as HTMLInputElement).blur()
+    await flushPromises()
+
+    expect((day.element as HTMLInputElement).value).toBe('29')
+    expect(wrapper.get('.yam3x-date-input-field__subscript').text()).toContain(
+      'Enter a valid date or time.',
+    )
     wrapper.unmount()
   })
 })

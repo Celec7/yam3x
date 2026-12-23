@@ -325,7 +325,9 @@ function commitDraft(id: DateInputSegment): void {
   if (value) {
     const problem = validCandidate(value)
     if (!problem) {
-      setDraft({})
+      const nextDraft = { ...draft.value }
+      delete nextDraft[id]
+      setDraft(nextDraft)
       emitValue(value)
     }
   }
@@ -349,19 +351,25 @@ function inputSegment(event: Event, id: DateInputSegment, maxLength: number): vo
   input.value = text
   const values = activeDateParts()
   const segment = parts.value.find((part) => part.kind === 'field' && part.id === id)
+  const numeric = text === '' ? Number.NaN : Number(text)
+  const maximum =
+    id === 'day' && values.month !== undefined && values.year !== undefined
+      ? new Date(values.year, values.month, 0).getDate()
+      : id === 'hour' && resolvedTimeFormat.value === '12'
+        ? 12
+        : segment?.kind === 'field'
+          ? segment.max
+          : 99
+  const complete =
+    id === 'period'
+      ? text !== ''
+      : text.length >= maxLength ||
+        (text !== '' && Number.isFinite(numeric) && numeric * 10 > maximum)
   if (text !== '' && segment?.kind === 'field') {
-    const number = id === 'period' ? Number(text) : Number(text)
-    const max =
-      id === 'day' && values.month !== undefined && values.year !== undefined
-        ? new Date(values.year, values.month, 0).getDate()
-        : segment.max
-    if (Number.isFinite(number) && number >= segment.min && number <= max) commitDraft(id)
+    if (complete && Number.isFinite(numeric) && numeric >= segment.min && numeric <= maximum)
+      commitDraft(id)
   } else if (text === '') clearPart(id)
-  const numeric = text === '' ? 0 : Number(text)
-  if (
-    text.length >= maxLength ||
-    (text !== '' && numeric * 10 > (segment?.kind === 'field' ? segment.max : 99))
-  ) {
+  if (complete) {
     const seq = visibleParts.value
       .filter((part): part is Extract<typeof part, { kind: 'field' }> => part.kind === 'field')
       .map((part) => part.id)
@@ -516,7 +524,11 @@ function onGroupFocusOut(): void {
     if (active && [...fields.values()].includes(active)) return
     touched.value = true
     for (const id of Object.keys(draft.value) as DateInputSegment[]) commitDraft(id)
-    setDraft({})
+    const remaining = { ...draft.value }
+    for (const [id, text] of Object.entries(remaining) as Array<[DateInputSegment, string]>) {
+      if (text === '') delete remaining[id]
+    }
+    if (Object.keys(remaining).length !== Object.keys(draft.value).length) setDraft(remaining)
     if (changedSinceFocus.value) {
       changedSinceFocus.value = false
       emit('change', copyDate(currentValue.value))
