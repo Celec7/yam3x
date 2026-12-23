@@ -80,14 +80,16 @@ test('circular geometry follows inherited overrides without resizing the root', 
     )
   })
   await expect(circular).toHaveCSS('width', '48px')
-  await expect(circular.locator('svg')).toHaveAttribute('viewBox', '0 0 66 66')
+  await expect(circular.locator('svg')).toHaveAttribute('viewBox', '0 0 48 48')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(scrollWidth)
+  const wavePath = circular.locator('path.yam3x-circular-progress__indicator')
+  const waveBefore = await wavePath.getAttribute('d')
   await circular.evaluate((element) => {
     element.parentElement!.style.removeProperty(
       '--yam3x-circular-wavy-progress-indicator-amplitude',
     )
   })
-  await expect(circular.locator('svg')).not.toHaveAttribute('viewBox', '0 0 66 66')
+  await expect.poll(() => wavePath.getAttribute('d')).not.toBe(waveBefore)
 })
 
 test('linear stop size is independent from track thickness and zero hides the stop', async ({
@@ -403,7 +405,7 @@ test('circular size, thickness, waveform, and colors respond to style hooks', as
     host.style.setProperty('--yam3x-circular-wavy-progress-indicator-wavelength', '8px')
   })
   await expect(circular).toHaveCSS('width', '72px')
-  await expect(circular.locator('svg')).toHaveAttribute('viewBox', '0 0 86 86')
+  await expect(circular.locator('svg')).toHaveAttribute('viewBox', '0 0 72 72')
   const wavePath = circular.locator('path.yam3x-circular-progress__indicator')
   await expect(wavePath).toHaveAttribute('d', /M /)
   const firstWavePath = await wavePath.getAttribute('d')

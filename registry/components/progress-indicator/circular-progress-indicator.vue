@@ -35,9 +35,14 @@ const maxValue = computed(() => progressMaximum(props.max))
 const fraction = computed(() => progressFraction(props.value, maxValue.value))
 const displayedFraction = ref(fraction.value)
 const variant = computed(() => (props.variant === 'wavy' ? 'wavy' : 'flat'))
-const wavePadding = computed(() => geometry.value.amplitude + geometry.value.thickness / 2)
-const drawingSize = computed(() => geometry.value.size + 2 * wavePadding.value)
-const radius = computed(() => Math.max(0, geometry.value.size / 2 - geometry.value.thickness / 2))
+const radius = computed(() =>
+  Math.max(
+    0,
+    geometry.value.size / 2 -
+      geometry.value.thickness / 2 -
+      (variant.value === 'wavy' ? geometry.value.amplitude : 0),
+  ),
+)
 const sweep = ref(150)
 const wavePhase = ref(0)
 const reducedMotion = ref(false)
@@ -86,7 +91,7 @@ const waveAmplitude = computed(() =>
 )
 const wavyActiveArc = computed(() =>
   circularWaveArcPath(
-    drawingSize.value,
+    geometry.value.size,
     geometry.value.thickness,
     waveAmplitude.value,
     geometry.value.wavelength,
@@ -98,7 +103,7 @@ const wavyActiveArc = computed(() =>
 )
 const wavyFlatActiveArc = computed(() =>
   circularArcPath(
-    drawingSize.value,
+    geometry.value.size,
     geometry.value.thickness,
     0,
     activeDegrees.value,
@@ -109,7 +114,7 @@ const wavyFlatActiveArc = computed(() =>
 const wavyTrackArc = computed(() =>
   360 - activeDegrees.value >= minimumArcDegrees.value
     ? circularArcPath(
-        drawingSize.value,
+        geometry.value.size,
         geometry.value.thickness,
         activeDegrees.value,
         360,
@@ -120,7 +125,7 @@ const wavyTrackArc = computed(() =>
 )
 const indeterminateTrackArc = computed(() =>
   circularArcPath(
-    drawingSize.value,
+    geometry.value.size,
     geometry.value.thickness,
     sweep.value,
     360,
@@ -130,7 +135,7 @@ const indeterminateTrackArc = computed(() =>
 )
 const indeterminateWaveArc = computed(() =>
   circularWaveArcPath(
-    drawingSize.value,
+    geometry.value.size,
     geometry.value.thickness,
     geometry.value.amplitude,
     geometry.value.wavelength,
@@ -305,7 +310,7 @@ onUnmounted(() => {
   >
     <svg
       class="yam3x-circular-progress__graphic"
-      :viewBox="`0 0 ${variant === 'wavy' ? drawingSize : geometry.size} ${variant === 'wavy' ? drawingSize : geometry.size}`"
+      :viewBox="`0 0 ${geometry.size} ${geometry.size}`"
       aria-hidden="true"
     >
       <circle
@@ -432,11 +437,11 @@ onUnmounted(() => {
   --_yam3x-circular-progress-thickness: var(--yam3x-circular-progress-indicator-thickness, 4px);
   --_yam3x-circular-progress-wave-amplitude: var(
     --yam3x-circular-wavy-progress-indicator-amplitude,
-    1.6px
+    calc(var(--_yam3x-circular-progress-diameter-wavy) * 1.6 / 48)
   );
   --_yam3x-circular-progress-wave-wavelength: var(
     --yam3x-circular-wavy-progress-indicator-wavelength,
-    15px
+    calc(var(--_yam3x-circular-progress-diameter-wavy) * 15 / 48)
   );
   display: inline-grid;
   width: var(--_yam3x-circular-progress-diameter-flat);
