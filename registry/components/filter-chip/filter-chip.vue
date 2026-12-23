@@ -149,7 +149,7 @@ const isRadio = computed(() => attrs.role === 'radio')
   display: inline-flex;
   position: relative;
   box-sizing: border-box;
-  min-width: 88px;
+  min-width: var(--_yam3x-filter-chip-min-width);
   max-width: 100%;
   height: var(--_yam3x-filter-chip-height);
   margin-block: max(
@@ -167,6 +167,9 @@ const isRadio = computed(() => attrs.role === 'radio')
     border-color var(--_yam3x-filter-chip-motion),
     color var(--_yam3x-filter-chip-motion),
     box-shadow var(--_yam3x-filter-chip-motion);
+}
+.yam3x-filter-chip-shell--with-action {
+  min-width: 88px;
 }
 .yam3x-filter-chip-shell--selected {
   --_yam3x-filter-chip-trailing-action-color: var(--_yam3x-filter-chip-selected-label);

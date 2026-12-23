@@ -66,6 +66,7 @@ function onKeydown(event: KeyboardEvent): void {
         'yam3x-input-chip--selected': selected,
         'yam3x-input-chip--has-avatar': Boolean($slots.avatar),
         'yam3x-input-chip--has-icon': Boolean($slots.icon),
+        'yam3x-input-chip--removable': removable,
       },
     ]"
     :data-value="value ?? label"
@@ -147,12 +148,15 @@ function onKeydown(event: KeyboardEvent): void {
   --_yam3x-chip-gap: var(--md-sys-spacing-4, calc(4px * var(--md-sys-density-spacing-scale, 1)));
   --_yam3x-chip-icon-color: var(--md-sys-color-on-surface-variant);
   --_yam3x-chip-shape: var(--md-sys-shape-corner-medium);
-  min-width: 88px;
+  min-width: 48px;
   height: var(--_yam3x-chip-container-height);
   padding: 0;
   gap: 0;
   border-color: var(--_yam3x-input-chip-outline-color);
   color: var(--_yam3x-input-chip-label-color);
+}
+.yam3x-input-chip--removable {
+  min-width: 88px;
 }
 .yam3x-input-chip.yam3x-chip--elevated {
   border-color: transparent;
