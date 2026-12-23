@@ -54,9 +54,9 @@ let observer: ResizeObserver | undefined
 const drawerMode = computed(() => {
   if (props.mode === 'modal') return 'overlay'
   if (props.mode === 'standard') return 'push'
-  return containerWidth.value > 0 && containerWidth.value < props.adaptiveBreakpoint
-    ? 'overlay'
-    : 'push'
+  if (props.mode === 'adaptive')
+    return containerWidth.value < props.adaptiveBreakpoint ? 'overlay' : 'push'
+  return 'push'
 })
 
 function dismiss(): void {
