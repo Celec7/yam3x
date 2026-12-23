@@ -218,6 +218,7 @@ watch(
   open,
   async (value) => {
     await nextTick()
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
     if (value && props.anchor && panel.value) {
       document.addEventListener('pointerdown', onOutsidePointer, true)
       if (props.scrollStrategy === 'hide') window.addEventListener('scroll', onAnchorScroll, true)

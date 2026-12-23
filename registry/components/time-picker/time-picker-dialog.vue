@@ -321,6 +321,7 @@ onBeforeUnmount(() => {
 watch(
   [opened, () => props.presentation],
   ([isOpen, presentation]) => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
     const shouldLockScroll = Boolean(isOpen && presentation === 'modal')
     if (shouldLockScroll) {
       releasePageScrollLock ??= acquirePageScrollLock('yam3x-time-picker-scroll-lock')
