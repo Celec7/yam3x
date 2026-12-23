@@ -1058,7 +1058,7 @@ defineExpose({ open, close: () => requestOpen(false), show: () => requestOpen(tr
 .yam3x-select--chips {
   align-items: center;
   gap: var(--_yam3x-select-chip-gap);
-  padding-block: calc(var(--_yam3x-select-chip-gap) + 4px) var(--_yam3x-select-chip-gap);
+  padding-block: calc(var(--_yam3x-select-chip-gap) + 20px) var(--_yam3x-select-chip-gap);
 }
 .yam3x-select__chips {
   display: flex;
