@@ -238,6 +238,7 @@ let focusFrame = 0
 let initialValue: string | string[] | null = null
 let associatedForm: HTMLFormElement | null = null
 let restoreFocusAfterClose = false
+const pendingSelectedDefaults = new Set<string>()
 
 function selectedValuesForMode(next: readonly string[]): string | string[] | null {
   return props.multiple ? [...next] : (next[0] ?? null)
@@ -290,15 +291,16 @@ function register(option: SelectOptionRecord) {
   if (virtualEnabled.value) windowed.measure(option.value, option.element)
   mountedOptionMap.set(option.value, option)
   scheduleRegistryUpdate()
-  if (props.options === undefined && option.selected && !values.value.length) {
-    modelValue.value = selectedValuesForMode([option.value])
-  } else if (
-    props.options === undefined &&
-    props.multiple &&
-    option.selected &&
-    !values.value.includes(option.value)
-  ) {
-    modelValue.value = selectedValuesForMode([...values.value, option.value])
+  if (props.options === undefined && option.selected && !option.disabled) {
+    if (props.multiple) {
+      pendingSelectedDefaults.add(option.value)
+      modelValue.value = selectedValuesForMode([
+        ...new Set([...values.value, ...pendingSelectedDefaults]),
+      ])
+    } else if (!values.value.length && !pendingSelectedDefaults.size) {
+      pendingSelectedDefaults.add(option.value)
+      modelValue.value = selectedValuesForMode([option.value])
+    }
   }
   return () => {
     if (mountedOptionMap.get(option.value) !== option) return
@@ -741,19 +743,18 @@ onMounted(() => {
   orderObserver = new MutationObserver(onOptionMutations)
   if (optionContainer.value)
     orderObserver.observe(optionContainer.value, { childList: true, subtree: true })
-  if (props.options !== undefined) {
-    const defaults = options.value
-      .filter((option) => option.selected && !option.disabled)
-      .map((option) => option.value)
-    if (props.multiple && defaults.length)
-      modelValue.value = [...new Set([...values.value, ...defaults])]
-    else if (!values.value.length && defaults.length) modelValue.value = defaults[0]!
+  const defaults = options.value
+    .filter((option) => option.selected && !option.disabled)
+    .map((option) => option.value)
+  let resolvedInitial: string | string[] | null = modelValue.value
+  if (props.multiple && defaults.length) {
+    resolvedInitial = [...new Set([...values.value, ...defaults])]
+  } else if (!values.value.length && defaults.length) {
+    resolvedInitial = defaults[0]!
   }
-  initialValue = Array.isArray(modelValue.value) ? [...modelValue.value] : modelValue.value
-  if (!values.value.length) {
-    const initiallySelected = options.value.find((option) => option.selected && !option.disabled)
-    if (initiallySelected) modelValue.value = selectedValuesForMode([initiallySelected.value])
-  }
+  if (resolvedInitial !== modelValue.value) modelValue.value = resolvedInitial
+  initialValue = Array.isArray(resolvedInitial) ? [...resolvedInitial] : resolvedInitial
+  pendingSelectedDefaults.clear()
   attachFormResetListener()
 })
 onBeforeUnmount(() => {

@@ -28,6 +28,50 @@ it('select.options.catalog: renders data options and keeps selected labels indep
       .attributes('aria-disabled'),
   ).toBe('true')
 })
+
+it('keeps all controlled multiple selected defaults for data and slotted options', async () => {
+  const model = ref<string[]>([])
+  const dataWrapper = mount({
+    setup: () => () =>
+      h(Select, {
+        multiple: true,
+        options: [
+          { value: 'a', label: 'Alpha', selected: true },
+          { value: 'b', label: 'Beta', selected: true },
+        ],
+        modelValue: model.value,
+        'onUpdate:modelValue': (value: string | string[] | null) => {
+          if (Array.isArray(value)) model.value = value
+        },
+      }),
+  })
+  await flushPromises()
+  expect(model.value).toEqual(['a', 'b'])
+  dataWrapper.unmount()
+
+  model.value = []
+  const slotWrapper = mount({
+    setup: () => () =>
+      h(
+        Select,
+        {
+          multiple: true,
+          modelValue: model.value,
+          'onUpdate:modelValue': (value: string | string[] | null) => {
+            if (Array.isArray(value)) model.value = value
+          },
+        },
+        () => [
+          h(Option, { value: 'a', label: 'Alpha', selected: true }),
+          h(Option, { value: 'b', label: 'Beta', selected: true }),
+        ],
+      ),
+  })
+  await flushPromises()
+  expect(model.value).toEqual(['a', 'b'])
+  slotWrapper.unmount()
+})
+
 it('select.options.catalog: retains accepted unknown values in display and native form data while metadata changes', async () => {
   const wrapper = mount(Select, {
     props: {
