@@ -162,7 +162,7 @@ test('modal scrim dismisses and a horizontal drag follows the pointer before clo
     ),
   )
   const initial = await panel.boundingBox()
-  const startX = initial!.x + initial!.width - 36
+  const startX = initial!.x + initial!.width - 8
   const startY = initial!.y + initial!.height / 2
   await page.mouse.move(startX, startY)
   await page.mouse.down()
@@ -186,7 +186,7 @@ test('modal scrim dismisses and a horizontal drag follows the pointer before clo
     .toBeCloseTo(1, 0)
 
   const dragOrigin = await panel.boundingBox()
-  const dragFromX = dragOrigin!.x + dragOrigin!.width - 36
+  const dragFromX = dragOrigin!.x + dragOrigin!.width - 8
   const dragY = dragOrigin!.y + dragOrigin!.height / 2
   await page.mouse.move(dragFromX, dragY)
   await page.mouse.down()
@@ -197,6 +197,44 @@ test('modal scrim dismisses and a horizontal drag follows the pointer before clo
   await page.mouse.up()
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await expect(toggle).toBeFocused()
+})
+
+test('interactive controls inside a modal drawer do not initiate drawer drag', async ({ page }) => {
+  const toggle = page.locator('.yam3x-drawer__toggles button[aria-controls$="-start"]')
+  await toggle.click()
+  const panel = page.locator('.yam3x-drawer__panel--start')
+  const control = panel.getByRole('button', { name: 'Home' })
+  const box = (await control.boundingBox())!
+  await control.dispatchEvent('pointerdown', {
+    pointerType: 'mouse',
+    button: 0,
+    isPrimary: true,
+    pointerId: 77,
+    clientX: box.x + box.width / 2,
+    clientY: box.y + box.height / 2,
+  })
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new PointerEvent('pointermove', {
+        pointerId: 77,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 200,
+        bubbles: true,
+      }),
+    )
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        pointerId: 77,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 200,
+        bubbles: true,
+      }),
+    )
+  })
+  await expect(panel).not.toHaveClass(/yam3x-drawer__panel--dragging/)
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 })
 
 test('desktop dragging tracks every 2px pointer step and pointer cancellation restores the open position', async ({

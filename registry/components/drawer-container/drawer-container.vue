@@ -195,6 +195,13 @@ function onScrimClick(): void {
 }
 function beginDrag(event: PointerEvent, edge: 'start' | 'end'): void {
   if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
+  if (
+    event.target instanceof Element &&
+    event.target.closest(
+      'button, a[href], input, select, textarea, label, [contenteditable="true"], [role="slider"], [role="tab"], [role="option"], [role="menuitem"]',
+    )
+  )
+    return
   dragging.value = {
     edge,
     pointerId: event.pointerId,
