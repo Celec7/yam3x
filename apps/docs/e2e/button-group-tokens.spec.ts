@@ -47,6 +47,23 @@ test('connected groups keep visible inner corners through selection and press', 
     .toBe(20)
 })
 
+test('single selection arrow keys move focus without changing the selection', async ({ page }) => {
+  await page.goto('/components/button-group')
+  const group = page.getByRole('radiogroup', { name: 'View mode' })
+  const list = group.getByRole('radio', { name: 'List' })
+  const grid = group.getByRole('radio', { name: 'Grid' })
+
+  await list.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(grid).toBeFocused()
+  await expect(list).toHaveAttribute('aria-checked', 'true')
+  await expect(grid).toHaveAttribute('aria-checked', 'false')
+
+  await page.keyboard.press('Space')
+  await expect(grid).toHaveAttribute('aria-checked', 'true')
+  await expect(list).toHaveAttribute('aria-checked', 'false')
+})
+
 test('group edge focus rings stay inside the scrollport', async ({ page }) => {
   await page.goto('/components/button-group')
   const group = page.getByRole('radiogroup', { name: 'View mode' })

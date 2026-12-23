@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
+import { computed, watch } from 'vue'
 import ToggleButton from '../button/toggle-button.vue'
 import type { ButtonShape, ButtonSize } from '../button/button.variants'
 import IconToggleButton from '../icon-button/icon-toggle-button.vue'
@@ -70,20 +70,6 @@ function tabIndex(option: ButtonGroupOption): number | undefined {
     (!hasSelectedEnabled && enabledOptions.value[0]?.value === option.value)
     ? 0
     : -1
-}
-
-function onOptionKeydown(event: KeyboardEvent): void {
-  if (!single.value || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key))
-    return
-  void nextTick(() => {
-    const focused = document.activeElement
-    const value =
-      focused instanceof HTMLElement
-        ? focused.closest<HTMLElement>('[data-group-value]')?.dataset.groupValue
-        : undefined
-    const option = props.options.find((item) => item.value === value)
-    if (option && !isSelected(option)) onSelected(option, true)
-  })
 }
 
 function onSelected(option: ButtonGroupOption, selected: boolean): void {
@@ -178,7 +164,6 @@ watch(
         :checked="isSelected(option)"
         :tabindex="tabIndex(option)"
         :aria-label="option.label"
-        @keydown="onOptionKeydown"
         @update:checked="onSelected(option, $event)"
       >
         <slot
@@ -200,7 +185,6 @@ watch(
         :checked="isSelected(option)"
         :tabindex="tabIndex(option)"
         :aria-label="option.label"
-        @keydown="onOptionKeydown"
         @update:checked="onSelected(option, $event)"
       >
         <slot
