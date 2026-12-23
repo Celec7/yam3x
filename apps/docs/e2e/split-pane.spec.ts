@@ -32,7 +32,7 @@ test('SplitPane exposes a named separator and lays out its panes at the selected
   const handle = separator.locator('.yam3x-split-pane__handle')
   await expect(separator).toHaveCSS('outline-style', 'none')
   await expect(handle).toHaveCSS('outline-width', '3px')
-  await expect(handle).toHaveCSS('outline-offset', '4px')
+  await expect(handle).toHaveCSS('outline-offset', '2px')
   const secondary = await root.evaluate((element) => {
     const probe = document.createElement('span')
     probe.style.color = 'var(--md-sys-color-secondary)'
@@ -689,7 +689,7 @@ test('SplitPane exposes a 48px hit target with pressed, focus, and disabled stat
   await expect(separator).toBeFocused()
   await expect(handle).toHaveCSS('outline-style', 'solid')
   await expect(handle).toHaveCSS('outline-width', '3px')
-  await expect(handle).toHaveCSS('outline-offset', '4px')
+  await expect(handle).toHaveCSS('outline-offset', '2px')
   await expect(separator).toHaveCSS('outline-style', 'none')
 })
 

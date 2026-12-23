@@ -153,7 +153,7 @@ const pane = ref<InstanceType<typeof SplitPane> | null>(null)
 - Enter collapses to the first detent or `min`, then restores the previous expanded ratio. Space cycles to the next detent and optionally wraps with `wrapDetents`.
 - In RTL, Arrow Left increases the start pane and Arrow Right decreases it, so keys follow the physical direction of movement.
 - `disabled` sets `tabindex="-1"` and `aria-disabled="true"`, blocks both pointer and keyboard resizing, and lowers the handle and line to 38% opacity.
-- Keyboard focus draws the shared 3 px secondary ring around the handle with a 4 px offset; pointer focus does not show the keyboard ring. Hover and focus state layers follow the handle shape.
+- Keyboard focus draws the shared 3 px secondary ring around the handle with a 2 px offset; pointer focus does not show the keyboard ring. Hover and focus state layers follow the handle shape.
 
 ### Orientation and breakpoints
 
@@ -239,7 +239,7 @@ Access these through a template ref.
 
 ## Styling
 
-The divider uses the Material 3 adaptive drag-handle geometry and colors as a starting point: a 24 px spacer and handle container, a 4 × 48 px rest handle in `outline` with a full shape, and 12 × 52 px pressed/dragged handles in `on-surface` with medium corners. An invisible 48 px hit area extends over the spacer and expands inward when a collapsed pane sits on the window edge. Focus draws a 3 px secondary ring around the handle; disabled resizing lowers the handle and content-height line to 38% opacity. `content-height` keeps the handle visible and sticky in the visible scrollport.
+The divider uses the Material 3 adaptive drag-handle geometry and colors as a starting point: a 24 px spacer and handle container, a 4 × 48 px rest handle in `outline` with a full shape, and 12 × 52 px pressed/dragged handles in `on-surface` with medium corners. An invisible 48 px hit area extends over the spacer and expands inward when a collapsed pane sits on the window edge. Focus draws the shared 3 px secondary ring at a 2 px offset around the handle; disabled resizing lowers the handle and content-height line to 38% opacity. `content-height` keeps the handle visible and sticky in the visible scrollport.
 
 | Area            | Supported properties                                                                                                                                                                                                                                                                                                       |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

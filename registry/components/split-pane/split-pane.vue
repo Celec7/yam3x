@@ -881,7 +881,7 @@ defineExpose({
 .yam3x-split-pane__separator:focus-visible:not([data-pointer-focus]):not([aria-disabled='true'])
   .yam3x-split-pane__handle {
   outline: 3px solid var(--_yam3x-split-pane-system-color-secondary);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 .yam3x-split-pane__separator:focus-visible:not([data-pointer-focus]):not([aria-disabled='true'])
   .yam3x-split-pane__handle::after {

@@ -244,9 +244,4 @@ const rightToLeft = computed({
 .split-pane-demo__result {
   color: var(--md-sys-color-on-surface-variant);
 }
-@media (min-width: 1280px) {
-  .split-pane-demo {
-    inline-size: min(920px, calc(100vw - 440px));
-  }
-}
 </style>
