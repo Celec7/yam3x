@@ -235,7 +235,10 @@ watch(open, async (nextOpen) => {
     const duration = content ? timeMs(getComputedStyle(content).transitionDuration) : 0
     openTimer = window.setTimeout(() => {
       openTimer = undefined
-      if (open.value) emit('opened', new Event('opened'))
+      if (open.value && openedPending) {
+        openedPending = false
+        emit('opened', new Event('opened'))
+      }
     }, duration)
   } else {
     openedPending = false
@@ -263,6 +266,11 @@ onMounted(() => {
     })
   }
   window.addEventListener('resize', onResize)
+  if (open.value) {
+    contentVisible.value = true
+    observeActions()
+    syncActionStacking()
+  }
 })
 onBeforeUnmount(() => {
   if (openTimer !== undefined) window.clearTimeout(openTimer)

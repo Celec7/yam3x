@@ -43,4 +43,25 @@ describe('dialog visible dismissal warning', () => {
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('visible dismissal'))
     wrapper.unmount()
   })
+
+  it('renders an initially open dialog visibly and emits opened once before close', async () => {
+    const wrapper = mount(Dialog, {
+      props: { open: false, title: 'Delete item' },
+      slots: { actions: '<button type="button">Cancel</button>' },
+      attachTo: document.body,
+    })
+
+    await wrapper.setProps({ open: true })
+    await settle()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await nextTick()
+
+    expect(document.querySelector('.yam3x-dialog__content--visible')).not.toBeNull()
+
+    await wrapper.setProps({ open: false })
+    await settle()
+
+    expect(wrapper.emitted('opened')).toHaveLength(1)
+    wrapper.unmount()
+  })
 })
