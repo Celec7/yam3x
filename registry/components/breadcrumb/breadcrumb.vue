@@ -182,7 +182,9 @@ const navigationLabel = computed(() =>
   min-inline-size: 100%;
   max-inline-size: 100%;
   margin: 0;
+  margin-block: calc(-1 * (3px + 2px));
   padding: 0;
+  padding-block: calc(3px + 2px);
   overflow-x: auto;
   list-style: none;
   scrollbar-width: thin;
@@ -191,6 +193,8 @@ const navigationLabel = computed(() =>
 .yam3x-breadcrumb[data-wrap] .yam3x-breadcrumb__list {
   inline-size: 100%;
   flex-wrap: wrap;
+  margin-block: 0;
+  padding-block: 0;
   overflow: visible;
 }
 .yam3x-breadcrumb__entry {

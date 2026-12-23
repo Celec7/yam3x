@@ -98,6 +98,17 @@ test('keeps a current destination operable while distinguishing it from ancestor
   ).toBe(await current.evaluate((element) => getComputedStyle(element).color))
   await current.focus()
   await expect(current).toHaveCSS('outline-offset', '2px')
+  const listGeometry = await navigation.locator('.yam3x-breadcrumb__list').evaluate((element) => {
+    const style = getComputedStyle(element)
+    const item = element.querySelector<HTMLElement>('.yam3x-breadcrumb__item')!
+    return {
+      paddingBlockStart: style.paddingBlockStart,
+      clientHeight: element.clientHeight,
+      itemHeight: item.getBoundingClientRect().height,
+    }
+  })
+  expect(listGeometry.paddingBlockStart).toBe('5px')
+  expect(listGeometry.clientHeight).toBeGreaterThanOrEqual(listGeometry.itemHeight + 10)
   expect(
     await navigation.evaluate((element) => {
       const probe = document.createElement('span')
