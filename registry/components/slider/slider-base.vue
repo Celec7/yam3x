@@ -248,8 +248,12 @@ function commit() {
 }
 
 function onBlur() {
+  spaceHeld.value = false
   activeLabel.value = null
   commit()
+}
+function onWindowBlur() {
+  spaceHeld.value = false
 }
 
 function valueAtPoint(event: PointerEvent): number {
@@ -367,6 +371,7 @@ function bindForm() {
 }
 
 onMounted(() => {
+  window.addEventListener('blur', onWindowBlur)
   initial.value = Array.isArray(model.value) ? ([...model.value] as [number, number]) : model.value
   bindForm()
 })
@@ -374,7 +379,10 @@ watch(
   () => props.form,
   () => nextTick(bindForm),
 )
-onBeforeUnmount(() => formElement?.removeEventListener('reset', onReset))
+onBeforeUnmount(() => {
+  window.removeEventListener('blur', onWindowBlur)
+  formElement?.removeEventListener('reset', onReset)
+})
 </script>
 
 <template>

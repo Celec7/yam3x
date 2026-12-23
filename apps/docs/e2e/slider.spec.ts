@@ -27,6 +27,15 @@ test('standard slider keeps both track segments and responds to keyboard', async
   await expect(input).toHaveValue('0')
   await input.press('End')
   await expect(input).toHaveValue('100')
+  await input.press('Home')
+  await page.keyboard.down(' ')
+  await input.press('ArrowRight')
+  await expect(input).toHaveValue('10')
+  await input.evaluate((element) => (element as HTMLElement).blur())
+  await page.keyboard.up(' ')
+  await input.focus()
+  await input.press('ArrowRight')
+  await expect(input).toHaveValue('11')
 })
 
 test('sizes, centered track, vertical direction, and RTL change geometry', async ({ page }) => {
