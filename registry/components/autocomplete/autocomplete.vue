@@ -652,6 +652,9 @@ watch(
     if (!popupAvailable.value) close()
   },
 )
+watch(popupAvailable, (available) => {
+  if (!available) close()
+})
 watch(open, async (value) => {
   await nextTick()
   if (value && anchor.value && popup.value) {

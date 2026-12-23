@@ -49,6 +49,20 @@ it('autocomplete.virtual.catalog: filters all records and releases rows while lo
   await flushPromises()
   expect(wrapper.findAll('[role="option"]')).toHaveLength(0)
 })
+it('closes the popup when loading hides the loading surface', async () => {
+  const wrapper = mount(Autocomplete, {
+    props: { options: options.slice(0, 10), label: 'Items' },
+  })
+  const input = wrapper.get('input')
+  await input.setValue('Item')
+  await flushPromises()
+  expect(input.attributes('aria-expanded')).toBe('true')
+  await wrapper.setProps({ loading: true, hideLoading: true })
+  await flushPromises()
+  expect(input.attributes('aria-expanded')).toBe('false')
+  expect(wrapper.get('[role="listbox"]').attributes('hidden')).toBeDefined()
+})
+
 it('autocomplete.virtual.catalog: renders a bounded server window with logical result positions', async () => {
   const html = await renderToString(h(Autocomplete, { options, label: 'Items', virtual: true }))
   const host = document.createElement('div')
