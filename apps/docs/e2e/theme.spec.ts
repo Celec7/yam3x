@@ -76,7 +76,7 @@ test('theme guide applies variants and settings, follows system mode, and report
   await expect
     .poll(() =>
       page
-        .locator('.theme-example__swatch')
+        .locator('.theme-example .yam3x-color-picker__swatch-color')
         .evaluate((element) => getComputedStyle(element).backgroundColor),
     )
     .not.toBe('rgb(103, 80, 164)')

@@ -375,6 +375,14 @@ const extensions: CatalogSection[] = [
         },
       },
       {
+        path: 'color-picker',
+        title: 'Color picker',
+        summary: {
+          en: 'Choose a color with alpha, numeric formats, and multiple layouts.',
+          zh: '选择颜色，支持透明度、数值格式与多种布局。',
+        },
+      },
+      {
         path: 'option',
         title: 'Option',
         summary: {

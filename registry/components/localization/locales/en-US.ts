@@ -236,6 +236,23 @@ export default {
     emptyTitle: 'No items yet',
     scroll: 'Scroll this region horizontally to inspect deep hierarchy and complete labels.',
   },
+  colorPicker: {
+    title: 'Choose a color',
+    format: 'Color format',
+    hex: 'Hex',
+    rgb: 'RGB',
+    hsv: 'HSV',
+    red: 'Red',
+    green: 'Green',
+    blue: 'Blue',
+    hue: 'Hue',
+    saturation: 'Saturation',
+    value: 'Value',
+    alpha: 'Alpha',
+    eyedropper: 'Pick a color from the screen',
+    eyedropperUnavailable:
+      'Screen color picking is unavailable in this browser. Open the page in a full browser tab.',
+  },
 } satisfies LocaleMessages
 
 export const dateInputSegmentFallbacks = {

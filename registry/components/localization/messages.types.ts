@@ -236,6 +236,23 @@ export interface ActionMessages {
   carouselItem: (position: number, total: number, label: string) => string
 }
 
+export interface ColorPickerMessages {
+  title: string
+  format: string
+  hex: string
+  rgb: string
+  hsv: string
+  red: string
+  green: string
+  blue: string
+  hue: string
+  saturation: string
+  value: string
+  alpha: string
+  eyedropper: string
+  eyedropperUnavailable: string
+}
+
 export interface LocaleMessages {
   cascader: {
     search: string
@@ -262,5 +279,6 @@ export interface LocaleMessages {
   fileUpload: FileUploadMessages
   dataTable: DataTableMessages
   treeView: TreeViewMessages
+  colorPicker: ColorPickerMessages
 }
 export type LocaleOverrides = { [K in keyof LocaleMessages]?: Partial<LocaleMessages[K]> }

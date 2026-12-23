@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@registry/components/button'
 import { Checkbox } from '@registry/components/checkbox'
+import { ColorPicker } from '@registry/components/color-picker'
 import { Select } from '@registry/components/select'
 import { Option } from '@registry/components/option'
 import ThemePreviewIcon from '@registry/foundations/theme/theme-preview-icon.vue'
@@ -26,7 +27,6 @@ const density = ref<0 | -1 | -2>(activeTheme?.density ?? 0)
 const changeCount = ref(0)
 const demoThemeActive = computed(() => docsDemoTheme.value !== null)
 const image = ref<HTMLImageElement>()
-const colorInput = ref<HTMLInputElement | null>(null)
 const imageInput = ref<HTMLInputElement | null>(null)
 const imageError = ref(false)
 let controller: ThemeController | undefined
@@ -93,27 +93,10 @@ onBeforeUnmount(() => {
 <template>
   <section class="theme-example">
     <div class="theme-example__controls">
-      <Button
-        class="theme-example__color-picker"
-        variant="outlined"
-        size="small"
-        type="button"
-        @click="colorInput?.click()"
-      >
-        <span
-          class="theme-example__swatch"
-          :style="{ backgroundColor: color }"
-          aria-hidden="true"
-        ></span>
-        {{ t('Source color', '源色') }} · {{ color }}
-      </Button>
-      <input
-        ref="colorInput"
+      <ColorPicker
         v-model="color"
-        class="theme-example__native-color"
-        type="color"
-        tabindex="-1"
-        aria-hidden="true"
+        :alpha="false"
+        :label="t('Source color', '源色')"
       />
       <label
         >{{ t('Color scheme', '配色模式') }}
@@ -204,7 +187,7 @@ onBeforeUnmount(() => {
       >
       <input
         ref="imageInput"
-        class="theme-example__native-color"
+        class="theme-example__file-input"
         type="file"
         accept="image/*"
         tabindex="-1"
@@ -290,22 +273,13 @@ onBeforeUnmount(() => {
   gap: 0.3rem;
   font-size: 0.875rem;
 }
-.theme-example__native-color {
+.theme-example__file-input {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.theme-example__color-picker {
-  gap: 0.5rem;
-}
-.theme-example__swatch {
-  inline-size: 1rem;
-  block-size: 1rem;
-  border-radius: 50%;
-  outline: 1px solid var(--md-sys-color-outline);
 }
 .theme-example__surface {
   display: flex;
