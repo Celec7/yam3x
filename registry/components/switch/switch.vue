@@ -186,6 +186,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.yam3x-switch[hidden] {
+  display: none;
+}
 .yam3x-switch {
   --_yam3x-switch-color-track-selected: var(--md-sys-color-primary);
   --_yam3x-switch-color-track-unselected: var(--md-sys-color-surface-container-highest);

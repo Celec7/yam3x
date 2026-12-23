@@ -501,6 +501,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+.yam3x-form-field[hidden] {
+  display: none;
+}
 .yam3x-form-field {
   --_yam3x-form-field-width: var(--_yam3x-form-field-width-runtime, 270px);
   --_yam3x-form-field-color: var(--md-sys-color-on-surface);

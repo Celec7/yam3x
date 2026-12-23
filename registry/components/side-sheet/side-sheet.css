@@ -1,3 +1,7 @@
+.yam3x-side-sheet-layout[hidden],
+.yam3x-side-sheet[hidden] {
+  display: none;
+}
 .yam3x-side-sheet-layout {
   --_yam3x-side-sheet-detached-margin: 16px;
   min-block-size: 100%;

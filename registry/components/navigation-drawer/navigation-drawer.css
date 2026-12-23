@@ -13,6 +13,9 @@
   gap: 8px;
 }
 
+.yam3x-navigation-drawer-root[hidden] {
+  display: none;
+}
 .yam3x-navigation-drawer-root {
   --_yam3x-navigation-drawer-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-navigation-drawer-color-on-surface-variant: var(--md-sys-color-on-surface-variant);

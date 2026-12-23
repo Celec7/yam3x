@@ -83,6 +83,9 @@ onBeforeUnmount(() => unregister?.())
 </template>
 
 <style scoped>
+.yam3x-button-group__item[hidden] {
+  display: none;
+}
 .yam3x-button-group__item {
   position: relative;
   display: inline-flex;

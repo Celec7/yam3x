@@ -88,6 +88,9 @@ function onClick(event: MouseEvent) {
 </template>
 
 <style>
+.yam3x-floating-action-button-menu-item[hidden] {
+  display: none;
+}
 .yam3x-floating-action-button-menu-item {
   position: relative;
   isolation: isolate;

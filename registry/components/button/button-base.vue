@@ -124,6 +124,9 @@ function onClick(event: MouseEvent) {
 </template>
 
 <style scoped>
+.yam3x-button[hidden] {
+  display: none;
+}
 .yam3x-button {
   --_yam3x-button-height: var(--yam3x-control-height);
   --_yam3x-button-padding-inline: var(--yam3x-control-padding);

@@ -44,6 +44,7 @@ defineExpose({ root })
     class="yam3x-split-button yam3x-control-size"
     :class="[$attrs.class, `yam3x-control-size--${size}`]"
     :style="[$attrs.style, style]"
+    :hidden="$attrs.hidden === undefined ? undefined : true"
     :data-size="size"
     :data-shape="shape"
     role="group"
@@ -55,6 +56,9 @@ defineExpose({ root })
 </template>
 
 <style scoped>
+.yam3x-split-button[hidden] {
+  display: none;
+}
 .yam3x-split-button {
   --_yam3x-split-button-shape-corner-full: var(--md-sys-shape-corner-full, 999px);
   --_yam3x-split-button-motion-duration-short: var(--md-sys-motion-duration-short, 150ms);

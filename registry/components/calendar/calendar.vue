@@ -767,6 +767,9 @@ defineExpose({
 </template>
 
 <style>
+.yam3x-calendar[hidden] {
+  display: none;
+}
 .yam3x-calendar {
   --_yam3x-calendar-system-color-on-primary: var(--md-sys-color-on-primary);
   --_yam3x-calendar-system-color-on-secondary-container: var(--md-sys-color-on-secondary-container);

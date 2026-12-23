@@ -96,6 +96,9 @@ function activate(event: MouseEvent) {
 </template>
 
 <style scoped>
+.yam3x-card[hidden] {
+  display: none;
+}
 .yam3x-card {
   --_yam3x-card-shape: var(--md-sys-shape-corner-medium);
   --_yam3x-card-padding: calc(16px * var(--md-sys-density-spacing-scale, 1));

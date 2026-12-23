@@ -277,6 +277,9 @@ function onFocusOut(event: FocusEvent): void {
 </template>
 
 <style scoped>
+.yam3x-input-chip-set[hidden] {
+  display: none;
+}
 .yam3x-input-chip-set {
   --_yam3x-input-chip-set-gap: max(
     8px,

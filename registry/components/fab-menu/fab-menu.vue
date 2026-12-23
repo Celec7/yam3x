@@ -577,6 +577,9 @@ defineExpose({ open: () => requestExpanded(true), close: () => requestExpanded(f
 </template>
 
 <style>
+.yam3x-fab-menu[hidden] {
+  display: none;
+}
 .yam3x-fab-menu {
   display: inline-flex;
   align-items: flex-end;

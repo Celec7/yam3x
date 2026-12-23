@@ -1,3 +1,6 @@
+.yam3x-date-picker[hidden] {
+  display: none;
+}
 .yam3x-date-picker {
   position: relative;
   color: var(--_yam3x-date-picker-color-on-surface);

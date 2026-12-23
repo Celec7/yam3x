@@ -452,6 +452,7 @@ defineExpose({ show, close, focus: () => trigger.value?.focus(), trigger })
   <div
     ref="root"
     class="yam3x-cascader"
+    :hidden="attrs.hidden === undefined ? undefined : true"
   >
     <button
       :id="controlId"
@@ -663,6 +664,9 @@ defineExpose({ show, close, focus: () => trigger.value?.focus(), trigger })
 </template>
 
 <style>
+.yam3x-cascader[hidden] {
+  display: none;
+}
 .yam3x-cascader {
   --_yam3x-cascader-focus: var(--md-sys-color-secondary);
   inline-size: 100%;

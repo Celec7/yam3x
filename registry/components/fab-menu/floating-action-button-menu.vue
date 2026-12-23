@@ -422,6 +422,9 @@ defineExpose({ open: () => requestExpanded(true), close: () => requestExpanded(f
 </template>
 
 <style>
+.yam3x-floating-action-button-menu[hidden] {
+  display: none;
+}
 .yam3x-floating-action-button-menu {
   display: inline-flex;
   align-items: flex-end;

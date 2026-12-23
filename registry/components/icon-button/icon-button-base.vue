@@ -109,6 +109,9 @@ function onClick(event: MouseEvent) {
 </template>
 
 <style scoped>
+.yam3x-icon-button[hidden] {
+  display: none;
+}
 .yam3x-icon-button {
   --_yam3x-icon-button-density-spacing-scale: var(--md-sys-density-spacing-scale, 1);
   --_yam3x-icon-button-density-container-scale: var(--md-sys-density-container-scale, 1);

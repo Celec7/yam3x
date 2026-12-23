@@ -191,6 +191,9 @@ defineExpose({ show: controller.show, hide: controller.hide })
 </template>
 
 <style scoped>
+.yam3x-rich-tooltip__surface[hidden] {
+  display: none;
+}
 .yam3x-rich-tooltip__surface {
   --_yam3x-rich-tooltip-max-width: var(--yam3x-rich-tooltip-max-width, 320px);
   --_yam3x-rich-tooltip-max-height: calc(100dvh - 16px);

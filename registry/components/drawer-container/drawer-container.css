@@ -1,3 +1,6 @@
+.yam3x-drawer[hidden] {
+  display: none;
+}
 .yam3x-drawer {
   --_yam3x-drawer-system-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-drawer-system-color-surface: var(--md-sys-color-surface);

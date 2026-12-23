@@ -120,6 +120,9 @@ defineExpose({ show: controller.show, hide: controller.hide })
 </template>
 
 <style scoped>
+.yam3x-tooltip__surface[hidden] {
+  display: none;
+}
 .yam3x-tooltip__surface {
   --_yam3x-tooltip-min-width: 40px;
   --_yam3x-tooltip-max-width: var(--yam3x-tooltip-max-width, 320px);

@@ -661,6 +661,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+.yam3x-time-picker[hidden],
+.yam3x-time-picker__control[hidden] {
+  display: none;
+}
 .yam3x-time-picker {
   position: relative;
   display: inline-block;

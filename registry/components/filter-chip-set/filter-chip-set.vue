@@ -145,6 +145,9 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 </template>
 
 <style scoped>
+.yam3x-filter-chip-set[hidden] {
+  display: none;
+}
 .yam3x-filter-chip-set {
   --_yam3x-filter-chip-set-gap: max(
     8px,

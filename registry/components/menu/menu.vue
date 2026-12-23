@@ -369,6 +369,9 @@ defineExpose({ show, hide, toggle, root: host })
 </template>
 
 <style>
+.yam3x-menu[hidden] {
+  display: none;
+}
 .yam3x-menu {
   display: inline-block;
   position: relative;

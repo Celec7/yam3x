@@ -554,6 +554,9 @@ defineExpose({
 </template>
 
 <style>
+.yam3x-split-pane[hidden] {
+  display: none;
+}
 .yam3x-split-pane {
   --_yam3x-split-pane-system-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-split-pane-system-color-outline: var(--md-sys-color-outline);

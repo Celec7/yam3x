@@ -131,6 +131,9 @@ function onLabelPointerDown(event: PointerEvent): void {
 </template>
 
 <style scoped>
+.yam3x-radio-button[hidden] {
+  display: none;
+}
 .yam3x-radio-button {
   --_yam3x-radio-color-primary: var(--md-sys-color-primary);
   --_yam3x-radio-color-on-surface: var(--md-sys-color-on-surface);

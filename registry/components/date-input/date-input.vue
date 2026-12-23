@@ -679,6 +679,9 @@ defineExpose({
 </template>
 
 <style>
+.yam3x-date-input-field[hidden] {
+  display: none;
+}
 .yam3x-date-input-field {
   --_yam3x-date-input-system-color-error: var(--md-sys-color-error);
   --_yam3x-date-input-system-color-on-primary-container: var(--md-sys-color-on-primary-container);

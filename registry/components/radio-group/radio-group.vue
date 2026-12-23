@@ -149,6 +149,9 @@ onBeforeUnmount(() =>
 </template>
 
 <style scoped>
+.yam3x-radio-group[hidden] {
+  display: none;
+}
 .yam3x-radio-group {
   --_yam3x-radio-group-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-radio-group-color-on-surface-variant: var(--md-sys-color-on-surface-variant);

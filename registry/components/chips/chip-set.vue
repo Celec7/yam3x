@@ -17,6 +17,9 @@ withDefaults(defineProps<{ vertical?: boolean; label?: string }>(), {
 </template>
 
 <style scoped>
+.yam3x-chip-set[hidden] {
+  display: none;
+}
 .yam3x-chip-set {
   --_yam3x-chip-set-gap: max(
     8px,

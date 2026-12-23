@@ -35,6 +35,7 @@ const isRadio = computed(() => attrs.role === 'radio')
 <template>
   <span
     class="yam3x-filter-chip-shell"
+    :hidden="attrs.hidden === undefined ? undefined : true"
     :class="[
       `yam3x-filter-chip-shell--${variant}`,
       {
@@ -93,6 +94,9 @@ const isRadio = computed(() => attrs.role === 'radio')
 </template>
 
 <style scoped>
+.yam3x-filter-chip-shell[hidden] {
+  display: none;
+}
 .yam3x-filter-chip-shell {
   --_yam3x-filter-chip-height: calc(32px * var(--md-sys-density-container-scale, 1));
   --_yam3x-filter-chip-spacing-scale: var(--md-sys-density-spacing-scale, 1);
@@ -185,6 +189,9 @@ const isRadio = computed(() => attrs.role === 'radio')
 }
 .yam3x-filter-chip-shell--elevated.yam3x-filter-chip-shell--selected {
   background: var(--_yam3x-filter-chip-selected-container);
+}
+.yam3x-filter-chip[hidden] {
+  display: none;
 }
 .yam3x-filter-chip {
   --yam3x-control-height: var(--_yam3x-filter-chip-height);

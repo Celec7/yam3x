@@ -34,6 +34,9 @@ const labelId = computed(() => `yam3x-option-group-${generatedId}`)
 </template>
 
 <style>
+.yam3x-option-group[hidden] {
+  display: none;
+}
 .yam3x-option-group {
   display: flex;
   flex-direction: column;

@@ -173,6 +173,9 @@ provide(segmentedButtonGroupKey, {
 </template>
 
 <style>
+.yam3x-segmented-button[hidden] {
+  display: none;
+}
 .yam3x-segmented-button {
   /* System inputs mapped by this component. */
   --_yam3x-segmented-button-color-on-surface: var(--md-sys-color-on-surface);
@@ -293,6 +296,9 @@ provide(segmentedButtonGroupKey, {
   width: max-content;
   max-width: 100%;
   align-items: center;
+}
+.yam3x-segmented-button__segment[hidden] {
+  display: none;
 }
 .yam3x-segmented-button__segment {
   position: relative;

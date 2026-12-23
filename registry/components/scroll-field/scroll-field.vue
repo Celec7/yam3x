@@ -660,6 +660,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.yam3x-scroll-field[hidden] {
+  display: none;
+}
 .yam3x-scroll-field {
   --_yam3x-scroll-field-width-fallback: 120px;
   --_yam3x-scroll-field-height: var(--yam3x-scroll-field-height, 200px);

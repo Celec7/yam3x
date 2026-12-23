@@ -37,6 +37,16 @@ describe('Number field localized values', () => {
 })
 
 describe('Number field editing', () => {
+  it('forwards the native hidden attribute to its root instead of the input', () => {
+    const wrapper = mount(NumberField, {
+      props: { label: 'Quantity' },
+      attrs: { hidden: true },
+    })
+    expect(wrapper.attributes('hidden')).toBeDefined()
+    expect(wrapper.get('input').attributes('hidden')).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it.each([
     [true, 'Check this field.'],
     ['External error', 'External error'],

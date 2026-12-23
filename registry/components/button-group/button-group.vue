@@ -441,6 +441,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.yam3x-button-group[hidden] {
+  display: none;
+}
 .yam3x-button-group {
   --_yam3x-button-group-standard-between-space: 12px;
   --_yam3x-button-group-connected-between-space: 2px;

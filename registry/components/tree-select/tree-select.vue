@@ -406,6 +406,7 @@ defineExpose({ show, close, focus: () => trigger.value?.focus(), trigger })
   <div
     ref="root"
     class="yam3x-tree-select"
+    :hidden="attrs.hidden === undefined ? undefined : true"
     :class="{ 'yam3x-tree-select--multiple': multiple, 'yam3x-tree-select--disabled': disabled }"
   >
     <div
@@ -569,6 +570,9 @@ defineExpose({ show, close, focus: () => trigger.value?.focus(), trigger })
 </template>
 
 <style>
+.yam3x-tree-select[hidden] {
+  display: none;
+}
 .yam3x-tree-select {
   --_yam3x-tree-select-spacing-scale: var(--md-sys-density-spacing-scale, 1);
   --_yam3x-tree-select-gap: calc(8px * var(--_yam3x-tree-select-spacing-scale));

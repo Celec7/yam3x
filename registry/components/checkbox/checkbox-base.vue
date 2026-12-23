@@ -187,6 +187,9 @@ function onReset(): void {
 </template>
 
 <style scoped>
+.yam3x-checkbox[hidden] {
+  display: none;
+}
 .yam3x-checkbox {
   --_yam3x-checkbox-target-size: var(--md-sys-touch-target-size, 48px);
   --_yam3x-checkbox-state-layer-size: 40px;

@@ -1,3 +1,7 @@
+.yam3x-snackbar-host[hidden],
+.yam3x-snackbar[hidden] {
+  display: none;
+}
 .yam3x-snackbar-host {
   --_yam3x-snackbar-density-scale: var(--md-sys-density-spacing-scale, 1);
   --_yam3x-snackbar-spacing-8: calc(8px * var(--_yam3x-snackbar-density-scale));

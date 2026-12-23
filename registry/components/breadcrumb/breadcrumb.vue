@@ -145,6 +145,9 @@ const navigationLabel = computed(() =>
 </template>
 
 <style scoped>
+.yam3x-breadcrumb[hidden] {
+  display: none;
+}
 .yam3x-breadcrumb {
   --_yam3x-breadcrumb-system-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-breadcrumb-system-color-on-surface-variant: var(--md-sys-color-on-surface-variant);

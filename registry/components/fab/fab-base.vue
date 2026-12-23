@@ -290,6 +290,10 @@ function onClick(event: MouseEvent) {
 </template>
 
 <style scoped>
+.yam3x-floating-action-button[hidden],
+.yam3x-extended-fab[hidden] {
+  display: none;
+}
 :is(.yam3x-floating-action-button, .yam3x-extended-fab) {
   --yam3x-control-height: var(--_yam3x-fab-container-height);
   --_yam3x-fab-line-height: var(--_yam3x-fab-label-text-line-height);

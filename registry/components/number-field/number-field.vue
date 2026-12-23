@@ -73,7 +73,9 @@ const slots = defineSlots<{
 const attrs = useAttrs()
 const inputAttrs = computed(() =>
   Object.fromEntries(
-    Object.entries(attrs).filter(([key]) => !['class', 'style', 'aria-describedby'].includes(key)),
+    Object.entries(attrs).filter(
+      ([key]) => !['class', 'style', 'aria-describedby', 'hidden'].includes(key),
+    ),
   ),
 )
 const uid = useId().replace(/:/g, '')
@@ -313,6 +315,7 @@ defineExpose({
     :error="visibleError"
     :width="width"
     :hide-required-marker="hideRequiredMarker"
+    :hidden="attrs.hidden === undefined ? undefined : true"
     :class="['yam3x-number-field', attrs.class]"
     :style="attrs.style as StyleValue"
   >
@@ -404,6 +407,9 @@ defineExpose({
 </template>
 
 <style>
+.yam3x-number-field[hidden] {
+  display: none;
+}
 .yam3x-number-field {
   --_yam3x-number-field-target-size: var(--md-sys-touch-target-size, 48px);
   --_yam3x-number-field-error-color: var(

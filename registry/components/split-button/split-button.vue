@@ -103,6 +103,7 @@ const forwardedPrimaryAttrs = computed(() => {
   delete result.class
   delete result.style
   delete result.role
+  delete result.hidden
   return result
 })
 
@@ -229,6 +230,7 @@ defineExpose({
     ref="root"
     :class="$attrs.class"
     :style="$attrs.style"
+    :hidden="$attrs.hidden === undefined ? undefined : true"
     :variant="variant"
     :size="size"
     :shape="shape"

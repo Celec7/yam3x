@@ -1,3 +1,6 @@
+.yam3x-navigation-sidebar[hidden] {
+  display: none;
+}
 .yam3x-navigation-sidebar {
   --_yam3x-navigation-sidebar-color-surface: var(--md-sys-color-surface);
   --_yam3x-navigation-sidebar-color-surface-container: var(--md-sys-color-surface-container);

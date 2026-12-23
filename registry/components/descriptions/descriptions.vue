@@ -97,6 +97,9 @@ const { messages } = useComponentLocale(
 </template>
 
 <style scoped>
+.yam3x-descriptions[hidden] {
+  display: none;
+}
 .yam3x-descriptions {
   --_yam3x-descriptions-gap: var(
     --yam3x-descriptions-gap,

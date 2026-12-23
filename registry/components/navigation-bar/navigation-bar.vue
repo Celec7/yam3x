@@ -52,6 +52,9 @@ provide(navigationBarContextKey, { modelValue, activate })
 </template>
 
 <style>
+.yam3x-navigation-bar[hidden] {
+  display: none;
+}
 .yam3x-navigation-bar {
   --_yam3x-navigation-bar-container-height: 64px;
   --_yam3x-navigation-bar-container-color: var(--md-sys-color-surface-container);
