@@ -108,7 +108,7 @@
     var(--_yam3x-drawer-system-shape-corner-large, 16px)
   );
 }
-.yam3x-drawer__panel--overlay.yam3x-drawer__panel--open {
+.yam3x-drawer__panel--overlay {
   background: var(
     --yam3x-modal-drawer-container-color,
     var(--yam3x-drawer-container-color, var(--_yam3x-drawer-system-color-surface-container-low))
