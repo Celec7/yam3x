@@ -282,9 +282,9 @@ function onClick(event: MouseEvent) {
       </span>
       <span
         v-if="isExtended"
-        class="yam3x-fab__label"
-        ><slot
-      /></span>
+        class="yam3x-fab__label-clip"
+        ><span class="yam3x-fab__label"><slot /></span>
+      </span>
     </span>
   </component>
 </template>
@@ -327,8 +327,7 @@ function onClick(event: MouseEvent) {
     background-color var(--_yam3x-fab-fast-effects),
     box-shadow var(--_yam3x-fab-default-effects),
     color var(--_yam3x-fab-fast-effects),
-    border-radius var(--_yam3x-fab-default-effects),
-    max-inline-size var(--_yam3x-fab-extended-motion);
+    border-radius var(--_yam3x-fab-default-effects);
 }
 
 .yam3x-fab__content {
@@ -342,27 +341,34 @@ function onClick(event: MouseEvent) {
 
 .yam3x-extended-fab .yam3x-fab__content {
   gap: calc(var(--_yam3x-fab-icon-label-space) * var(--_yam3x-fab-spacing-scale));
+  transition: gap var(--_yam3x-fab-extended-motion);
 }
 .yam3x-extended-fab--expanded {
   min-inline-size: max(
     80px,
     calc(var(--_yam3x-fab-container-height) * var(--_yam3x-fab-container-scale))
   );
-  max-inline-size: 100vw;
 }
-.yam3x-extended-fab--collapsed {
-  max-inline-size: calc(var(--_yam3x-fab-container-height) * var(--_yam3x-fab-container-scale));
+.yam3x-extended-fab--collapsed .yam3x-fab__content {
+  gap: 0;
+}
+.yam3x-fab__label-clip {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  min-inline-size: 0;
+  transition: grid-template-columns var(--_yam3x-fab-extended-motion);
+}
+.yam3x-extended-fab--collapsed .yam3x-fab__label-clip {
+  grid-template-columns: 0fr;
 }
 .yam3x-extended-fab .yam3x-fab__label {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
   transition: opacity var(--_yam3x-fab-fast-effects);
 }
 .yam3x-extended-fab--collapsed .yam3x-fab__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
   opacity: 0;
 }
 .yam3x-fab__icon svg {

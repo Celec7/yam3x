@@ -168,15 +168,17 @@ test('Extended FAB collapses its label visually while keeping the action name av
   await expanded.uncheck()
   await expect(fab).toHaveClass(/yam3x-extended-fab--collapsed/)
   await expect(fab).toHaveAccessibleName('Create')
-  await expect(fab.locator('.yam3x-fab__label')).toHaveCSS('width', '1px')
   await expect(fab.locator('.yam3x-fab__label')).toHaveCSS('opacity', '0')
+  expect((await fab.locator('.yam3x-fab__label').boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
   await expect
     .poll(() =>
       fab.evaluate((element) => {
         const style = getComputedStyle(element)
         return [
-          style.transitionProperty.includes('max-inline-size'),
           style.transitionProperty.includes('border-radius'),
+          getComputedStyle(
+            element.querySelector('.yam3x-fab__label-clip')!,
+          ).transitionProperty.includes('grid-template-columns'),
           getComputedStyle(element.querySelector('.yam3x-fab__label')!).transitionProperty.includes(
             'opacity',
           ),
