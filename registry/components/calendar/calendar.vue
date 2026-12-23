@@ -254,36 +254,68 @@ function hasAllowedMonth(year: number, month: number): boolean {
   if (!props.isDateSelectable) return true
   return hasSelectableDateInMonth(year, month, isAllowed)
 }
+function hasAllowedYearRange(start: number, end: number): boolean {
+  for (let year = start; year <= end; year++) if (hasAllowedYear(year)) return true
+  return false
+}
+function firstAllowedYear(start: number, end: number, preferred: number): number | null {
+  const target = Math.min(end, Math.max(start, preferred))
+  if (hasAllowedYear(target)) return target
+  for (let distance = 1; distance <= end - start; distance++) {
+    if (target + distance <= end && hasAllowedYear(target + distance)) return target + distance
+    if (target - distance >= start && hasAllowedYear(target - distance)) return target - distance
+  }
+  return null
+}
+function firstAllowedMonth(year: number, preferred: number): number | null {
+  if (hasAllowedMonth(year, preferred)) return preferred
+  for (let distance = 1; distance < 12; distance++) {
+    const after = preferred + distance
+    if (after < 12 && hasAllowedMonth(year, after)) return after
+    const before = preferred - distance
+    if (before >= 0 && hasAllowedMonth(year, before)) return before
+  }
+  return null
+}
 const canPrevious = computed(() => {
   const value = visibleMonth.value
-  if (view.value === 'month')
-    return !props.minDate || toIsoDate(addDays(value, -1)) >= props.minDate
-  if (view.value === 'year')
-    return (
-      !props.minDate ||
-      toIsoDate(createUtcDate(value.getUTCFullYear() - 1, 11, 31)) >= props.minDate
-    )
-  return !props.minDate || toIsoDate(createUtcDate(yearPage.value[0] - 1, 11, 31)) >= props.minDate
+  if (view.value === 'month') {
+    const previous = addMonths(value, -1)
+    return hasAllowedMonth(previous.getUTCFullYear(), previous.getUTCMonth())
+  }
+  if (view.value === 'year') return hasAllowedYear(value.getUTCFullYear() - 1)
+  return hasAllowedYearRange(yearPage.value[0] - 18, yearPage.value[0] - 1)
 })
 const canNext = computed(() => {
   const value = visibleMonth.value
-  if (view.value === 'month')
-    return (
-      !props.maxDate ||
-      toIsoDate(createUtcDate(value.getUTCFullYear(), value.getUTCMonth() + 1, 1)) <= props.maxDate
-    )
-  if (view.value === 'year')
-    return (
-      !props.maxDate || toIsoDate(createUtcDate(value.getUTCFullYear() + 1, 0, 1)) <= props.maxDate
-    )
-  return !props.maxDate || toIsoDate(createUtcDate(yearPage.value[1] + 1, 0, 1)) <= props.maxDate
+  if (view.value === 'month') {
+    const next = addMonths(value, 1)
+    return hasAllowedMonth(next.getUTCFullYear(), next.getUTCMonth())
+  }
+  if (view.value === 'year') return hasAllowedYear(value.getUTCFullYear() + 1)
+  return hasAllowedYearRange(yearPage.value[1] + 1, yearPage.value[1] + 18)
 })
 function navigate(delta: number): void {
   if ((delta < 0 && !canPrevious.value) || (delta > 0 && !canNext.value)) return
   direction.value = delta < 0 ? 'previous' : 'next'
-  if (view.value === 'month') visibleMonth.value = addMonths(visibleMonth.value, delta)
-  else if (view.value === 'year') visibleMonth.value = addMonths(visibleMonth.value, delta * 12)
-  else visibleMonth.value = addMonths(visibleMonth.value, delta * 18 * 12)
+  if (view.value === 'month') {
+    visibleMonth.value = addMonths(visibleMonth.value, delta)
+    focusMonth.value = null
+    focusYear.value = null
+  } else if (view.value === 'year') {
+    visibleMonth.value = addMonths(visibleMonth.value, delta * 12)
+    const year = visibleMonth.value.getUTCFullYear()
+    focusYear.value = year
+    focusMonth.value = firstAllowedMonth(year, focusMonth.value ?? visibleMonth.value.getUTCMonth())
+  } else {
+    visibleMonth.value = addMonths(visibleMonth.value, delta * 18 * 12)
+    focusYear.value = firstAllowedYear(
+      yearPage.value[0],
+      yearPage.value[1],
+      visibleMonth.value.getUTCFullYear(),
+    )
+    focusMonth.value = null
+  }
   activeDate.value = createUtcDate(
     visibleMonth.value.getUTCFullYear(),
     visibleMonth.value.getUTCMonth(),

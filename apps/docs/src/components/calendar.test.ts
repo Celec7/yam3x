@@ -47,4 +47,31 @@ describe('Calendar', () => {
     await instance.focusActiveCell()
     wrapper.unmount()
   })
+
+  it('disables calendar navigation into months with no selectable dates', () => {
+    const wrapper = mount(Calendar, {
+      props: {
+        startAt: '2026-02-10',
+        locale: 'en-US',
+        isDateSelectable: (value: string) => value.startsWith('2026-02'),
+      },
+    })
+    expect(wrapper.get('button[aria-label="Previous month"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('button[aria-label="Next month"]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('keeps an active year option when paging the 18-year view', async () => {
+    const wrapper = mount(Calendar, { props: { startAt: '2026-10-05', locale: 'en-US' } })
+    const instance = wrapper.vm as unknown as { togglePeriod: () => void }
+    instance.togglePeriod()
+    await nextTick()
+    const active = wrapper.get('[data-active-option="true"]')
+    await active.trigger('keydown', { key: 'PageDown' })
+    await nextTick()
+    const next = wrapper.get('[data-active-option="true"]')
+    expect(next.text()).toBe('2044')
+    expect(next.attributes('tabindex')).toBe('0')
+    wrapper.unmount()
+  })
 })
