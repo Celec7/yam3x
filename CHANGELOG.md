@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.0
+
+This release adds the ColorPicker project extension and adopts it in the theme guide.
+
+### Added
+
+- **ColorPicker project extension.** `ColorPicker` edits a general-purpose sRGB color with optional alpha, popover/inline/dialog layouts, HEX/RGB/HSV field modes, a saturation/value pad with pointer capture, hue/alpha sliders, native form submission and reset, and a footer slot for caller-owned presets or actions. It uses a connected Button Group for format selection and the platform EyeDropper where available; Electron embeds hide the unavailable eyedropper. It does not own theme variants, HCT palettes, or persistence. See the [Color picker page](https://yam3x.iscccc.cc/components/color-picker).
+- **Color picker documentation and demos.** Added English and Chinese component pages, the project design guide, examples for alpha, layout modes, and disabled state, and `colorPicker` localization messages for `en-US` and `zh-CN`.
+- **Theme guide uses ColorPicker.** The theme guide source-color control now uses `ColorPicker` with alpha disabled.
+
+### Upgrade
+
+No API migration is required for this release. Copied source installations do not need to change existing components; to adopt ColorPicker, add it with the CLI and merge the added localization messages if using a custom locale copy, following the [source update guide](https://yam3x.iscccc.cc/guide/maintain/updating):
+
+```sh
+pnpm dlx @celec7/yam3x@latest status
+pnpm dlx @celec7/yam3x@latest diff
+pnpm dlx @celec7/yam3x@latest add color-picker
+```
+
+Resolve conflicts manually before finalizing the upgrade. [Compare changes from 0.9.0](https://github.com/Celec7/yam3x/compare/v0.9.0...v0.10.0).
+
 ## 0.9.0
 
 This release aligns Split pane divider interaction with Material 3 adaptive panes and fixes Chip icon sizing.
