@@ -325,9 +325,7 @@ function commitDraft(id: DateInputSegment): void {
   if (value) {
     const problem = validCandidate(value)
     if (!problem) {
-      const nextDraft = { ...draft.value }
-      delete nextDraft[id]
-      setDraft(nextDraft)
+      setDraft({})
       emitValue(value)
     }
   }
