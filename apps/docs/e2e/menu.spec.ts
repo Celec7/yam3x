@@ -727,6 +727,30 @@ test('scrollable gap groups fall back to separators', async ({ page }) => {
   await expect(menu.getByRole('menuitem')).toHaveCount(4)
 })
 
+test('gap layout overflow determines scrollability before switching to separators', async ({
+  page,
+}) => {
+  const trigger = page.getByRole('button', { name: 'Open grouped menu' })
+  await trigger.click()
+  let menu = page.getByRole('menu', { name: 'Grouped actions' })
+  await settleMenuMotion(menu)
+  await expect(menu).not.toHaveClass(/yam3x-menu__panel--scrollable/)
+  const fullHeight = await menu.evaluate((element) => element.scrollHeight)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await trigger.evaluate(
+    (element, maxHeight) =>
+      (element.closest('.yam3x-menu') as HTMLElement).style.setProperty(
+        '--yam3x-menu-container-max-height',
+        `${maxHeight}px`,
+      ),
+    fullHeight - 2,
+  )
+  await trigger.click()
+  menu = page.getByRole('menu', { name: 'Grouped actions' })
+  await expect(menu).toHaveClass(/yam3x-menu__panel--scrollable/)
+})
+
 test('flexible leading and trailing slots keep a 48px target inside one action', async ({
   page,
 }) => {

@@ -214,9 +214,9 @@ watch(
 )
 function updateScrollable() {
   if (!panel.value) return
-  panel.value.classList.add('yam3x-menu__panel--measuring-gapless')
+  panel.value.classList.add('yam3x-menu__panel--measuring-full')
   const next = panel.value.scrollHeight > panel.value.clientHeight + 1
-  panel.value.classList.remove('yam3x-menu__panel--measuring-gapless')
+  panel.value.classList.remove('yam3x-menu__panel--measuring-full')
   isScrollable.value = next
 }
 function onItemMouseenter(item: MenuItem, index: number) {
@@ -471,6 +471,7 @@ watch(
       v-for="group in groups"
       :key="group.key"
       class="yam3x-menu__group"
+      :data-gap-group="group.hasGapBefore || group.hasGapAfter || undefined"
       :class="{
         'yam3x-menu__group--separated': !isScrollable && (group.hasGapBefore || group.hasGapAfter),
       }"

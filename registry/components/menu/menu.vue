@@ -604,20 +604,31 @@ defineExpose({ show, hide, toggle, root: host })
   margin-inline: var(--_yam3x-menu-divider-inset);
   background: var(--_yam3x-menu-color-divider);
 }
-.yam3x-menu__panel--scrollable .yam3x-menu__gap,
-.yam3x-menu__panel--measuring-gapless .yam3x-menu__gap {
+.yam3x-menu__panel--scrollable .yam3x-menu__gap {
   display: none;
 }
-.yam3x-menu__panel--scrollable .yam3x-menu__gap-divider,
-.yam3x-menu__panel--measuring-gapless .yam3x-menu__gap-divider {
+.yam3x-menu__panel--scrollable .yam3x-menu__gap-divider {
   display: block;
 }
-.yam3x-menu__panel--scrollable .yam3x-menu__group--separated,
-.yam3x-menu__panel--measuring-gapless .yam3x-menu__group--separated {
+.yam3x-menu__panel--scrollable .yam3x-menu__group--separated {
   display: contents;
 }
-.yam3x-menu__panel--measuring-gapless.yam3x-menu__panel--has-gaps {
+.yam3x-menu__panel--measuring-full .yam3x-menu__gap {
+  display: block;
+}
+.yam3x-menu__panel--measuring-full .yam3x-menu__gap-divider {
+  display: none;
+}
+.yam3x-menu__panel--measuring-full .yam3x-menu__group[data-gap-group] {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding: var(--_yam3x-menu-group-padding);
+  border-radius: var(--_yam3x-menu-group-shape);
   background: var(--_yam3x-menu-container-color);
+}
+.yam3x-menu__panel--measuring-full.yam3x-menu__panel--has-gaps {
+  background: transparent;
 }
 .yam3x-menu__panel--active {
   border-radius: var(--_yam3x-menu-active-container-shape);
