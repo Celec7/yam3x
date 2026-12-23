@@ -362,6 +362,7 @@ test('disabled FAB menu actions share styling and keyboard behavior across both 
     const styles = getComputedStyle(element)
     return { backgroundColor: styles.backgroundColor, color: styles.color }
   })
+  await expect(convenienceDisabled).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   await convenienceDisabled.click({ force: true })
   await expect(convenienceTrigger).toHaveAttribute('aria-expanded', 'true')
   await convenienceTrigger.focus()
@@ -387,6 +388,7 @@ test('disabled FAB menu actions share styling and keyboard behavior across both 
   await expect(compoundDisabled).toHaveAttribute('tabindex', '-1')
   await expect(compoundDisabled).toHaveCSS('background-color', convenienceColors.backgroundColor)
   await expect(compoundDisabled).toHaveCSS('color', convenienceColors.color)
+  await expect(compoundDisabled).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   await compoundDisabled.click({ force: true })
   await expect(compoundTrigger).toHaveAttribute('aria-expanded', 'true')
   await compoundTrigger.focus()

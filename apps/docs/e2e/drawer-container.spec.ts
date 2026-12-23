@@ -458,7 +458,7 @@ test('auto mode follows compact, medium, and expanded widths without losing open
     .toBeCloseTo(0, 0)
   await expect(page.locator('.drawer-demo__main')).toContainText('Current page: Home')
   const rtlStart = await panel.boundingBox()
-  const rtlDragX = rtlStart!.x + 36
+  const rtlDragX = rtlStart!.x + 8
   const rtlDragY = rtlStart!.y + rtlStart!.height / 2
   await page.mouse.move(rtlDragX, rtlDragY)
   await page.mouse.down()
