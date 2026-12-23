@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.9.0
+
+This release aligns Split pane divider interaction with Material 3 adaptive panes and fixes Chip icon sizing.
+
+### Added
+
+- **Split pane anchors and fling snapping.** `SplitPane` detents accept percentages, `{ proportion }` values in 0–1, and pixel offsets from the start or end edge via `{ start }` and `{ end }`; `SplitPaneAnchor` is exported. Releasing a drag at 200 px/s or more settles on the next anchor in the fling direction when one exists, otherwise on the nearest anchor, and emits one `change` for the completed interaction.
+- **Split pane collapse toggle.** Double-click, double-tap, touch or pen long press, and Enter toggle between the collapsed size and the last expanded ratio while dragging suppresses the toggle. Space still cycles detents, optionally wrapping with `wrapDetents`.
+- **Split pane adaptive handle.** The divider keeps a 24 px spacer with an invisible 48 px continuous hit area that expands inward when a collapsed pane puts the spacer on the window edge. It uses the Material 3 adaptive drag-handle geometry and colors, pressed and dragged states, a 3 px secondary focus ring offset 2 px around the handle, and 38% opacity when disabled.
+- **Sticky content-height handle.** In `content-height` horizontal layouts the handle remains visible and sticky within the scrollport over a full-height 1 px `outline-variant` line that thickens to 2 px on hover and 3 px while dragging.
+
+### Fixed
+
+- **Chips size icons through the Icon contract.** Assist, Suggestion, Filter, and Input chips map their 18 px icon size to `--yam3x-icon-size`, keeping font glyphs and registered SVGs in the same square box without cropping or non-uniform scaling. `Icon` no longer shrinks inside flex containers.
+- **Split pane focus and demo appearance.** Focus is drawn around the handle rather than the full resize track, the content-height hover line matches the resting handle color, and the documentation demo stays within the page column.
+
+### Upgrade
+
+No API migration is required for this release. Copied source installations should merge the affected Split pane, Chip, and Icon files per the [source update guide](https://yam3x.iscccc.cc/guide/maintain/updating) and the CLI:
+
+```sh
+pnpm dlx @celec7/yam3x@latest status
+pnpm dlx @celec7/yam3x@latest diff
+pnpm dlx @celec7/yam3x@latest upgrade --apply-clean
+```
+
+Resolve conflicts manually before finalizing the upgrade. [Compare changes from 0.8.1](https://github.com/Celec7/yam3x/compare/v0.8.1...v0.9.0).
+
 ## 0.8.1
 
 This patch release updates workspace dependencies and fixes focus handling during Calendar month transitions and Select popup dismissal.
