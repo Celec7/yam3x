@@ -43,6 +43,12 @@ The content demo compares one-, two-, and three-line static items, avatar and ic
 
 The selection demo combines a single-select listbox, a multiple listbox, and a native form. It shows selected and disabled options, keyboard roving, `required` validation with the invalid state, submitted values, and reset. The appearance and dragged-state controls apply to every list in the demo.
 
+::: details View demo source
+
+<<< ./demos/ListSelectionExample.vue{vue}
+
+:::
+
 ### Full-screen expandable item
 
 <div class="vp-raw yam3x-doc-demo-theme"><ListFullScreenExample /></div>
@@ -54,12 +60,6 @@ The selection demo combines a single-select listbox, a multiple listbox, and a n
 :::
 
 The full-screen presentation opens a named modal dialog with focus trapped inside, a back action, Escape dismissal, and focus return to the header.
-
-::: details View demo source
-
-<<< ./demos/ListSelectionExample.vue{vue}
-
-:::
 
 ## Use in your app
 

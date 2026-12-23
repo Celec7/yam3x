@@ -2,6 +2,7 @@
 import ListExample from '../../components/demos/ListExample.vue'
 import ListContentExample from '../../components/demos/ListContentExample.vue'
 import ListSelectionExample from '../../components/demos/ListSelectionExample.vue'
+import ListFullScreenExample from '../../components/demos/ListFullScreenExample.vue'
 </script>
 
 # Lists
@@ -42,23 +43,23 @@ List 属于 Material 3 Expressive 组件组。项目导出一个支持 standard 
 
 选择演示组合单选 listbox、多选 listbox 和原生表单。它展示选中与禁用选项、键盘漫游、`required` 校验及无效状态、提交值和重置。外观与拖动状态控件作用于演示中的每个列表。
 
+::: details 查看演示源码
+
+<<< ../../components/demos/ListSelectionExample.vue{vue}
+
+:::
+
 ### 全屏展开项
 
 <div class="vp-raw yam3x-doc-demo-theme"><ListFullScreenExample /></div>
 
 ::: details 查看演示源码
 
-<<< ./demos/ListFullScreenExample.vue{vue}
+<<< ../../components/demos/ListFullScreenExample.vue{vue}
 
 :::
 
 全屏呈现会打开带名称的模态对话框，焦点限制在对话框内，提供返回操作，可按 Escape 关闭并把焦点归还到标题行。
-
-::: details 查看演示源码
-
-<<< ../../components/demos/ListSelectionExample.vue{vue}
-
-:::
 
 ## 在应用中使用
 
