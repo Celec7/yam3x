@@ -189,10 +189,9 @@ function syncActionStacking(): void {
     return
   }
   const gap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0
-  const required = items.reduce(
-    (width, item) => width + item.getBoundingClientRect().width,
-    0,
-  ) + gap * (items.length - 1)
+  const required =
+    items.reduce((width, item) => width + item.getBoundingClientRect().width, 0) +
+    gap * (items.length - 1)
   actionsStacked.value = required > actions.clientWidth + 1
 }
 function observeActions(): void {

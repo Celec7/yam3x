@@ -118,7 +118,7 @@ describe('DateInput accessible group label', () => {
       attachTo: document.body,
     })
     const day = wrapper.findAll('.yam3x-date-input__segment')[1]!
-    day.element.focus()
+    ;(day.element as HTMLInputElement).focus()
     await day.setValue('29')
     ;(day.element as HTMLInputElement).blur()
     await flushPromises()
