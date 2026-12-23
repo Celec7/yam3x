@@ -72,10 +72,12 @@ function tabIndex(value: string): 0 | -1 {
 }
 
 function registerItem(item: SegmentedButtonItemRecord): () => void {
+  const element = item.element
   items.value = [...items.value, item]
   return () => {
-    items.value = items.value.filter((entry) => entry !== item)
-    if (focusedValue.value === item.value) focusedValue.value = null
+    const removed = items.value.filter((entry) => entry.element === element)
+    items.value = items.value.filter((entry) => entry.element !== element)
+    if (removed.some((entry) => entry.value === focusedValue.value)) focusedValue.value = null
   }
 }
 
