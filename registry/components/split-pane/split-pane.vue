@@ -114,14 +114,30 @@ let lastExpandedValue = 50
 function finiteClamp(value: number, min: number, max: number) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
 }
+function paneHasVisibleContent(pane: HTMLElement | null): boolean {
+  for (const node of pane?.childNodes ?? []) {
+    if (node.nodeType === 3) {
+      if (node.textContent?.trim()) return true
+      continue
+    }
+    if (node.nodeType !== 1) continue
+    const element = node as HTMLElement
+    if (element.hasAttribute('hidden')) continue
+    const style = getComputedStyle(element)
+    if (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      style.visibility === 'collapse'
+    )
+      continue
+    return true
+  }
+  return false
+}
 function updatePanePresence() {
   const previousPresence = `${hasStart.value}:${hasEnd.value}`
-  hasStart.value = [...(startPane.value?.children ?? [])].some(
-    (element) => !element.hasAttribute('hidden'),
-  )
-  hasEnd.value = [...(endPane.value?.children ?? [])].some(
-    (element) => !element.hasAttribute('hidden'),
-  )
+  hasStart.value = paneHasVisibleContent(startPane.value)
+  hasEnd.value = paneHasVisibleContent(endPane.value)
   if (previousPresence !== `${hasStart.value}:${hasEnd.value}`) observeSeparator()
 }
 function updateMeasuredSize() {
@@ -436,7 +452,10 @@ onMounted(() => {
   syncOrientation()
   updatePanePresence()
   updateMeasuredSize()
-  resizeObserver = new ResizeObserver(updateMeasuredSize)
+  resizeObserver = new ResizeObserver(() => {
+    updateMeasuredSize()
+    updatePanePresence()
+  })
   if (root.value) resizeObserver.observe(root.value)
   observeSeparator()
   observer = new MutationObserver(updatePanePresence)
@@ -445,7 +464,7 @@ onMounted(() => {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['hidden'],
+      attributeFilter: ['hidden', 'style', 'class'],
     })
   lastExpandedValue =
     value.value > collapsedValue.value
@@ -751,7 +770,7 @@ defineExpose({
 }
 .yam3x-split-pane--content-height .yam3x-split-pane__separator:focus-visible::before {
   inline-size: 3px;
-  background: var(--_yam3x-split-pane-handle-focus-color);
+  background: var(--_yam3x-split-pane-system-color-secondary);
 }
 .yam3x-split-pane--content-height.yam3x-split-pane--dragging .yam3x-split-pane__separator::before {
   inline-size: 3px;

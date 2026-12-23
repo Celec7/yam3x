@@ -568,6 +568,17 @@ test('content-height returns scrolling to the page and uses a line divider', asy
   await expect
     .poll(() => separator.evaluate((element) => getComputedStyle(element, '::before').inlineSize))
     .toBe('3px')
+  const focusColor = await root.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--md-sys-color-secondary)'
+    element.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  expect(
+    await separator.evaluate((element) => getComputedStyle(element, '::before').backgroundColor),
+  ).toBe(focusColor)
   expect(await separator.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('none')
 
   await page.getByRole('button', { name: 'Collapse start pane' }).click()
