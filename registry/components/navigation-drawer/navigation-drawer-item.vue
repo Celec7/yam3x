@@ -26,11 +26,12 @@ const props = withDefaults(
     label: string
     href?: string
     disabled?: boolean
+    disabledInteractive?: boolean
     target?: string
     rel?: string
     download?: boolean | string
   }>(),
-  { disabled: false },
+  { disabled: false, disabledInteractive: false },
 )
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{
@@ -75,7 +76,11 @@ if (!hasChildren.value && props.href === undefined)
 const expanded = computed(() => hasChildren.value && open.value)
 const selected = computed(() => !hasChildren.value && menu.current.value === props.value)
 const selectedBranch = computed(() => hasChildren.value && expanded.value)
-const isDisabled = computed(() => menu.parentDisabled.value || props.disabled)
+const hardDisabled = computed(() => menu.parentDisabled.value || props.disabled)
+const isDisabled = computed(() => hardDisabled.value || props.disabledInteractive)
+const interactiveDisabled = computed(
+  () => !hardDisabled.value && Boolean(props.disabledInteractive),
+)
 const ancestors = computed(() => [...menu.ancestors.value, props.value])
 const nestedContext = { ...menu, parentDisabled: isDisabled, ancestors }
 const controlId = `${id}-control`
@@ -189,13 +194,15 @@ onBeforeUnmount(() => {
       data-yam3x-ripple-target=".yam3x-navigation-drawer__indicator"
       data-yam3x-ripple-container-target=".yam3x-navigation-drawer__indicator"
       :data-label="props.label"
-      :href="props.href"
-      :target="props.target"
-      :rel="props.rel"
-      :download="props.download === false ? undefined : props.download"
+      :data-disabled-interactive="interactiveDisabled || undefined"
+      :href="isDisabled ? undefined : props.href"
+      :target="isDisabled ? undefined : props.target"
+      :rel="isDisabled ? undefined : props.rel"
+      :download="isDisabled ? undefined : props.download === false ? undefined : props.download"
+      :role="isDisabled ? 'link' : undefined"
       :aria-disabled="isDisabled || undefined"
       :aria-current="selected ? 'page' : undefined"
-      :tabindex="isDisabled ? -1 : undefined"
+      :tabindex="isDisabled ? (interactiveDisabled ? 0 : -1) : undefined"
       @click="onItemClick"
       @keydown="onItemKeydown"
     >
@@ -233,8 +240,10 @@ onBeforeUnmount(() => {
       data-yam3x-ripple-target=".yam3x-navigation-drawer__indicator"
       data-yam3x-ripple-container-target=".yam3x-navigation-drawer__indicator"
       :data-label="props.label"
+      :data-disabled-interactive="interactiveDisabled || undefined"
       type="button"
-      :disabled="isDisabled"
+      :disabled="isDisabled && !interactiveDisabled"
+      :aria-disabled="isDisabled || undefined"
       :aria-expanded="hasChildren ? expanded : undefined"
       :aria-controls="hasChildren ? childrenId : undefined"
       @click="onItemClick"

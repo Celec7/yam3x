@@ -102,6 +102,54 @@ describe('NavigationDrawer', () => {
     wrapper.unmount()
   })
 
+  it('keeps disabledInteractive destinations focusable without activating them', async () => {
+    const wrapper = mount(NavigationDrawer, {
+      attachTo: document.body,
+      props: {
+        mode: 'standard',
+        selected: 'inbox',
+        label: 'Main navigation',
+        onSelect: (_value: string, _href: string | undefined, event: MouseEvent) => {
+          event.preventDefault()
+        },
+      },
+      slots: {
+        default: () => [
+          h(NavigationDrawerItem, { value: 'inbox', label: 'Inbox', href: '#inbox' }),
+          h(NavigationDrawerItem, {
+            value: 'audit',
+            label: 'Audit log',
+            href: '#audit',
+            disabledInteractive: true,
+          }),
+          h(NavigationDrawerItem, {
+            value: 'archive',
+            label: 'Archive',
+            href: '#archive',
+            disabled: true,
+          }),
+        ],
+      },
+    })
+    await nextTick()
+    const inbox = wrapper.get('[data-label="Inbox"]')
+    const audit = wrapper.get('[data-label="Audit log"]')
+    const archive = wrapper.get('[data-label="Archive"]')
+    expect(audit.attributes('aria-disabled')).toBe('true')
+    expect(audit.attributes('href')).toBeUndefined()
+    expect(audit.attributes('role')).toBe('link')
+    expect(audit.attributes('tabindex')).toBe('0')
+    expect(archive.attributes('tabindex')).toBe('-1')
+    await audit.trigger('click', { button: 0 })
+    expect(wrapper.emitted('select')).toBeUndefined()
+    ;(inbox.element as HTMLElement).focus()
+    await inbox.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(audit.element)
+    await audit.trigger('keydown', { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(inbox.element)
+    wrapper.unmount()
+  })
+
   it('keeps a standard drawer non-modal and closes it through its supplied control', async () => {
     const wrapper = mountDrawer('standard')
 

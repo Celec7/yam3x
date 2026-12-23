@@ -103,7 +103,9 @@ function visibleControls(): HTMLElement[] {
       []),
   ].filter(
     (element) =>
-      !element.matches(':disabled,[aria-disabled="true"]') &&
+      !element.matches(':disabled') &&
+      (element.getAttribute('aria-disabled') !== 'true' ||
+        element.hasAttribute('data-disabled-interactive')) &&
       !element.closest('[aria-hidden="true"],[inert]'),
   )
 }

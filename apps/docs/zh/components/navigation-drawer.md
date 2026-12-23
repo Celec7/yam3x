@@ -149,16 +149,17 @@ const current = ref('inbox')
 
 ### `NavigationDrawerItem`
 
-| 属性       | 类型                        | 默认值  | 说明                                         |
-| ---------- | --------------------------- | ------- | -------------------------------------------- |
-| `value`    | `string`                    | 必填    | 稳定唯一的目的地或分支值。                   |
-| `label`    | `string`                    | 必填    | 可见标签。                                   |
-| `href`     | `string`                    | —       | 原生目的地 URL。叶目的地必填；分支禁止提供。 |
-| `disabled` | `boolean`                   | `false` | 禁用该项及其嵌套项。                         |
-| `target`   | `string`                    | —       | 叶目的地的原生链接目标。                     |
-| `rel`      | `string`                    | —       | 叶目的地的原生链接关系。                     |
-| `download` | `boolean \| string`         | —       | 叶目的地的原生下载属性。                     |
-| `open`     | `boolean`（`v-model:open`） | `false` | 分支的展开状态。                             |
+| 属性                  | 类型                        | 默认值  | 说明                                                             |
+| --------------------- | --------------------------- | ------- | ---------------------------------------------------------------- |
+| `value`               | `string`                    | 必填    | 稳定唯一的目的地或分支值。                                       |
+| `label`               | `string`                    | 必填    | 可见标签。                                                       |
+| `href`                | `string`                    | —       | 原生目的地 URL。叶目的地必填；分支禁止提供。                     |
+| `disabled`            | `boolean`                   | `false` | 禁用该项及其嵌套项。                                             |
+| `disabledInteractive` | `boolean`                   | `false` | 让被阻止的条目保留在键盘焦点顺序中以便发现，但仍阻止激活和导航。 |
+| `target`              | `string`                    | —       | 叶目的地的原生链接目标。                                         |
+| `rel`                 | `string`                    | —       | 叶目的地的原生链接关系。                                         |
+| `download`            | `boolean \| string`         | —       | 叶目的地的原生下载属性。                                         |
+| `open`                | `boolean`（`v-model:open`） | `false` | 分支的展开状态。                                                 |
 
 ### `NavigationDrawerDivider`
 

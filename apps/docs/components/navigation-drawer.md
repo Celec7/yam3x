@@ -149,16 +149,17 @@ const current = ref('inbox')
 
 ### `NavigationDrawerItem`
 
-| Prop       | Type                       | Default  | Description                                                                     |
-| ---------- | -------------------------- | -------- | ------------------------------------------------------------------------------- |
-| `value`    | `string`                   | Required | Stable unique destination or branch value.                                      |
-| `label`    | `string`                   | Required | Visible label.                                                                  |
-| `href`     | `string`                   | —        | Native destination URL. Required for leaf destinations; forbidden for branches. |
-| `disabled` | `boolean`                  | `false`  | Disables the item and any nested items.                                         |
-| `target`   | `string`                   | —        | Native link target for leaf destinations.                                       |
-| `rel`      | `string`                   | —        | Native link relationship for leaf destinations.                                 |
-| `download` | `boolean \| string`        | —        | Native download attribute for leaf destinations.                                |
-| `open`     | `boolean` (`v-model:open`) | `false`  | Expanded state of a branch.                                                     |
+| Prop                  | Type                       | Default  | Description                                                                                                    |
+| --------------------- | -------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `value`               | `string`                   | Required | Stable unique destination or branch value.                                                                     |
+| `label`               | `string`                   | Required | Visible label.                                                                                                 |
+| `href`                | `string`                   | —        | Native destination URL. Required for leaf destinations; forbidden for branches.                                |
+| `disabled`            | `boolean`                  | `false`  | Disables the item and any nested items.                                                                        |
+| `disabledInteractive` | `boolean`                  | `false`  | Keeps the blocked item in keyboard focus order for discovery while still preventing activation and navigation. |
+| `target`              | `string`                   | —        | Native link target for leaf destinations.                                                                      |
+| `rel`                 | `string`                   | —        | Native link relationship for leaf destinations.                                                                |
+| `download`            | `boolean \| string`        | —        | Native download attribute for leaf destinations.                                                               |
+| `open`                | `boolean` (`v-model:open`) | `false`  | Expanded state of a branch.                                                                                    |
 
 ### `NavigationDrawerDivider`
 
