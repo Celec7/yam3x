@@ -2,7 +2,7 @@
 import { useComponentLocale } from '../localization/context'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import type { CSSProperties } from 'vue'
-import { trapTabKey } from '../_shared/focus-trap'
+import { getTabbableElements, trapTabKey } from '../_shared/focus-trap'
 import type { DrawerMode, DrawerPanelRole, DrawerToggleSlotProps } from './drawer-container.types'
 import './drawer-container.css'
 
@@ -155,11 +155,15 @@ function slotProps(edge: 'start' | 'end'): DrawerToggleSlotProps {
 function focusFirst(edge: 'start' | 'end'): void {
   const panel = resolvePanel(edge)
   if (!panel) return
-  const target =
-    panel.querySelector<HTMLElement>('[data-yam3x-drawer-initial-focus]') ??
-    panel.querySelector<HTMLElement>(
-      'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])',
-    )
+  const explicit = panel.querySelector<HTMLElement>('[data-yam3x-drawer-initial-focus]')
+  const usableExplicit =
+    explicit &&
+    !explicit.closest('[hidden],[inert],[aria-hidden="true"]') &&
+    !explicit.matches(':disabled,[disabled]') &&
+    explicit.getClientRects().length > 0
+      ? explicit
+      : undefined
+  const target = usableExplicit ?? getTabbableElements(panel)[0]
   ;(target ?? panel).focus({ preventScroll: true })
 }
 function restoreFocus(edge: 'start' | 'end'): void {
@@ -334,8 +338,8 @@ onBeforeUnmount(() => {
       :role="startModal ? 'dialog' : startRole"
       :aria-modal="startModal && showStart ? 'true' : undefined"
       :aria-label="actionMessages.startPanel"
-      :aria-hidden="!showStart"
-      :inert="!showStart"
+      :aria-hidden="!showStart || endModal"
+      :inert="!showStart || endModal"
       :data-divider="startDivider || undefined"
       tabindex="-1"
       @pointerdown="startModal && beginDrag($event, 'start')"
@@ -383,8 +387,8 @@ onBeforeUnmount(() => {
       :role="endModal ? 'dialog' : endRole"
       :aria-modal="endModal && showEnd ? 'true' : undefined"
       :aria-label="actionMessages.endPanel"
-      :aria-hidden="!showEnd"
-      :inert="!showEnd"
+      :aria-hidden="!showEnd || startModal"
+      :inert="!showEnd || startModal"
       :data-divider="endDivider || undefined"
       tabindex="-1"
       @pointerdown="endModal && beginDrag($event, 'end')"

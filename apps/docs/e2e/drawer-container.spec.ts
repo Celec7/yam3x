@@ -88,6 +88,33 @@ test('an empty modal drawer receives focus and keeps Tab inside its boundary', a
   await expect(toggle).toBeFocused()
 })
 
+test('mixed modal and persistent panels isolate background and skip hidden focus targets', async ({
+  page,
+}) => {
+  await selectM3Option(page, page.getByLabel('Supporting pane mode'), 'side')
+  const start = page.locator('.yam3x-drawer__panel--start')
+  const end = page.locator('.yam3x-drawer__panel--end')
+  const toggle = page.locator('.yam3x-drawer__toggles button[aria-controls$="-start"]')
+  await expect(end).toBeVisible()
+  await expect(end).not.toHaveAttribute('inert', '')
+  await start.evaluate((element) => {
+    const hidden = document.createElement('button')
+    hidden.type = 'button'
+    hidden.hidden = true
+    hidden.dataset.yam3xDrawerInitialFocus = ''
+    hidden.textContent = 'Hidden initial target'
+    element.prepend(hidden)
+  })
+  await toggle.click()
+  await expect(start).toBeVisible()
+  await expect(end).toHaveAttribute('inert', '')
+  await expect(end).toHaveAttribute('aria-hidden', 'true')
+  await expect(start.getByRole('button', { name: 'Close navigation' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(end).not.toHaveAttribute('inert', '')
+  await expect(end).toHaveAttribute('aria-hidden', 'false')
+})
+
 test('modal Tab trapping includes assigned slot and open shadow-root controls', async ({
   page,
 }) => {
