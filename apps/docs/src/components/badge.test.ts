@@ -226,3 +226,12 @@ it('keeps reactive and externally edited slot labels up to date', async () => {
   expect(wrapper.get('.yam3x-badge').classes()).toContain('yam3x-badge--small')
   expect(wrapper.get('.yam3x-badge').attributes('aria-label')).toBe('New notification')
 })
+
+it('names an element-only large badge from its child label', async () => {
+  const wrapper = mount(Badge, {
+    slots: { default: () => h('span', { 'aria-label': 'Verified' }) },
+  })
+  await settle()
+  expect(wrapper.get('.yam3x-badge').classes()).toContain('yam3x-badge--large')
+  expect(wrapper.get('.yam3x-badge').attributes('aria-label')).toBe('Verified')
+})
