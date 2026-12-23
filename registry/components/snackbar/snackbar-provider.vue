@@ -349,8 +349,7 @@ function onShortcut(event: KeyboardEvent): void {
   if (!key || event.key.toLowerCase() !== key) return
   if (
     parts.includes('alt') !== event.altKey ||
-    parts.includes('control') !== event.ctrlKey ||
-    parts.includes('ctrl') !== event.ctrlKey ||
+    (parts.includes('control') || parts.includes('ctrl')) !== event.ctrlKey ||
     parts.includes('shift') !== event.shiftKey ||
     parts.includes('meta') !== event.metaKey
   )
