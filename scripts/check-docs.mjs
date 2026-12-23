@@ -107,6 +107,25 @@ const demoFiles = new Set(
 )
 const usedDemos = new Set()
 
+async function checkSnippetIncludes(filePath) {
+  const source = await readFile(filePath, 'utf8')
+  for (const match of source.matchAll(/<<<\s+([^\s{]+)/g)) {
+    const includedPath = path.resolve(path.dirname(filePath), match[1])
+    try {
+      await readFile(includedPath, 'utf8')
+    } catch {
+      errors.push(`${path.relative(root, filePath)}: missing snippet include ${match[1]}`)
+      continue
+    }
+    const relative = path.relative(demos, includedPath).split(path.sep).join('/')
+    if (relative && !relative.startsWith('..') && !relative.startsWith('/')) {
+      usedDemos.add(`components/demos/${relative}`)
+    }
+  }
+}
+
+for (const sourcePath of markdownSources) await checkSnippetIncludes(sourcePath)
+
 for (const filePath of guidePages) {
   const source = await readFile(filePath, 'utf8')
   const relative = path.relative(path.join(root, 'apps/docs/guide'), filePath)
