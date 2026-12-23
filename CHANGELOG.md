@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.1
+
+This patch release updates workspace dependencies and fixes focus handling during Calendar month transitions and Select popup dismissal.
+
+### Fixed
+
+- **Calendar preserves focus during month transitions.** Navigating to another month no longer overrides focus that moved into the new month view before the transition completed.
+- **Select leaves focus after Tab closes the listbox.** Pressing Tab on a multi-select popup no longer restores focus to the trigger after focus has moved to the next control.
+- **Workspace dependencies updated.** The workspace catalog upgrades Ark UI, Floating UI, Vue, Vite, VitePress, Vitest, ESLint, Playwright, and related tooling within their current major ranges.
+
+### Upgrade
+
+No API migration is required for this release. Copied source installations should reconcile dependency ranges with the CLI before or after merging source changes; see the [source update guide](https://yam3x.iscccc.cc/guide/maintain/updating).
+
+```sh
+pnpm dlx @celec7/yam3x@latest status
+pnpm dlx @celec7/yam3x@latest diff
+pnpm dlx @celec7/yam3x@latest upgrade --apply-clean
+```
+
+Resolve conflicts manually before finalizing the upgrade. [Compare changes from 0.8.0](https://github.com/Celec7/yam3x/compare/v0.8.0...v0.8.1).
+
 ## 0.8.0
 
 This release adds the `NavigationSidebar` desktop navigation extension, aligns component geometry, states, and accessibility with Material 3 Expressive, and removes the non-official `NavigationRail` extensions.
