@@ -274,6 +274,9 @@ function scrollToIndex(index: number, shouldCommit: boolean) {
   if (shouldCommit) {
     suppressValueWatch = true
     commit(target)
+    void nextTick(() => {
+      suppressValueWatch = false
+    })
   }
 }
 
@@ -329,7 +332,8 @@ let dragVelocity = 0
 let suppressClick = false
 
 function onPointerDown(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return
+  if (event.button !== 0) return
   if (props.disabled || props.readonly) return
   const element = viewport.value
   if (!element) return
