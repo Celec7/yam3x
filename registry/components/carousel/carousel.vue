@@ -45,6 +45,8 @@ const { messages: actionMessages } = useComponentLocale(
 const root = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 const containerWidth = ref(0)
+const fullScreenWidth = ref(0)
+const fullScreenOffset = ref(0)
 const measuredItemSpacing = ref(8)
 const measuredInlinePadding = ref(32)
 const measuredPreferredItemWidth = ref(0)
@@ -67,6 +69,14 @@ const statusText = ref('')
 type MeasuredItem = { element: HTMLElement; index: number; rect: DOMRect }
 
 const isVertical = computed(() => props.layout === 'full-screen')
+const rootStyle = computed(() =>
+  props.layout === 'full-screen' && fullScreenWidth.value
+    ? {
+        width: `${fullScreenWidth.value}px`,
+        left: `${-fullScreenOffset.value}px`,
+      }
+    : undefined,
+)
 const snapEnabled = computed(() => {
   if (props.layout === 'full-screen') return true
   return props.snap ?? !['uncontained', 'uncontained-multi-aspect-ratio'].includes(props.layout)
@@ -254,7 +264,19 @@ function itemStyle(item: CarouselItem, index: number): Record<string, string> | 
   const height = Number.parseFloat(width) / ratio
   return { width, flexBasis: width, height: `${height}px` }
 }
+function updateFullScreenBreakout(): void {
+  if (props.layout !== 'full-screen' || !root.value || typeof document === 'undefined') {
+    fullScreenWidth.value = 0
+    fullScreenOffset.value = 0
+    return
+  }
+  const width = document.documentElement.clientWidth || window.innerWidth
+  const baseLeft = root.value.getBoundingClientRect().left + fullScreenOffset.value
+  fullScreenWidth.value = width
+  fullScreenOffset.value = baseLeft
+}
 function updateContainerWidth(): void {
+  updateFullScreenBreakout()
   containerWidth.value = root.value?.getBoundingClientRect().width ?? 0
   measureTrackDimensions()
   if (resizeFrame) cancelAnimationFrame(resizeFrame)
@@ -591,9 +613,11 @@ onMounted(() => {
     resizeObserver = new ResizeObserver(updateContainerWidth)
     resizeObserver.observe(root.value)
   }
+  window.addEventListener('resize', updateContainerWidth)
 })
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  window.removeEventListener('resize', updateContainerWidth)
   if (animationFrame) cancelAnimationFrame(animationFrame)
   if (resizeFrame) cancelAnimationFrame(resizeFrame)
   clearTimeout(statusTimer)
@@ -607,6 +631,7 @@ onBeforeUnmount(() => {
   <section
     ref="root"
     class="yam3x-carousel"
+    :style="rootStyle"
     :class="[`yam3x-carousel--${layout}`, { 'yam3x-carousel--snap': snapEnabled }]"
     role="group"
     aria-roledescription="carousel"
@@ -832,8 +857,7 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 .yam3x-carousel--full-screen {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  max-width: none;
   height: 100dvh;
 }
 .yam3x-carousel--full-screen.yam3x-carousel--snap .yam3x-carousel__track {
