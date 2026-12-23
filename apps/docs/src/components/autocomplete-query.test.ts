@@ -38,6 +38,32 @@ describe('Autocomplete controlled query', () => {
     expect(wrapper.findAll('[role="option"]')).toHaveLength(2)
   })
 
+  it('restores the DOM value when a parent rejects an edit back to the same query', async () => {
+    const Host = defineComponent({
+      setup() {
+        const query = ref('ap')
+        return () =>
+          h(Autocomplete, {
+            options,
+            label: 'Fruit',
+            modelValue: query.value,
+            'onUpdate:modelValue': (value: string) => {
+              query.value = value === 'ap!' ? 'ap' : value
+            },
+            autoActivate: true,
+          })
+      },
+    })
+    const wrapper = mount(Host)
+    const input = wrapper.get('input')
+    await input.setValue('ap!')
+    await flushPromises()
+    await nextTick()
+    expect((input.element as HTMLInputElement).value).toBe('ap')
+    expect(input.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(2)
+  })
+
   it('announces only the settled result count', async () => {
     vi.useFakeTimers()
     const wrapper = mount(Autocomplete, { props: { options, label: 'Fruit' } })

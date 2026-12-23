@@ -395,6 +395,7 @@ function onInput(event: Event) {
   // A controlled query is reflected in the child after the parent renders.
   void nextTick(() => {
     if (!input.value) return
+    if (input.value.value !== query.value) input.value.value = query.value
     setActive(initialActiveOption(), 'automatic')
     if (popupAvailable.value) show()
     else close()
