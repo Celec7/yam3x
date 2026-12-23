@@ -97,7 +97,7 @@ import { Heading } from './components/yam3x/heading'
 - `variant` 接受 `display`、`headline`、`title` 或 `label`；无效值回退到 `display`。
 - `size` 接受 `small`、`medium` 或 `large`；无效值回退到 `medium`。
 - `emphasized` 选择相同类别和尺寸的 Expressive 强调字阶。
-- Heading 是零外边距的块级元素。它继承父级颜色和字体族，默认允许换行。
+- Heading 是零外边距的块级元素。它继承父级颜色，使用所选 System 字阶的字体族，默认允许换行。
 - 组件没有内置截断。设计需要固定行数时，可使用 `text-wrap`、`overflow-wrap` 或消费端 `line-clamp`；不要隐藏承载唯一标题文案的文本。
 
 ## API
@@ -133,7 +133,7 @@ Heading 不暴露实例方法。
 
 ## 样式
 
-组件将所选字族、尺寸和强调状态映射到对应的 System `--md-sys-typescale-*` token，token 仍是公开样式接口。它不直接设置 `font-size` 或 `font-weight`，因此主题 token 覆盖和继承字体族继续有效。组件不提供项目专用自定义属性。
+组件将所选字族、尺寸和强调状态映射到对应的 System `--md-sys-typescale-*` token，token 仍是公开样式接口。它不直接设置 `font-size` 或 `font-weight` 的具体值，因此主题 token 覆盖继续有效。组件不提供项目专用自定义属性。
 
 | 接口                                              | 用途                             |
 | ------------------------------------------------- | -------------------------------- |

@@ -97,7 +97,7 @@ Without `level`, Heading renders a `span`. The component does not scale with the
 - `variant` accepts `display`, `headline`, `title`, or `label`; invalid values fall back to `display`.
 - `size` accepts `small`, `medium`, or `large`; invalid values fall back to `medium`.
 - `emphasized` selects the Expressive emphasized token family of the same variant and size.
-- Heading is a block with zero margins. It inherits color and font family from its parent and wraps by default.
+- Heading is a block with zero margins. It inherits color from its parent, uses the selected System type scale's font family, and wraps by default.
 - There is no built-in truncation. Use `text-wrap`, `overflow-wrap`, or a consumer `line-clamp` when a design requires a fixed number of lines; never hide text that carries the only copy of a heading.
 
 ## API
@@ -133,7 +133,7 @@ Heading exposes no instance methods.
 
 ## Styling
 
-The component maps the selected family, size, and emphasis to the matching System `--md-sys-typescale-*` tokens, which remain the public styling interface. It sets no direct `font-size` or `font-weight`, so theme token overrides and inherited font family continue to work. It exposes no project-specific custom properties.
+The component maps the selected family, size, and emphasis to the matching System `--md-sys-typescale-*` tokens, which remain the public styling interface. It sets no direct `font-size` or `font-weight` values, so theme token overrides continue to work. It exposes no project-specific custom properties.
 
 | Interface                                         | Use                                                   |
 | ------------------------------------------------- | ----------------------------------------------------- |

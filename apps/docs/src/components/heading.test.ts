@@ -31,7 +31,26 @@ describe('Heading', () => {
       props: { variant: 'unknown' as never, size: 'huge' as never, level: 7 as never },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
-    expect(wrapper.attributes('style')).toContain('--md-sys-typescale-display-medium-font-size')
+    const style = wrapper.attributes('style') ?? ''
+    for (const property of ['font-family', 'font-size', 'font-weight', 'line-height', 'tracking']) {
+      expect(style).toContain(
+        `--_yam3x-heading-${property}: var(--md-sys-typescale-display-medium-${property})`,
+      )
+    }
+    wrapper.unmount()
+  })
+
+  it('maps emphasized scales to their matching typescale tokens', () => {
+    const wrapper = mount(Heading, {
+      props: { variant: 'headline', size: 'large', emphasized: true, level: 2 },
+    })
+    expect(wrapper.element.tagName).toBe('H2')
+    const style = wrapper.attributes('style') ?? ''
+    for (const property of ['font-family', 'font-size', 'font-weight', 'line-height', 'tracking']) {
+      expect(style).toContain(
+        `--_yam3x-heading-${property}: var(--md-sys-typescale-emphasized-headline-large-${property})`,
+      )
+    }
     wrapper.unmount()
   })
 
