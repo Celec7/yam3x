@@ -110,6 +110,7 @@ const root = ref<HTMLElement>()
 const focusYear = ref<number | null>(null)
 const focusMonth = ref<number | null>(null)
 const direction = ref<'previous' | 'next'>('next')
+let transitionFocusOrigin: Element | null = null
 
 watch(locale, async () => {
   const calendar = root.value
@@ -297,6 +298,7 @@ const canNext = computed(() => {
 })
 function navigate(delta: number): void {
   if ((delta < 0 && !canPrevious.value) || (delta > 0 && !canNext.value)) return
+  transitionFocusOrigin = root.value?.ownerDocument.activeElement ?? null
   direction.value = delta < 0 ? 'previous' : 'next'
   if (view.value === 'month') {
     visibleMonth.value = addMonths(visibleMonth.value, delta)
@@ -371,6 +373,27 @@ function focusActive(): void {
     root.value
       ?.querySelector<HTMLButtonElement>('[data-active-option="true"]:not(:disabled)')
       ?.focus()
+}
+function restoreFocusAfterPeriodTransition(): void {
+  const calendar = root.value
+  const document = calendar?.ownerDocument
+  if (!calendar || !document) return
+  const focused = document.activeElement
+  const origin = transitionFocusOrigin
+  transitionFocusOrigin = null
+  const focusedInCalendar = focused instanceof HTMLElement && calendar.contains(focused)
+  const focusedInCurrentView =
+    focusedInCalendar &&
+    focused.matches('button[data-date]') &&
+    !focused.closest('[inert], [aria-hidden="true"]')
+  const focusedOutside =
+    focused instanceof HTMLElement &&
+    focused !== document.body &&
+    focused !== document.documentElement &&
+    !focusedInCalendar
+  if (focusedInCurrentView || focusedOutside) return
+  if (focusedInCalendar && focused !== origin) return
+  focusActive()
 }
 function setActiveDate(date: Date): void {
   let target = date
@@ -641,7 +664,7 @@ defineExpose({
     <div class="yam3x-calendar__viewport">
       <Transition
         :name="`yam3x-calendar-${direction}`"
-        @after-enter="focusActive"
+        @after-enter="restoreFocusAfterPeriodTransition"
         @leave="onViewLeave"
       >
         <div

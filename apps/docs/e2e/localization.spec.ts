@@ -57,6 +57,7 @@ test('keeps Calendar navigation and selection and supports localized keyboard fo
   const calendar = page.getByTestId('locale-calendar')
   await calendar.getByRole('button', { name: 'Next month', exact: true }).click()
   await expect(calendar.getByRole('grid', { name: 'November 2026' })).toBeVisible()
+  await expect(calendar.locator('.yam3x-calendar-next-enter-active')).toHaveCount(0)
   const focusedDate = calendar.locator('[data-date="2026-11-01"]')
   await focusedDate.focus()
   // A programmatic language update retains the user's current focus inside the grid.

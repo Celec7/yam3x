@@ -479,6 +479,22 @@ test.describe('Calendar', () => {
     await expect(year).toHaveCSS('letter-spacing', '1.5px')
   })
 
+  test('keeps focus moved into the new month before its transition ends', async ({ page }) => {
+    const calendar = page.getByRole('region', { name: 'Calendar' })
+    await calendar.evaluate((element) => {
+      ;(element as HTMLElement).style.setProperty(
+        '--yam3x-calendar-slide-animation-duration',
+        '1000ms',
+      )
+    })
+    await calendar.getByRole('button', { name: /Next month/ }).click()
+    await expect(calendar.locator('.yam3x-calendar-next-enter-active')).toHaveCount(1)
+    const movedDay = calendar.locator('[data-date="2026-11-01"]')
+    await movedDay.focus()
+    await expect(calendar.locator('.yam3x-calendar-next-enter-active')).toHaveCount(0)
+    await expect(movedDay).toBeFocused()
+  })
+
   test('keeps fixed date targets in narrow containers and honors reduced motion and forced colors', async ({
     page,
   }) => {
