@@ -412,6 +412,7 @@ function onClick() {
 function onBlur() {
   window.clearTimeout(blurTimer)
   blurTimer = window.setTimeout(() => {
+    if (host.value?.contains(document.activeElement)) return
     close()
     if (props.selectionRequired) query.value = selectedOption.value?.label ?? ''
     if (input.value) input.value.value = query.value
