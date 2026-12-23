@@ -48,6 +48,7 @@ function localeThemeConfig(prefix: '' | '/zh', english = false) {
         extensionCatalog: 'Extension catalog',
         installation: 'Installation and first use',
         updating: 'Updating copied source',
+        migration: 'Migrate to 0.8.0',
         colors: 'Color and theming',
         spacing: 'Spacing and density',
         gestures: 'Gestures and interaction',
@@ -67,6 +68,7 @@ function localeThemeConfig(prefix: '' | '/zh', english = false) {
         extensionCatalog: '拓展目录',
         installation: '安装与首次使用',
         updating: '更新已复制的源码',
+        migration: '迁移到 0.8.0',
         colors: '颜色与主题',
         spacing: '间距与密度',
         gestures: '手势与交互',
@@ -111,7 +113,13 @@ function localeThemeConfig(prefix: '' | '/zh', english = false) {
     },
     {
       text: labels.maintain,
-      items: [{ text: labels.updating, link: `${prefix}/guide/maintain/updating` }],
+      items: [
+        { text: labels.updating, link: `${prefix}/guide/maintain/updating` },
+        {
+          text: labels.migration,
+          link: `${prefix}/guide/maintain/migrations/0.8.0`,
+        },
+      ],
     },
   ]
   const foundationsSidebar = [
@@ -135,6 +143,7 @@ function localeThemeConfig(prefix: '' | '/zh', english = false) {
       `${prefix}/guide/installation`,
       `${prefix}/guide/updating`,
       `${prefix}/guide/maintain/updating`,
+      `${prefix}/guide/maintain/migrations/0.8.0`,
     ].map((page) => [page, startSidebar]),
   )
   const foundationsPageSidebars = Object.fromEntries(

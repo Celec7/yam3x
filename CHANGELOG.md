@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.8.0
+
+This release adds the `NavigationSidebar` desktop navigation extension, aligns component geometry, states, and accessibility with Material 3 Expressive, and removes the non-official `NavigationRail` extensions.
+
+### Breaking changes
+
+- **NavigationRail removes hierarchical children and compact density.** `NavigationRailItem.children`, `NavigationRailChild`, `density`, and `NavigationRailDensity` are removed. The rail now contains flat top-level destinations; use `NavigationSidebar` for grouped or hierarchical desktop navigation.
+- **NavigationRail `auto` mode starts at 600 px.** In `auto` mode the rail is hidden below 600 px, starts collapsed from 600 to 839 px, and starts expanded from 840 px. Previously it was hidden below 840 px. Update responsive shell conditions so a `NavigationBar` and `NavigationRail` are not rendered as the same navigation landmark together.
+
+### Added
+
+- **Navigation sidebar extension.** `NavigationSidebar` provides recursive destinations, sections, dividers, badges, controlled branch and overlay state, header and footer slots, and localizable controls. Its measured `auto` mode uses an expanded sidebar from 840 px, a collapsed rail from 600 to 839 px, and a compact modal overlay below 600 px, with focus containment and scroll lock.
+- **Menu flexibility and scroll affordance.** `Menu` adds `leading` and `trailing` slots for custom 48 × 48 px item content, shows a persistent scrollbar for overflowing menus, and exposes `ariaLabel`, `badgeLabel`, and `ariaCurrent` item fields.
+- **NavigationDrawer interactive-disabled items.** `NavigationDrawerItem` accepts `disabledInteractive` to keep blocked destinations in keyboard focus order while still preventing activation and navigation.
+- **Native hidden attribute support.** Components that previously overrode native `[hidden]` display now hide correctly when `hidden` is set; `NumberField` and `SplitButton` forward `hidden` to their root.
+
+### Changed
+
+- **Expressive components.** Actions, selection controls, text fields, chips, sliders, progress indicators, dialogs, bottom sheets, side sheets, menus, tooltips, carousels, and navigation components follow updated Material 3 Expressive geometry, color roles, state layers, focus indicators, typography, and motion. Disabled, RTL, forced-colors, and reduced-motion states were aligned with the component contracts.
+- **Navigation and layout.** `NavigationBar`, `NavigationRail`, `NavigationDrawer`, `SideSheet`, `DrawerContainer`, `SplitPane`, `Breadcrumb`, `Card`, `List`, and `Carousel` align selected roles, spacing, adaptive boundaries, focus rings, and responsive behavior. `NavigationRail` uses `surface` for standard presentation, `surface-container` for modal presentation, and reserves 20 px trailing space when expanded.
+- **Forms and pickers.** `FormField` defaults to filled Expressive geometry; `TimePicker` uses Expressive dial, input, and period-pill visuals; `DatePicker`, `DateInput`, `Calendar`, `Select`, `Autocomplete`, and `ScrollField` improve typed editing, controlled state, focus, and popup behavior.
+- **Overlays and menus.** Dialogs, menus, option panels, autocomplete, search, date and time pickers, tooltips, FAB menus, bottom sheets, full-screen lists, and modal navigation rails share the open-order overlay stack and preserve focus and background isolation.
+
+### Fixed
+
+- **Lifecycle and initial state.** Dialog and BottomSheet emit stable open lifecycle events and initialize initially open modal state; List full-screen expandable items, OptionPanel, SideSheet adaptive mode, and TimePicker controlled and initial state initialize correctly. Autocomplete keeps its popup available when focus returns or no surface exists.
+- **Keyboard and focus.** Calendar keeps navigation and paging focus selectable; Tabs, DateInput, TimePicker, Snackbar, ButtonGroup, and Slider correct keyboard ordering, shortcut aliases, focus retention, and canceled gestures.
+- **Rendering and accessibility.** DrawerContainer ignores interactive controls while dragging and isolates modal panels; Carousel full-screen layouts break out to the viewport; CircularProgress wavy tokens stay at rendered scale; LinearProgress keeps the gap after low-value dots; Badge names element-only large labels; Menu measures gap layouts before choosing scroll mode; SegmentedButton removes stale item records; and SSR renders avoid accessing browser-only globals.
+
+### Upgrade
+
+`NavigationRail` contains breaking changes. Follow the [0.8.0 migration guide](https://yam3x.iscccc.cc/guide/maintain/migrations/0.8.0) for the removed `children` and `density` extensions, the `auto` breakpoint change, and the `NavigationSidebar` replacement. Existing source installations should reconcile copied files with the [source update guide](https://yam3x.iscccc.cc/guide/maintain/updating) and the CLI:
+
+```sh
+pnpm dlx @celec7/yam3x@latest status
+pnpm dlx @celec7/yam3x@latest diff
+pnpm dlx @celec7/yam3x@latest upgrade --apply-clean
+```
+
+Resolve conflicts manually before finalizing the upgrade. [Compare changes from 0.7.0](https://github.com/Celec7/yam3x/compare/v0.7.0...v0.8.0).
+
 ## 0.7.0
 
 This release adds a source-lock and upgrade workflow for copied components, along with navigation, autocomplete, split-pane, and list updates.
