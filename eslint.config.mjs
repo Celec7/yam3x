@@ -17,6 +17,7 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       '.references/**',
+      'docs/agents/local/**',
     ],
   },
   eslint.configs.recommended,
