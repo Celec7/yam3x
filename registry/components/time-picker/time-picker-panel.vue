@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import Icon from '../icon/icon.vue'
 import ScrollField from '../scroll-field/scroll-field.vue'
 import TimePeriodToggle from './time-period-toggle.vue'
@@ -63,6 +63,26 @@ const props = defineProps<{
   hourAllowed: (value: number) => boolean
   tickAllowed: (value: number) => boolean
 }>()
+
+const dialRoot = ref<HTMLElement | null>(null)
+watch(
+  () => props.activeView,
+  async (next, previous) => {
+    if (next === previous) return
+    const hadDialFocus = Boolean(
+      dialRoot.value?.contains(document.activeElement) ||
+      document.activeElement?.classList.contains('yam3x-time-picker__dial-item'),
+    )
+    await nextTick()
+    if (!hadDialFocus) return
+    const target =
+      dialRoot.value?.querySelector<HTMLElement>(
+        '.yam3x-time-picker__dial-item[tabindex="0"]:not(:disabled)',
+      ) ??
+      dialRoot.value?.querySelector<HTMLElement>('.yam3x-time-picker__dial-item:not(:disabled)')
+    target?.focus({ preventScroll: true })
+  },
+)
 
 const scrollMode = computed(() => props.mode === 'scroll' && !props.useInputOnly)
 const inputMode = computed(
@@ -384,6 +404,7 @@ function dialItemLabel(value: number): string {
     >
       <div
         :key="activeView"
+        ref="dialRoot"
         class="yam3x-time-picker__dial"
         role="group"
         :aria-label="currentLabel"

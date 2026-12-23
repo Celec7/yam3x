@@ -84,6 +84,7 @@ test.describe('Time picker', () => {
     await eight.focus()
     await page.keyboard.press('Enter')
     await expect(dialog.getByRole('group', { name: 'Minute' })).toBeVisible()
+    await expect(dialog.locator('.yam3x-time-picker__dial-item[tabindex="0"]')).toBeFocused()
     await dialog.getByRole('button', { name: 'Minute 0 of 60' }).click()
 
     const period = dialog.getByRole('radiogroup', { name: 'AM or PM' })
