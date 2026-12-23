@@ -561,7 +561,10 @@ function toggleSearch() {
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || props.disabled) return
   if (event.key === 'Tab') {
-    if (props.closeOnTab && open.value) requestOpen(false)
+    if (props.closeOnTab && open.value) {
+      requestOpen(false)
+      restoreFocusAfterClose = false
+    }
     return
   }
   if (event.key === 'Escape') {
