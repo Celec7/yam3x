@@ -557,6 +557,18 @@ watch(open, async (value, previous) => {
     returnFocus.value = null
   }
 })
+watch(
+  panel,
+  (element) => {
+    if (!element || !open.value || props.variant !== 'modal') return
+    hasModalOpened = true
+    setBackgroundInert(true)
+    void nextTick(() => {
+      if (open.value) focusModalContent()
+    })
+  },
+  { flush: 'post' },
+)
 watch(() => [props.variant, activeDetent.value], syncHeight)
 watch(
   () => [detent.value, resolvedDetents.value] as const,
@@ -568,8 +580,14 @@ watch(
   { immediate: true },
 )
 onMounted(() => {
+  if (open.value && props.variant === 'modal' && detent.value === undefined)
+    detent.value = initialModalDetent()
   syncHeight()
   observePanelContent()
+  if (open.value && props.variant === 'modal') {
+    hasModalOpened = true
+    setBackgroundInert(true)
+  }
   window.addEventListener('resize', syncHeight)
   if (typeof MutationObserver !== 'undefined') {
     directionObserver = new MutationObserver(() => {
