@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import type { SplitPaneOrientation } from './split-pane.types'
+import type { SplitPaneAnchor, SplitPaneOrientation } from './split-pane.types'
 
 defineOptions({ inheritAttrs: false })
 
@@ -9,7 +9,7 @@ const props = withDefaults(
     min?: number
     max?: number
     step?: number
-    detents?: number[]
+    detents?: SplitPaneAnchor[]
     wrapDetents?: boolean
     orientation?: SplitPaneOrientation
     contentHeight?: boolean
@@ -54,6 +54,11 @@ type DragState = {
   changed: boolean
   moved: boolean
   interruptedSettle: boolean
+  velocity: number
+  sampleX: number
+  sampleY: number
+  sampleTime: number
+  cancelled: boolean
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -80,16 +85,37 @@ const resolvedOrientation = computed<'horizontal' | 'vertical'>(() => {
   if (props.orientation === 'auto') return expanded.value ? 'horizontal' : 'vertical'
   return props.orientation
 })
-const validDetents = computed(() =>
-  [
-    ...new Set(
-      props.detents
-        .filter(Number.isFinite)
-        .map((detent) => finiteClamp(detent, minValue.value, maxValue.value)),
-    ),
-  ].sort((a, b) => a - b),
+const availableSize = computed(() =>
+  Math.max(0, measuredSize.value.inline - measuredSize.value.track),
 )
+function resolveAnchor(anchor: SplitPaneAnchor): number | null {
+  if (typeof anchor === 'number') return Number.isFinite(anchor) ? anchor : null
+  if (!anchor || typeof anchor !== 'object') return null
+  if ('proportion' in anchor && Number.isFinite(anchor.proportion))
+    return finiteClamp(anchor.proportion, 0, 1) * 100
+  if (availableSize.value <= 0) return null
+  if ('start' in anchor && Number.isFinite(anchor.start))
+    return (Math.max(0, anchor.start) / availableSize.value) * 100
+  if ('end' in anchor && Number.isFinite(anchor.end))
+    return 100 - (Math.max(0, anchor.end) / availableSize.value) * 100
+  return null
+}
+const validDetents = computed(() => {
+  const positions = props.detents
+    .map(resolveAnchor)
+    .filter((position): position is number => position !== null)
+    .map(
+      (position) => Math.round(finiteClamp(position, minValue.value, maxValue.value) * 100) / 100,
+    )
+    .sort((a, b) => a - b)
+  return positions.filter(
+    (position, index) => index === 0 || position - positions[index - 1]! > 1e-4,
+  )
+})
 const collapsedValue = computed(() => validDetents.value[0] ?? minValue.value)
+const edge = computed<'start' | 'end' | undefined>(() =>
+  value.value <= 0 ? 'start' : value.value >= 100 ? 'end' : undefined,
+)
 const ariaValueText = computed(
   () =>
     props.valueText ||
@@ -109,7 +135,14 @@ let pendingPointer: { pointerId: number; clientX: number; clientY: number } | nu
 let dragFrame: number | null = null
 let settleTimer: ReturnType<typeof setTimeout> | undefined
 let settleListener: ((event: TransitionEvent) => void) | undefined
+let longPressTimer: ReturnType<typeof setTimeout> | undefined
+let lastTap: { time: number; x: number; y: number } | null = null
 let lastExpandedValue = 50
+
+const FLICK_VELOCITY = 200
+const TAP_MOVE_LIMIT = 8
+const DOUBLE_TAP_INTERVAL = 400
+const LONG_PRESS_DELAY = 500
 
 function finiteClamp(value: number, min: number, max: number) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
@@ -250,6 +283,17 @@ function adjacentDetent(direction: -1 | 1) {
     direction > 0 ? anchor > value.value + 0.0001 : anchor < value.value - 0.0001,
   )
 }
+function releaseDetent(position: number, velocity: number) {
+  const anchors = validDetents.value
+  if (!anchors.length) return finiteClamp(position, minValue.value, maxValue.value)
+  if (velocity >= FLICK_VELOCITY) {
+    return anchors.find((anchor) => anchor >= position - 0.0001) ?? anchors[anchors.length - 1]!
+  }
+  if (velocity <= -FLICK_VELOCITY) {
+    return [...anchors].reverse().find((anchor) => anchor <= position + 0.0001) ?? anchors[0]!
+  }
+  return nearestDetent(position)
+}
 function snapToValue(target: number) {
   updateValue(nearestDetent(target), true)
 }
@@ -258,6 +302,13 @@ function collapse() {
 }
 function expand() {
   snapToValue(maxValue.value)
+}
+function toggleCollapse() {
+  if (Math.abs(value.value - collapsedValue.value) < 0.0001) snapToValue(lastExpandedValue)
+  else {
+    lastExpandedValue = value.value
+    collapse()
+  }
 }
 function cycleDetent() {
   const anchors = validDetents.value
@@ -276,6 +327,7 @@ function keyboardTarget(key: string) {
   return null
 }
 function onKeydown(event: KeyboardEvent) {
+  clearPointerFocus(event.currentTarget)
   if (event.defaultPrevented || event.isComposing || props.disabled) return
   const target = keyboardTarget(event.key)
   if (target !== null) {
@@ -307,11 +359,7 @@ function onKeydown(event: KeyboardEvent) {
   }
   if (event.key === 'Enter') {
     event.preventDefault()
-    if (Math.abs(value.value - collapsedValue.value) < 0.0001) snapToValue(lastExpandedValue)
-    else {
-      lastExpandedValue = value.value
-      collapse()
-    }
+    toggleCollapse()
     return
   }
   if (event.key === ' ' && validDetents.value.length) {
@@ -319,9 +367,48 @@ function onKeydown(event: KeyboardEvent) {
     cycleDetent()
   }
 }
+function clearPointerFocus(target: EventTarget | null) {
+  if (target instanceof HTMLElement) target.removeAttribute('data-pointer-focus')
+}
+function onSeparatorBlur(event: FocusEvent) {
+  clearPointerFocus(event.currentTarget)
+}
+function clearLongPress() {
+  if (longPressTimer !== undefined) clearTimeout(longPressTimer)
+  longPressTimer = undefined
+}
+function recordTap(event: PointerEvent) {
+  const now = event.timeStamp || performance.now()
+  const last = lastTap
+  if (
+    last &&
+    now - last.time <= DOUBLE_TAP_INTERVAL &&
+    Math.hypot(event.clientX - last.x, event.clientY - last.y) <= TAP_MOVE_LIMIT
+  ) {
+    lastTap = null
+    toggleCollapse()
+  } else {
+    lastTap = { time: now, x: event.clientX, y: event.clientY }
+  }
+}
+function dragDirection() {
+  const horizontal = resolvedOrientation.value === 'horizontal'
+  return horizontal && root.value && getComputedStyle(root.value).direction === 'rtl' ? -1 : 1
+}
+function pointerVelocity(event: PointerEvent, state: DragState) {
+  const now = event.timeStamp || performance.now()
+  const dt = now - state.sampleTime
+  if (dt <= 0 || dt > 120) return dt > 120 ? 0 : state.velocity
+  const horizontal = resolvedOrientation.value === 'horizontal'
+  const delta =
+    (horizontal ? event.clientX - state.sampleX : event.clientY - state.sampleY) * dragDirection()
+  if (Math.abs(delta) > 0.01) return (delta / dt) * 1000
+  return state.velocity
+}
 function onPointerDown(event: PointerEvent) {
   if (props.disabled || event.button !== 0 || !event.isPrimary || !root.value) return
   event.preventDefault()
+  clearLongPress()
   const bounds = root.value.getBoundingClientRect()
   const separator = event.currentTarget as HTMLElement
   const separatorBounds = separator.getBoundingClientRect()
@@ -351,11 +438,32 @@ function onPointerDown(event: PointerEvent) {
     changed: false,
     moved: false,
     interruptedSettle,
+    velocity: 0,
+    sampleX: event.clientX,
+    sampleY: event.clientY,
+    sampleTime: event.timeStamp || performance.now(),
+    cancelled: false,
   }
   dragging.value = true
-  ;(event.currentTarget as HTMLElement).focus()
+  separator.focus({ preventScroll: true })
+  separator.setAttribute('data-pointer-focus', '')
+  if (event.pointerType !== 'mouse') {
+    const pointerId = event.pointerId
+    longPressTimer = setTimeout(() => {
+      longPressTimer = undefined
+      if (!drag || drag.pointerId !== pointerId || drag.cancelled) return
+      if (Math.hypot(drag.sampleX - drag.startX, drag.sampleY - drag.startY) > TAP_MOVE_LIMIT)
+        return
+      cancelPendingPointerFrame()
+      drag = null
+      dragging.value = false
+      previewValue.value = null
+      lastTap = null
+      toggleCollapse()
+    }, LONG_PRESS_DELAY)
+  }
   try {
-    ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+    separator.setPointerCapture(event.pointerId)
   } catch {
     /* pointer may already be canceled */
   }
@@ -388,39 +496,62 @@ function cancelPendingPointerFrame() {
   pendingPointer = null
 }
 function onPointerMove(event: PointerEvent) {
-  if (!drag || drag.pointerId !== event.pointerId || props.disabled) return
-  drag.moved ||=
-    Math.abs(event.clientX - drag.startX) > 0.25 || Math.abs(event.clientY - drag.startY) > 0.25
+  if (!drag || drag.pointerId !== event.pointerId || drag.cancelled || props.disabled) return
+  const horizontal = resolvedOrientation.value === 'horizontal'
+  const now = event.timeStamp || performance.now()
+  const sampleDt = now - drag.sampleTime
+  if (sampleDt > 0) {
+    const delta =
+      (horizontal ? event.clientX - drag.sampleX : event.clientY - drag.sampleY) * dragDirection()
+    drag.velocity = (delta / sampleDt) * 1000
+    drag.sampleX = event.clientX
+    drag.sampleY = event.clientY
+    drag.sampleTime = now
+  }
+  const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY)
+  if (!drag.moved && distance > TAP_MOVE_LIMIT) {
+    drag.moved = true
+    clearLongPress()
+  }
   pendingPointer = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY }
   if (dragFrame !== null) return
   dragFrame = requestAnimationFrame(() => {
     dragFrame = null
     const latest = pendingPointer
     pendingPointer = null
-    if (latest && drag?.pointerId === latest.pointerId)
+    if (latest && drag?.pointerId === latest.pointerId && drag.moved)
       applyPointerPosition(latest.clientX, latest.clientY)
   })
 }
 function onPointerUp(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
   cancelPendingPointerFrame()
+  clearLongPress()
   const activeDrag = drag
   // Pointer-up can arrive before the queued animation frame. Consume its final
   // coordinates so the divider settles at the actual release position.
   const movedAtRelease =
-    Math.abs(event.clientX - activeDrag.startX) > 0.25 ||
-    Math.abs(event.clientY - activeDrag.startY) > 0.25
+    Math.hypot(event.clientX - activeDrag.startX, event.clientY - activeDrag.startY) >
+    TAP_MOVE_LIMIT
   activeDrag.moved ||= movedAtRelease
-  if (activeDrag.moved) applyPointerPosition(event.clientX, event.clientY)
-  const wasChanged = activeDrag.changed
-  if (activeDrag.interruptedSettle && !activeDrag.moved) {
+  if (!activeDrag.moved) {
+    if (activeDrag.interruptedSettle) {
+      drag = null
+      dragging.value = false
+      previewValue.value = null
+      startSettling()
+      return
+    }
     drag = null
     dragging.value = false
     previewValue.value = null
-    startSettling()
+    recordTap(event)
     return
   }
-  const settled = nearestDetent(activeDrag.lastValue)
+  const releaseVelocity = pointerVelocity(event, activeDrag)
+  applyPointerPosition(event.clientX, event.clientY)
+  const wasChanged = activeDrag.changed
+  const settled = releaseDetent(activeDrag.lastValue, releaseVelocity)
   drag = null
   dragging.value = false
   previewValue.value = null
@@ -431,6 +562,7 @@ function onPointerUp(event: PointerEvent) {
 function onPointerCancel(event: PointerEvent) {
   if (!drag || drag.pointerId !== event.pointerId) return
   cancelPendingPointerFrame()
+  clearLongPress()
   const activeDrag = drag
   const startValue = activeDrag.startValue
   const changed = activeDrag.changed
@@ -473,6 +605,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   cancelPendingPointerFrame()
+  clearLongPress()
   stopSettling()
   compactMedia?.removeEventListener('change', onMediaChange)
   expandedMedia?.removeEventListener('change', onMediaChange)
@@ -503,6 +636,7 @@ defineExpose({
       },
     ]"
     :data-compact-pane="compactPane"
+    :data-edge="edge"
     :style="style"
     v-bind="$attrs"
   >
@@ -518,7 +652,7 @@ defineExpose({
     </div>
     <div
       v-if="hasStart && hasEnd && !(props.orientation === 'auto' && compact)"
-      class="yam3x-split-pane__separator yam3x-state-layer"
+      class="yam3x-split-pane__separator"
       role="separator"
       :tabindex="disabled ? -1 : 0"
       :aria-label="label"
@@ -535,7 +669,12 @@ defineExpose({
       @pointerup="onPointerUp"
       @pointercancel="onPointerCancel"
       @lostpointercapture="onPointerCancel"
+      @blur="onSeparatorBlur"
     >
+      <span
+        class="yam3x-split-pane__hit"
+        aria-hidden="true"
+      />
       <span
         class="yam3x-split-pane__handle"
         aria-hidden="true"
@@ -560,6 +699,7 @@ defineExpose({
 .yam3x-split-pane {
   --_yam3x-split-pane-system-color-on-surface: var(--md-sys-color-on-surface);
   --_yam3x-split-pane-system-color-outline: var(--md-sys-color-outline);
+  --_yam3x-split-pane-system-color-outline-variant: var(--md-sys-color-outline-variant);
   --_yam3x-split-pane-system-color-primary: var(--md-sys-color-primary);
   --_yam3x-split-pane-system-color-secondary: var(--md-sys-color-secondary);
   --_yam3x-split-pane-system-shape-corner-medium: var(--md-sys-shape-corner-medium, 12px);
@@ -677,22 +817,48 @@ defineExpose({
   -webkit-tap-highlight-color: transparent;
   color: var(--_yam3x-split-pane-system-color-on-surface);
   cursor: grab;
-  --yam3x-state-layer-color: var(--_yam3x-split-pane-handle-hover-color);
 }
 .yam3x-split-pane__separator[aria-disabled='true'] {
   cursor: default;
 }
-.yam3x-split-pane__separator::after {
-  content: none;
+.yam3x-split-pane__hit {
+  position: absolute;
+  touch-action: none;
+}
+.yam3x-split-pane--horizontal .yam3x-split-pane__hit {
+  inset-block-start: 50%;
+  inset-inline: -12px;
+  block-size: max(100%, 48px);
+  transform: translateY(-50%);
+}
+.yam3x-split-pane--vertical .yam3x-split-pane__hit {
+  inset-block: -12px;
+  inset-inline-start: 50%;
+  inline-size: max(100%, 48px);
+  transform: translateX(-50%);
+}
+.yam3x-split-pane--horizontal[data-edge='start'] .yam3x-split-pane__hit {
+  inset-inline-end: -24px;
+}
+.yam3x-split-pane--horizontal[data-edge='end'] .yam3x-split-pane__hit {
+  inset-inline-start: -24px;
+}
+.yam3x-split-pane--vertical[data-edge='start'] .yam3x-split-pane__hit {
+  inset-block-end: -24px;
+}
+.yam3x-split-pane--vertical[data-edge='end'] .yam3x-split-pane__hit {
+  inset-block-start: -24px;
 }
 .yam3x-split-pane__handle {
   position: relative;
+  z-index: 1;
   display: block;
   flex: none;
   inline-size: var(--_yam3x-split-pane-handle-width);
   block-size: var(--_yam3x-split-pane-handle-height);
   border-radius: var(--_yam3x-split-pane-handle-shape);
   background: var(--_yam3x-split-pane-handle-color);
+  pointer-events: none;
   transition:
     background-color var(--_yam3x-split-pane-system-motion-fast-effects),
     border-radius var(--_yam3x-split-pane-system-motion-fast-effects),
@@ -703,31 +869,33 @@ defineExpose({
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--yam3x-state-layer-color);
+  background: var(--_yam3x-split-pane-handle-hover-color);
   content: '';
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--_yam3x-split-pane-system-motion-fast-effects);
 }
-.yam3x-split-pane__separator:hover:not([aria-disabled='true']) {
-  --yam3x-state-layer-color: var(--_yam3x-split-pane-handle-hover-color);
-}
 .yam3x-split-pane__separator:hover:not([aria-disabled='true']) .yam3x-split-pane__handle::after {
   opacity: var(--_yam3x-split-pane-handle-hover-opacity);
 }
-.yam3x-split-pane .yam3x-split-pane__separator:focus-visible {
+.yam3x-split-pane__separator:focus-visible:not([data-pointer-focus]):not([aria-disabled='true'])
+  .yam3x-split-pane__handle {
   outline: 3px solid var(--_yam3x-split-pane-system-color-secondary);
-  outline-offset: -3px;
+  outline-offset: 4px;
 }
-.yam3x-split-pane__separator:focus-visible {
-  --yam3x-state-layer-color: var(--_yam3x-split-pane-handle-focus-color);
-}
-.yam3x-split-pane__separator:focus-visible .yam3x-split-pane__handle::after {
+.yam3x-split-pane__separator:focus-visible:not([data-pointer-focus]):not([aria-disabled='true'])
+  .yam3x-split-pane__handle::after {
+  background: var(--_yam3x-split-pane-handle-focus-color);
   opacity: var(--_yam3x-split-pane-handle-focus-opacity);
+}
+.yam3x-split-pane__separator[aria-disabled='true'] .yam3x-split-pane__handle {
+  opacity: 0.38;
 }
 .yam3x-split-pane--dragging .yam3x-split-pane__separator {
   cursor: grabbing;
-  --yam3x-state-layer-color: transparent;
+}
+.yam3x-split-pane--dragging .yam3x-split-pane__separator .yam3x-split-pane__handle::after {
+  opacity: 0;
 }
 .yam3x-split-pane--dragging .yam3x-split-pane__handle {
   inline-size: var(--_yam3x-split-pane-handle-pressed-width);
@@ -747,15 +915,19 @@ defineExpose({
 .yam3x-split-pane--single .yam3x-split-pane__end {
   flex: 1 1 auto;
 }
+.yam3x-split-pane--content-height .yam3x-split-pane__separator {
+  align-items: flex-start;
+}
 .yam3x-split-pane--content-height .yam3x-split-pane__handle {
-  display: none;
+  position: sticky;
+  inset-block-start: calc(50% - var(--_yam3x-split-pane-handle-height) * 0.5);
 }
 .yam3x-split-pane--content-height .yam3x-split-pane__separator::before {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 50%;
   inline-size: 1px;
-  background: var(--_yam3x-split-pane-handle-color);
+  background: var(--_yam3x-split-pane-system-color-outline-variant);
   content: '';
   pointer-events: none;
   transform: translateX(-50%);
@@ -766,24 +938,20 @@ defineExpose({
 .yam3x-split-pane--content-height
   .yam3x-split-pane__separator:hover:not([aria-disabled='true'])::before {
   inline-size: 2px;
-  background: var(--_yam3x-split-pane-handle-hover-color);
-}
-.yam3x-split-pane--content-height .yam3x-split-pane__separator:focus-visible {
-  outline: none;
-}
-.yam3x-split-pane--content-height .yam3x-split-pane__separator:focus-visible::before {
-  inline-size: 3px;
-  background: var(--_yam3x-split-pane-system-color-secondary);
+  background: var(--_yam3x-split-pane-handle-color);
 }
 .yam3x-split-pane--content-height.yam3x-split-pane--dragging .yam3x-split-pane__separator::before {
   inline-size: 3px;
   background: var(--_yam3x-split-pane-handle-pressed-color);
 }
+.yam3x-split-pane--content-height .yam3x-split-pane__separator[aria-disabled='true']::before {
+  opacity: 0.38;
+}
 @media (prefers-reduced-motion: reduce) {
   .yam3x-split-pane--settling,
   .yam3x-split-pane__handle,
   .yam3x-split-pane__handle::after,
-  .yam3x-split-pane--content-height .yam3x-split-pane__separator::before {
+  .yam3x-split-pane__separator::before {
     transition: none;
   }
 }
@@ -794,10 +962,8 @@ defineExpose({
   .yam3x-split-pane--content-height .yam3x-split-pane__separator::before {
     background: ButtonText;
   }
-  .yam3x-split-pane--content-height .yam3x-split-pane__separator:focus-visible::before {
-    background: Highlight;
-  }
-  .yam3x-split-pane__separator:focus-visible {
+  .yam3x-split-pane__separator:focus-visible:not([data-pointer-focus]):not([aria-disabled='true'])
+    .yam3x-split-pane__handle {
     outline-color: Highlight;
   }
 }

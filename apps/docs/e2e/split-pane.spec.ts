@@ -29,8 +29,10 @@ test('SplitPane exposes a named separator and lays out its panes at the selected
   await separator.focus()
   await page.keyboard.press('Tab')
   await separator.focus()
-  await expect(separator).toHaveCSS('outline-width', '3px')
-  await expect(separator).toHaveCSS('outline-offset', '-3px')
+  const handle = separator.locator('.yam3x-split-pane__handle')
+  await expect(separator).toHaveCSS('outline-style', 'none')
+  await expect(handle).toHaveCSS('outline-width', '3px')
+  await expect(handle).toHaveCSS('outline-offset', '4px')
   const secondary = await root.evaluate((element) => {
     const probe = document.createElement('span')
     probe.style.color = 'var(--md-sys-color-secondary)'
@@ -39,7 +41,7 @@ test('SplitPane exposes a named separator and lays out its panes at the selected
     probe.remove()
     return color
   })
-  await expect(separator).toHaveCSS('outline-color', secondary)
+  await expect(handle).toHaveCSS('outline-color', secondary)
 })
 
 test('SplitPane coalesces dense pointer input to the latest frame and settles at the release detent', async ({
@@ -460,9 +462,9 @@ test('SplitPane disables resizing and renders every documented handle style hook
   await page.keyboard.press('Tab')
   await expect(separator).toBeFocused()
   expect(await separator.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
-  expect(await separator.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe(
-    'solid',
-  )
+  expect(await separator.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('none')
+  expect(await handle.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('solid')
+  expect(await handle.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe('3px')
   expect(await handle.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
     'rgb(1, 2, 3)',
   )
@@ -554,10 +556,30 @@ test('content-height returns scrolling to the page and uses a line divider', asy
   expect(geometry.rootHeight).toBeGreaterThan(geometry.clientHeight)
   await expect(start).toHaveCSS('overflow', 'visible')
   await expect(end).toHaveCSS('overflow', 'visible')
-  await expect(root.locator('.yam3x-split-pane__handle')).toBeHidden()
+  const handle = root.locator('.yam3x-split-pane__handle')
+  await expect(handle).toBeVisible()
+  await expect(handle).toHaveCSS('position', 'sticky')
   expect(
     await separator.evaluate((element) => getComputedStyle(element, '::before').inlineSize),
   ).toBe('1px')
+  await page.evaluate(() => {
+    const scroll = document.querySelector<HTMLElement>('[data-testid="content-height-scroll"]')!
+    scroll.scrollTop = 500
+  })
+  const stickyCenter = await scroll.evaluate((element) => {
+    const handle = element.querySelector<HTMLElement>('.yam3x-split-pane__handle')!
+    const scrollRect = element.getBoundingClientRect()
+    const handleRect = handle.getBoundingClientRect()
+    return {
+      offset: handleRect.top + handleRect.height / 2 - scrollRect.top,
+      center: scrollRect.height / 2,
+    }
+  })
+  expect(Math.abs(stickyCenter.offset - stickyCenter.center)).toBeLessThanOrEqual(2)
+  await page.evaluate(() => {
+    const scroll = document.querySelector<HTMLElement>('[data-testid="content-height-scroll"]')!
+    scroll.scrollTop = 0
+  })
 
   await scroll.evaluate((element) => (element.scrollTop = 0))
   await start.hover({ position: { x: 20, y: 20 } })
@@ -565,9 +587,10 @@ test('content-height returns scrolling to the page and uses a line divider', asy
   await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
 
   await separator.focus()
-  await expect
-    .poll(() => separator.evaluate((element) => getComputedStyle(element, '::before').inlineSize))
-    .toBe('3px')
+  await expect(handle).toHaveCSS('outline-width', '3px')
+  expect(
+    await separator.evaluate((element) => getComputedStyle(element, '::before').inlineSize),
+  ).toBe('1px')
   const focusColor = await root.evaluate((element) => {
     const probe = document.createElement('span')
     probe.style.color = 'var(--md-sys-color-secondary)'
@@ -576,13 +599,32 @@ test('content-height returns scrolling to the page and uses a line divider', asy
     probe.remove()
     return color
   })
-  expect(
-    await separator.evaluate((element) => getComputedStyle(element, '::before').backgroundColor),
-  ).toBe(focusColor)
+  await expect(handle).toHaveCSS('outline-color', focusColor)
   expect(await separator.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('none')
 
+  await separator.hover()
+  await expect
+    .poll(() => separator.evaluate((element) => getComputedStyle(element, '::before').inlineSize))
+    .toBe('2px')
+  const hoverLineColor = await separator.evaluate(
+    (element) => getComputedStyle(element, '::before').backgroundColor,
+  )
+  expect(
+    await separator.evaluate(
+      (element) =>
+        getComputedStyle(element.querySelector('.yam3x-split-pane__handle')!).backgroundColor,
+    ),
+  ).toBe(hoverLineColor)
   await page.getByRole('button', { name: 'Collapse start pane' }).click()
   await expect(start).toHaveAttribute('inert', '')
+  await expect(root).toHaveAttribute('data-edge', 'start')
+  const edgeHit = await scroll.evaluate((element) => {
+    const root = element.querySelector<HTMLElement>('.yam3x-split-pane')!
+    const hit = root.querySelector<HTMLElement>('.yam3x-split-pane__hit')!.getBoundingClientRect()
+    const rootRect = root.getBoundingClientRect()
+    return Math.min(hit.right, rootRect.right) - Math.max(hit.left, rootRect.left)
+  })
+  expect(edgeHit).toBeCloseTo(48, 0)
   const collapsed = await scroll.evaluate((element) => ({
     root: element.querySelector<HTMLElement>('.yam3x-split-pane')!.getBoundingClientRect().height,
     end: element.querySelector<HTMLElement>('.yam3x-split-pane__end')!.getBoundingClientRect()
@@ -593,4 +635,252 @@ test('content-height returns scrolling to the page and uses a line divider', asy
   await page.getByRole('button', { name: 'Restore 40%' }).click()
   await expect(start).not.toHaveAttribute('inert')
   expect((await start.boundingBox())!.height).toBeGreaterThan(0)
+})
+
+test('SplitPane exposes a 48px hit target with pressed, focus, and disabled states', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/components/split-pane')
+  const root = page.locator('.split-pane-demo .yam3x-split-pane').first()
+  const separator = root.locator('[role="separator"]')
+  const handle = separator.locator('.yam3x-split-pane__handle')
+
+  // split-pane.extension.hit-target
+  const hitWidth = await root.evaluate((element) => {
+    const rootRect = element.getBoundingClientRect()
+    const hit = element
+      .querySelector<HTMLElement>('.yam3x-split-pane__hit')!
+      .getBoundingClientRect()
+    return Math.min(hit.right, rootRect.right) - Math.max(hit.left, rootRect.left)
+  })
+  expect(hitWidth).toBeCloseTo(48, 0)
+
+  await separator.scrollIntoViewIfNeeded()
+  const separatorBox = (await separator.boundingBox())!
+  const centerY = separatorBox.y + separatorBox.height / 2
+  const startValue = Number(await separator.getAttribute('aria-valuenow'))
+  // Press inside the extended hit area, outside the visual spacer.
+  await page.mouse.move(separatorBox.x - 8, centerY)
+  await page.mouse.down()
+  await expect(root).toHaveClass(/yam3x-split-pane--dragging/)
+  await expect(handle).toHaveCSS('width', '12px')
+  await expect(handle).toHaveCSS('height', '52px')
+  await expect(handle).toHaveCSS('outline-style', 'none')
+  expect(await separator.evaluate((element) => element.hasAttribute('data-pointer-focus'))).toBe(
+    true,
+  )
+  await page.mouse.move(separatorBox.x - 8 + 30, centerY, { steps: 4 })
+  await expect
+    .poll(async () => Number(await separator.getAttribute('aria-valuenow')))
+    .toBeGreaterThan(startValue)
+  await page.mouse.up()
+  await page.waitForTimeout(350)
+
+  await page.getByRole('checkbox', { name: 'Disable dragging' }).check()
+  await expect(separator).toHaveAttribute('aria-disabled', 'true')
+  await expect(separator).toHaveAttribute('tabindex', '-1')
+  await expect(separator).toHaveCSS('cursor', 'default')
+  await expect(handle).toHaveCSS('opacity', '0.38')
+  await page.getByRole('checkbox', { name: 'Disable dragging' }).uncheck()
+
+  await page.getByRole('button', { name: 'Expand main pane' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(separator).toBeFocused()
+  await expect(handle).toHaveCSS('outline-style', 'solid')
+  await expect(handle).toHaveCSS('outline-width', '3px')
+  await expect(handle).toHaveCSS('outline-offset', '4px')
+  await expect(separator).toHaveCSS('outline-style', 'none')
+})
+
+test('SplitPane toggles collapse with double-click, double-tap, and touch long press', async ({
+  page,
+}) => {
+  await page.goto('/components/split-pane')
+  const root = page.locator('.split-pane-demo .yam3x-split-pane').first()
+  const separator = root.locator('[role="separator"]')
+  const clickTwice = async () => {
+    const box = (await separator.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.click(x, y)
+    await page.mouse.click(x, y)
+  }
+
+  await separator.scrollIntoViewIfNeeded()
+  await clickTwice()
+  await expect(separator).toHaveAttribute('aria-valuenow', '25')
+  await clickTwice()
+  await expect(separator).toHaveAttribute('aria-valuenow', '66')
+
+  await separator.evaluate(async (element) => {
+    const rect = element.getBoundingClientRect()
+    const x = rect.x + rect.width / 2
+    const y = rect.y + rect.height / 2
+    const fire = (type: string, pointerId: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      )
+    fire('pointerdown', 101)
+    fire('pointerup', 101)
+    await new Promise((resolve) => setTimeout(resolve, 80))
+    fire('pointerdown', 102)
+    fire('pointerup', 102)
+  })
+  await expect(separator).toHaveAttribute('aria-valuenow', '25')
+
+  await separator.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 103,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        clientX: rect.x + rect.width / 2,
+        clientY: rect.y + rect.height / 2,
+      }),
+    )
+  })
+  await page.waitForTimeout(560)
+  await expect(separator).toHaveAttribute('aria-valuenow', '66')
+  await separator.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    element.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 103,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        clientX: rect.x + rect.width / 2,
+        clientY: rect.y + rect.height / 2,
+      }),
+    )
+  })
+  await expect(separator).toHaveAttribute('aria-valuenow', '66')
+})
+
+test('SplitPane fling velocity selects the next detent in the drag direction', async ({ page }) => {
+  // split-pane.extension.anchors
+  await page.goto('/components/split-pane')
+  const root = page.locator('.split-pane-demo .yam3x-split-pane').first()
+  const separator = root.locator('[role="separator"]')
+
+  const dragTo = async (pointerId: number, waitBeforeRelease: number) => {
+    await separator.evaluate(
+      async (element, [id, wait]) => {
+        const root = element.closest<HTMLElement>('.yam3x-split-pane')!
+        const rootRect = root.getBoundingClientRect()
+        const separatorRect = element.getBoundingClientRect()
+        const available = rootRect.width - separatorRect.width
+        const y = separatorRect.y + separatorRect.height / 2
+        const startX = separatorRect.x + separatorRect.width / 2
+        const targetX = rootRect.x + available * 0.6 + separatorRect.width / 2
+        const fire = (type: string, x: number) =>
+          element.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              pointerId: id,
+              pointerType: 'mouse',
+              isPrimary: true,
+              button: 0,
+              clientX: x,
+              clientY: y,
+            }),
+          )
+        fire('pointerdown', startX)
+        await new Promise((resolve) => setTimeout(resolve, 15))
+        fire('pointermove', targetX)
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+        fire('pointerup', targetX)
+      },
+      [pointerId, waitBeforeRelease],
+    )
+  }
+
+  await dragTo(71, 0)
+  await expect(separator).toHaveAttribute('aria-valuenow', '50')
+
+  await page.goto('/components/split-pane')
+  const slowSeparator = page
+    .locator('.split-pane-demo .yam3x-split-pane')
+    .first()
+    .locator('[role="separator"]')
+  await slowSeparator.evaluate(async (element) => {
+    const root = element.closest<HTMLElement>('.yam3x-split-pane')!
+    const rootRect = root.getBoundingClientRect()
+    const separatorRect = element.getBoundingClientRect()
+    const available = rootRect.width - separatorRect.width
+    const y = separatorRect.y + separatorRect.height / 2
+    const startX = separatorRect.x + separatorRect.width / 2
+    const targetX = rootRect.x + available * 0.6 + separatorRect.width / 2
+    const fire = (type: string, x: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 72,
+          pointerType: 'mouse',
+          isPrimary: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      )
+    fire('pointerdown', startX)
+    await new Promise((resolve) => setTimeout(resolve, 15))
+    fire('pointermove', targetX)
+    await new Promise((resolve) => setTimeout(resolve, 180))
+    fire('pointerup', targetX)
+  })
+  await expect(slowSeparator).toHaveAttribute('aria-valuenow', '66')
+})
+
+test('SplitPane resolves proportion and start/end pixel anchors against available space', async ({
+  page,
+}) => {
+  await page.goto('/components/split-pane')
+  const root = page.locator('[data-testid="split-pane-anchors"] .yam3x-split-pane')
+  const separator = root.locator('[role="separator"]')
+  const start = root.locator('.yam3x-split-pane__start')
+  const end = root.locator('.yam3x-split-pane__end')
+
+  const anchors = await root.evaluate((element) => {
+    const track = element.querySelector<HTMLElement>('[role="separator"]')!.getBoundingClientRect()
+    const available = element.getBoundingClientRect().width - track.width
+    return {
+      start: Math.round((200 / available) * 100 * 100) / 100,
+      end: Math.round((100 - (200 / available) * 100) * 100) / 100,
+    }
+  })
+  await separator.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(separator).toHaveAttribute('aria-valuenow', String(anchors.start))
+  await expect.poll(async () => (await start.boundingBox())!.width).toBeCloseTo(200, 0)
+
+  await page.keyboard.press('ArrowRight')
+  await expect(separator).toHaveAttribute('aria-valuenow', '50')
+  await page.keyboard.press('ArrowRight')
+  await expect(separator).toHaveAttribute('aria-valuenow', String(anchors.end))
+  await expect.poll(async () => (await end.boundingBox())!.width).toBeCloseTo(200, 0)
+
+  await page.keyboard.press('Home')
+  await expect(separator).toHaveAttribute('aria-valuenow', String(anchors.start))
+  await page.keyboard.press('End')
+  await expect(separator).toHaveAttribute('aria-valuenow', String(anchors.end))
 })
