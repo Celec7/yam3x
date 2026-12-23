@@ -34,6 +34,25 @@ test('linear indicator follows the range input and reports determinate progress 
         .evaluate((element) => element.getBoundingClientRect().width),
     )
     .toBeGreaterThanOrEqual(4)
+  await progress.evaluate((element) => {
+    element.style.setProperty('--_yam3x-progress-value', '0.2%')
+  })
+  await expect
+    .poll(() =>
+      progress
+        .locator('.yam3x-linear-progress__indicator')
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeCloseTo(4, 1)
+  const gap = await progress.evaluate((element) => {
+    const indicator = element.querySelector<HTMLElement>('.yam3x-linear-progress__indicator')!
+    const track = element.querySelector<HTMLElement>('.yam3x-linear-progress__track')!
+    return (
+      Number.parseFloat(getComputedStyle(track, '::before').left) -
+      indicator.getBoundingClientRect().width
+    )
+  })
+  expect(gap).toBeCloseTo(4, 1)
 })
 
 test('circular animation advances without measuring CSS geometry on each frame', async ({

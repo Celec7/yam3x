@@ -298,6 +298,7 @@ onUnmounted(() => {
   --_yam3x-linear-progress-thickness: var(--yam3x-linear-progress-indicator-thickness, 4px);
   --_yam3x-linear-progress-end-inset: var(--yam3x-linear-progress-indicator-end-inset, 4px);
   --_yam3x-linear-progress-shape: var(--yam3x-linear-progress-indicator-shape, 4px);
+  --_yam3x-linear-progress-active-size: var(--_yam3x-progress-value);
   --_yam3x-linear-progress-stop-size: var(--_yam3x-linear-progress-stop-size-prop);
   --_yam3x-linear-progress-wave-amplitude: var(
     --yam3x-linear-wavy-progress-indicator-amplitude,
@@ -358,18 +359,21 @@ onUnmounted(() => {
 .yam3x-linear-progress {
   position: relative;
 }
+.yam3x-linear-progress--flat.yam3x-linear-progress--started {
+  --_yam3x-linear-progress-active-size: max(
+    var(--_yam3x-progress-value),
+    var(--_yam3x-linear-progress-thickness)
+  );
+}
 .yam3x-linear-progress__indicator {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: var(--_yam3x-progress-value);
+  width: var(--_yam3x-linear-progress-active-size);
   overflow: hidden;
   border-radius: inherit;
   background: currentColor;
   transition: width var(--_yam3x-progress-motion-default-spatial);
-}
-.yam3x-linear-progress--flat.yam3x-linear-progress--started .yam3x-linear-progress__indicator {
-  min-width: var(--_yam3x-linear-progress-thickness);
 }
 .yam3x-linear-progress__buffer {
   display: none;
@@ -403,7 +407,9 @@ onUnmounted(() => {
   content: '';
   position: absolute;
   inset-block: 0;
-  inset-inline-start: calc(var(--_yam3x-progress-value) + var(--_yam3x-linear-progress-thickness));
+  inset-inline-start: calc(
+    var(--_yam3x-linear-progress-active-size) + var(--_yam3x-linear-progress-thickness)
+  );
   inset-inline-end: calc(var(--_yam3x-linear-progress-thickness) * 2);
   border-radius: inherit;
   background: var(--_yam3x-progress-color-track);
@@ -415,7 +421,9 @@ onUnmounted(() => {
   content: '';
   position: absolute;
   inset-block: 0;
-  inset-inline-start: calc(var(--_yam3x-progress-value) + var(--_yam3x-linear-progress-thickness));
+  inset-inline-start: calc(
+    var(--_yam3x-linear-progress-active-size) + var(--_yam3x-linear-progress-thickness)
+  );
   inset-inline-end: calc(100% - var(--_yam3x-progress-buffer));
   border-radius: inherit;
   background: var(--_yam3x-progress-color-track);
@@ -434,14 +442,18 @@ onUnmounted(() => {
 }
 .yam3x-linear-progress--wavy.yam3x-linear-progress--determinate
   .yam3x-linear-progress__track::before {
-  inset-inline-start: calc(var(--_yam3x-progress-value) + var(--_yam3x-linear-progress-thickness));
+  inset-inline-start: calc(
+    var(--_yam3x-linear-progress-active-size) + var(--_yam3x-linear-progress-thickness)
+  );
   inset-inline-end: calc(var(--_yam3x-linear-progress-thickness) * 2);
 }
 .yam3x-linear-progress--wavy.yam3x-linear-progress--buffer .yam3x-linear-progress__track::before {
   inset-block: auto;
   inset-block-start: 50%;
   height: var(--_yam3x-linear-progress-thickness);
-  inset-inline-start: calc(var(--_yam3x-progress-value) + var(--_yam3x-linear-progress-thickness));
+  inset-inline-start: calc(
+    var(--_yam3x-linear-progress-active-size) + var(--_yam3x-linear-progress-thickness)
+  );
   inset-inline-end: calc(100% - var(--_yam3x-progress-buffer));
   transform: translateY(-50%);
 }
