@@ -5,6 +5,7 @@ import {
   inject,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   useAttrs,
   useId,
@@ -86,20 +87,18 @@ function setFullScreenBackground(active: boolean): void {
     document.body.style.overflow = 'hidden'
   }
 }
-watch(
-  [open, () => props.presentation],
-  ([isOpen, presentation]) => {
-    layer?.release()
-    layer = undefined
-    layerZ.value = undefined
-    const fullScreenOpen = isOpen && presentation === 'fullScreen'
-    setFullScreenBackground(fullScreenOpen)
-    if (!fullScreenOpen) return
-    layer = acquireOverlayLayer('dialog', () => setOpen(false))
-    layerZ.value = layer.zIndex
-  },
-  { immediate: true, flush: 'post' },
-)
+function syncFullScreenLayer(): void {
+  layer?.release()
+  layer = undefined
+  layerZ.value = undefined
+  const fullScreenOpen = open.value && props.presentation === 'fullScreen'
+  setFullScreenBackground(fullScreenOpen)
+  if (!fullScreenOpen) return
+  layer = acquireOverlayLayer('dialog', () => setOpen(false))
+  layerZ.value = layer.zIndex
+}
+
+watch([open, () => props.presentation], () => syncFullScreenLayer(), { flush: 'post' })
 const { messages: actionMessages } = useComponentLocale(
   'actions',
   () => props.locale,
@@ -227,6 +226,19 @@ watch(
   { flush: 'post' },
 )
 
+onMounted(() => {
+  syncFullScreenLayer()
+  if (open.value && props.presentation === 'fullScreen') {
+    void nextTick(() => {
+      if (!open.value) return
+      panel.value
+        ?.querySelector<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        )
+        ?.focus({ preventScroll: true })
+    })
+  }
+})
 onBeforeUnmount(() => {
   layer?.release()
   layer = undefined

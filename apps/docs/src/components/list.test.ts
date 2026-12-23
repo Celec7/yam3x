@@ -387,4 +387,32 @@ describe('ExpandableListItem', () => {
     expect(document.activeElement).toBe(disclosure.element)
     wrapper.unmount()
   })
+
+  it('initializes an initially open full-screen panel', async () => {
+    const sibling = document.createElement('div')
+    document.body.append(sibling)
+    const wrapper = mount(ExpandableListItem, {
+      props: {
+        open: true,
+        presentation: 'fullScreen',
+        fullScreenTitle: 'Folder',
+        'aria-label': 'Folder',
+      },
+      slots: {
+        default: () => 'Folder',
+        items: () => h(ListAction, {}, () => 'Child'),
+      },
+      attachTo: document.body,
+    })
+
+    await nextTick()
+    expect(sibling.inert).toBe(true)
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.activeElement).toBe(wrapper.find('.yam3x-expandable-list-item__back').element)
+
+    wrapper.unmount()
+    expect(sibling.inert).toBe(false)
+    expect(document.body.style.overflow).not.toBe('hidden')
+    sibling.remove()
+  })
 })
