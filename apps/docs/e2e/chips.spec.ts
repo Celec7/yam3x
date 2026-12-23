@@ -1,4 +1,9 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
+
+const iconRegistryPath = fileURLToPath(
+  new URL('../../../registry/components/icon/icon-registry.ts', import.meta.url),
+)
 
 test('assist and suggestion chips perform their documented actions while static chips stay inert', async ({
   page,
@@ -307,4 +312,63 @@ test('chips expose expressive shapes, dragged state, and input-chip reordering',
   await material.focus()
   await page.keyboard.press('Alt+ArrowRight')
   await expect(page.getByText(/Current value: .*Vue, Material/)).toBeVisible()
+})
+
+test('chip icons stay 18px square for font glyphs and registered SVGs', async ({ page }) => {
+  await page.goto('/components/chips')
+
+  // chips.geometry.icon
+  const measureIcons = () =>
+    page.evaluate(() => {
+      const icons = [
+        ...document.querySelectorAll<HTMLElement>('[data-testid^="chip-"] .yam3x-icon'),
+      ]
+      return icons.map((icon) => {
+        const style = getComputedStyle(icon)
+        const inner = icon.querySelector<HTMLElement | SVGElement>('.yam3x-icon__ligature, svg')
+        const innerBox = inner?.getBoundingClientRect()
+        return {
+          name: inner?.textContent?.trim() || icon.querySelector('svg path')?.getAttribute('d'),
+          tag: inner?.tagName,
+          fontSize: style.fontSize,
+          width: style.width,
+          height: style.height,
+          innerWidth: inner instanceof HTMLElement ? inner.offsetWidth : innerBox?.width,
+          innerHeight: inner instanceof HTMLElement ? inner.offsetHeight : innerBox?.height,
+        }
+      })
+    })
+
+  const glyphIcons = await measureIcons()
+  expect(glyphIcons.length).toBeGreaterThan(0)
+  for (const icon of glyphIcons) {
+    expect(icon).toMatchObject({
+      tag: 'SPAN',
+      fontSize: '18px',
+      width: '18px',
+      height: '18px',
+      innerWidth: 18,
+      innerHeight: 18,
+    })
+  }
+
+  // Switch the leading history glyph to the registered SVG backend at runtime.
+  await page.evaluate(async (path) => {
+    const registry = await import(`/@fs${path}`)
+    registry.registerIcon('history', 'outlined', {
+      outlined: { viewBox: '0 0 24 24', path: 'M4 4h16v16H4z' },
+      filled: { viewBox: '0 0 24 24', path: 'M4 4h16v16H4z' },
+    })
+  }, iconRegistryPath)
+  const history = page.locator('[data-testid="chip-actions"] .yam3x-chip__icon .yam3x-icon').first()
+  await expect(history.locator('svg')).toHaveCount(1)
+  const svgIcons = await measureIcons()
+  const registered = svgIcons.find((icon) => icon.tag === 'svg')
+  expect(registered).toMatchObject({
+    fontSize: '18px',
+    width: '18px',
+    height: '18px',
+    innerWidth: 18,
+    innerHeight: 18,
+  })
 })

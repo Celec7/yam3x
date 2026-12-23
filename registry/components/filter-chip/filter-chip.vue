@@ -127,6 +127,7 @@ const isRadio = computed(() => attrs.role === 'radio')
   --_yam3x-filter-chip-motion: var(--md-sys-motion-spring-fast-effects);
   --_yam3x-filter-chip-focus-indicator: var(--md-sys-color-secondary);
   --_yam3x-filter-chip-icon-size: 18px;
+  --yam3x-icon-size: var(--_yam3x-filter-chip-icon-size);
   --_yam3x-filter-chip-min-width: 48px;
   --_yam3x-filter-chip-max-width: min(100%, 280px);
   --_yam3x-filter-chip-hidden-icon-offset: calc(
@@ -305,17 +306,14 @@ const isRadio = computed(() => attrs.role === 'radio')
 .yam3x-filter-chip__icon,
 .yam3x-filter-chip__check {
   grid-area: 1 / 1;
-  width: var(--_yam3x-filter-chip-icon-size);
-  height: var(--_yam3x-filter-chip-icon-size);
 }
 .yam3x-filter-chip__icon {
+  width: var(--_yam3x-filter-chip-icon-size);
+  height: var(--_yam3x-filter-chip-icon-size);
   color: var(--_yam3x-filter-chip-leading-icon);
 }
 .yam3x-filter-chip--selected .yam3x-filter-chip__icon {
   color: var(--_yam3x-filter-chip-selected-icon);
-}
-.yam3x-filter-chip__check {
-  font-size: var(--_yam3x-filter-chip-icon-size);
 }
 .yam3x-filter-chip__icon {
   display: grid;
@@ -323,7 +321,11 @@ const isRadio = computed(() => attrs.role === 'radio')
   opacity: 1;
   transition: opacity var(--_yam3x-filter-chip-motion);
 }
-.yam3x-filter-chip__icon :deep(svg) {
+.yam3x-filter-chip__icon > :deep(svg) {
+  width: 100%;
+  height: 100%;
+}
+.yam3x-filter-chip__action > :deep(svg) {
   width: var(--_yam3x-filter-chip-icon-size);
   height: var(--_yam3x-filter-chip-icon-size);
 }

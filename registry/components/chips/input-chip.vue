@@ -144,7 +144,6 @@ function onKeydown(event: KeyboardEvent): void {
   --_yam3x-input-chip-action-size: 48px;
   --_yam3x-input-chip-avatar-size: 24px;
   --_yam3x-input-chip-avatar-shape: 50%;
-  --_yam3x-input-chip-icon-size: 18px;
   --_yam3x-chip-gap: var(--md-sys-spacing-4, calc(4px * var(--md-sys-density-spacing-scale, 1)));
   --_yam3x-chip-icon-color: var(--md-sys-color-on-surface-variant);
   --_yam3x-chip-shape: var(--md-sys-shape-corner-medium);
@@ -244,8 +243,8 @@ function onKeydown(event: KeyboardEvent): void {
 }
 .yam3x-input-chip__leading {
   display: inline-flex;
-  width: var(--_yam3x-input-chip-icon-size);
-  height: var(--_yam3x-input-chip-icon-size);
+  width: var(--_yam3x-chip-icon-size);
+  height: var(--_yam3x-chip-icon-size);
   flex: none;
   align-items: center;
   justify-content: center;
@@ -264,7 +263,6 @@ function onKeydown(event: KeyboardEvent): void {
   object-fit: cover;
 }
 .yam3x-input-chip__check {
-  font-size: var(--_yam3x-input-chip-icon-size);
   color: var(--_yam3x-input-chip-selected-label-color);
 }
 .yam3x-input-chip[data-dragged] .yam3x-state-layer::after {
@@ -276,9 +274,9 @@ function onKeydown(event: KeyboardEvent): void {
 .yam3x-input-chip__main .yam3x-chip__label {
   max-width: 20ch;
 }
-.yam3x-input-chip__remove :deep(svg) {
-  width: var(--_yam3x-input-chip-icon-size);
-  height: var(--_yam3x-input-chip-icon-size);
+.yam3x-input-chip__remove > :deep(svg) {
+  width: var(--_yam3x-chip-icon-size);
+  height: var(--_yam3x-chip-icon-size);
 }
 @media (forced-colors: active) {
   .yam3x-input-chip--selected {

@@ -19,6 +19,7 @@
   --_yam3x-chip-elevated-container-color: var(--md-sys-color-surface-container-low);
   --_yam3x-chip-elevation: var(--md-sys-elevation-level1);
   --_yam3x-chip-icon-size: 18px;
+  --yam3x-icon-size: var(--_yam3x-chip-icon-size);
   --_yam3x-chip-icon-color: var(--md-sys-color-primary);
   --_yam3x-chip-disabled-container: color-mix(
     in srgb,
@@ -104,10 +105,10 @@
   justify-content: center;
   color: var(--_yam3x-chip-icon-color);
 }
-.yam3x-chip__icon svg,
-.yam3x-chip__trailing svg {
-  width: var(--_yam3x-chip-icon-size);
-  height: var(--_yam3x-chip-icon-size);
+.yam3x-chip__icon > svg,
+.yam3x-chip__trailing > svg {
+  width: 100%;
+  height: 100%;
 }
 .yam3x-chip__label {
   position: relative;

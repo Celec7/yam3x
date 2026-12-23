@@ -113,6 +113,7 @@ const iconStyle = computed(() => ({
   --_yam3x-icon-size: var(--yam3x-icon-size, 24px);
   --_yam3x-icon-auto-grade: var(--yam3x-icon-auto-grade, var(--_yam3x-icon-default-auto-grade));
   display: inline-block;
+  flex: none;
   width: 1em;
   height: 1em;
   overflow: hidden;

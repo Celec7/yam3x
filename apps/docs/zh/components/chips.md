@@ -330,7 +330,7 @@ const topics = [
 
 ## 样式
 
-Chip 的表面、描边、标签、选择和高度遵循 Material 系统角色，强制颜色模式仍保持选中 chip 可见。组件不提供公开自定义属性钩子。表现力 Filter 与 Input chip 高 32 px，未选中时圆角 12 px，选中时为完整药丸；带头像/人员 Input chip 在两种状态下均为完整药丸。Assist 与 Suggestion 保留基线 8 px 圆角。表现力间距使用 4 px 间隙与图标内边距、12 px Input 行内边距和 8 px 尾部图标内边距。选中 chip 使用 `secondary-container` 与 `on-secondary-container`；未选中图标使用 `on-surface-variant`。禁用 Filter/Input 描边和容器使用 10% 不透明度，标签/图标使用 38%，头像使用 38%。拖动中的 chip 通过 `data-dragged` 暴露 16% 状态层。多操作 Filter chip 将尾部操作整合进同一药丸，保留互不重叠的 48 px 目标和至少 88 px 最小宽度。焦点指示器是 3 px 的 `secondary` 外环，偏移 2 px。`ChipSet`、`FilterChipSet` 与 `InputChipSet` 在各种密度设置下都保持 chip 之间至少 8 px 间距，包括换行后的行之间。Input chip set 会在组周围绘制字段描边，并在焦点位于内部时使用 `primary` 高亮。
+Chip 的表面、描边、标签、选择和高度遵循 Material 系统角色，强制颜色模式仍保持选中 chip 可见。Chip 图标通过 Icon 组件继承的 `--yam3x-icon-size` 以 18 px 渲染；请在图标插槽中使用 `Icon`（或自行设定尺寸的 `svg`），让字体字形与注册的 SVG 图标保持一致缩放。组件不提供公开自定义属性钩子。表现力 Filter 与 Input chip 高 32 px，未选中时圆角 12 px，选中时为完整药丸；带头像/人员 Input chip 在两种状态下均为完整药丸。Assist 与 Suggestion 保留基线 8 px 圆角。表现力间距使用 4 px 间隙与图标内边距、12 px Input 行内边距和 8 px 尾部图标内边距。选中 chip 使用 `secondary-container` 与 `on-secondary-container`；未选中图标使用 `on-surface-variant`。禁用 Filter/Input 描边和容器使用 10% 不透明度，标签/图标使用 38%，头像使用 38%。拖动中的 chip 通过 `data-dragged` 暴露 16% 状态层。多操作 Filter chip 将尾部操作整合进同一药丸，保留互不重叠的 48 px 目标和至少 88 px 最小宽度。焦点指示器是 3 px 的 `secondary` 外环，偏移 2 px。`ChipSet`、`FilterChipSet` 与 `InputChipSet` 在各种密度设置下都保持 chip 之间至少 8 px 间距，包括换行后的行之间。Input chip set 会在组周围绘制字段描边，并在焦点位于内部时使用 `primary` 高亮。
 
 ## Material 参考
 

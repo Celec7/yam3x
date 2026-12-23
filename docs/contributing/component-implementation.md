@@ -43,6 +43,8 @@ Gate: no public API exists only because a platform library has it; no design req
 
 Implement in `registry/` with the component's local tokens, styles, and dependencies. Registry metadata is generated from source imports during `registry:prepare` and `prepack`; do not edit generated metadata. Expressive components must not copy Material Web's visual defaults, states, or motion. Baseline components may use Material Web as the primary Web implementation reference while holding to the baseline design. Project extensions label their decisions.
 
+Icon slots inherit the Icon component's `--yam3x-icon-size` contract: map the component's local icon size to `--yam3x-icon-size` on its root or icon container, and let Icon own the square 1em box for both registered SVGs and font glyphs. Do not size `svg` descendants or fixed wrapper boxes as a second source of icon geometry; direct-child slot fallbacks may only scale raw consumer SVG to the slot box.
+
 Output: source, tokens, styles, and registry metadata.
 
 Gate: implementation behavior maps to a design item or an explicit project decision.
