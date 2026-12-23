@@ -185,7 +185,9 @@ function onOutsidePointer(event: PointerEvent) {
   if (panel.value?.contains(target) || props.anchor?.contains(target)) return
   requestOpen(false, 'outside')
 }
-function onAnchorScroll() {
+function onAnchorScroll(event: Event) {
+  const target = event.target
+  if (target instanceof Node && panel.value?.contains(target)) return
   if (props.scrollStrategy === 'hide') requestOpen(false, 'anchor-scroll')
 }
 function toggle() {
@@ -212,26 +214,30 @@ watch(
   { immediate: true },
 )
 
-watch(open, async (value) => {
-  await nextTick()
-  if (value && props.anchor && panel.value) {
-    document.addEventListener('pointerdown', onOutsidePointer, true)
-    if (props.scrollStrategy === 'hide') window.addEventListener('scroll', onAnchorScroll, true)
-    stopPositioning = autoUpdate(props.anchor, panel.value, () => {
+watch(
+  open,
+  async (value) => {
+    await nextTick()
+    if (value && props.anchor && panel.value) {
+      document.addEventListener('pointerdown', onOutsidePointer, true)
+      if (props.scrollStrategy === 'hide') window.addEventListener('scroll', onAnchorScroll, true)
+      stopPositioning = autoUpdate(props.anchor, panel.value, () => {
+        void updatePosition()
+      })
       void updatePosition()
-    })
-    void updatePosition()
-  } else {
-    positionRevision += 1
-    inheritedTokensAnchor = null
-    document.removeEventListener('pointerdown', onOutsidePointer, true)
-    window.removeEventListener('scroll', onAnchorScroll, true)
-    stopPositioning?.()
-    stopPositioning = undefined
-    positioned.value = false
-    floatingStyle.value = { visibility: 'hidden' }
-  }
-})
+    } else {
+      positionRevision += 1
+      inheritedTokensAnchor = null
+      document.removeEventListener('pointerdown', onOutsidePointer, true)
+      window.removeEventListener('scroll', onAnchorScroll, true)
+      stopPositioning?.()
+      stopPositioning = undefined
+      positioned.value = false
+      floatingStyle.value = { visibility: 'hidden' }
+    }
+  },
+  { immediate: true },
+)
 watch(
   () => [props.anchor, props.fitAnchorWidth, props.anchorOffset, props.scrollStrategy],
   async () => {
