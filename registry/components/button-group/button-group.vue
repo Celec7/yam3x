@@ -179,16 +179,11 @@ function measureOverflow(): void {
   const inlinePadding =
     (Number.parseFloat(style.paddingInlineStart) || 0) +
     (Number.parseFloat(style.paddingInlineEnd) || 0)
-  const parent = host.parentElement
-  let parentAvailable = 0
-  if (parent) {
-    const parentStyle = getComputedStyle(parent)
-    const parentPadding =
-      (Number.parseFloat(parentStyle.paddingInlineStart) || 0) +
-      (Number.parseFloat(parentStyle.paddingInlineEnd) || 0)
-    parentAvailable = Math.max(0, parent.clientWidth - parentPadding)
-  }
-  const available = parentAvailable || host.clientWidth - inlinePadding
+  const indicatorDisplay = indicator.value?.style.display
+  if (indicator.value) indicator.value.style.display = 'none'
+  records.value.forEach((item) => item.element.removeAttribute('data-overflowed'))
+  const available = Math.max(0, host.clientWidth - inlinePadding)
+  if (indicator.value) indicator.value.style.display = indicatorDisplay ?? ''
   if (!available || !items.length) {
     setOverflowedValues([])
     return
@@ -196,10 +191,8 @@ function measureOverflow(): void {
 
   const gap = Number.parseFloat(style.columnGap) || 0
   const widths = items.map((item) => {
-    if (!item.element.hasAttribute('data-overflowed')) {
-      const width = item.element.getBoundingClientRect().width
-      if (width > 0) itemWidths.set(item.element, width)
-    }
+    const width = item.element.getBoundingClientRect().width
+    if (width > 0) itemWidths.set(item.element, width)
     return itemWidths.get(item.element) ?? 0
   })
   const fullWidth =
