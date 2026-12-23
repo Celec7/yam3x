@@ -346,7 +346,13 @@
   border-radius: inherit;
   background: var(--_yam3x-navigation-sidebar-item-indicator-color);
   pointer-events: none;
-  transition: background-color var(--_yam3x-navigation-sidebar-motion-fast-effects);
+  clip-path: inset(0 50% 0 50% round var(--_yam3x-navigation-sidebar-shape-indicator));
+  transition:
+    clip-path var(--_yam3x-navigation-sidebar-motion-fast-spatial),
+    background-color var(--_yam3x-navigation-sidebar-motion-fast-effects);
+}
+.yam3x-navigation-sidebar__item--indicator .yam3x-navigation-sidebar__indicator {
+  clip-path: inset(0 0 0 0 round var(--_yam3x-navigation-sidebar-shape-indicator));
 }
 .yam3x-navigation-sidebar__icon,
 .yam3x-navigation-sidebar__label,
@@ -646,12 +652,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .yam3x-navigation-sidebar,
-  .yam3x-navigation-sidebar__surface,
-  .yam3x-navigation-sidebar__scrim,
-  .yam3x-navigation-sidebar__indicator,
-  .yam3x-navigation-sidebar__chevron,
-  .yam3x-navigation-sidebar__children-motion,
-  .yam3x-navigation-sidebar__control::after {
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__surface,
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__scrim,
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__indicator,
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__chevron,
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__children-motion,
+  .yam3x-navigation-sidebar .yam3x-navigation-sidebar__control::after {
     transition: none;
   }
 }

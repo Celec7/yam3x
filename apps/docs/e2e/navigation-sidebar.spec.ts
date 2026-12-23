@@ -501,6 +501,10 @@ test('RTL mirrors layout and overlay edge while text scaling and forced colors s
   expect(scaled.whiteSpace).not.toBe('nowrap')
   expect(scaled.scrollWidth).toBeLessThanOrEqual(scaled.clientWidth + 1)
 
+  const indicatorMotion = await sidebar
+    .locator('.yam3x-navigation-sidebar__item--indicator .yam3x-navigation-sidebar__indicator')
+    .evaluate((indicator) => getComputedStyle(indicator).transitionProperty)
+  expect(indicatorMotion).toContain('clip-path')
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
   const motion = await sidebar.evaluate((root) => {
     const control = root.querySelector('.yam3x-navigation-sidebar__control')!
@@ -522,4 +526,17 @@ test('RTL mirrors layout and overlay edge while text scaling and forced colors s
   expect(motion.indicatorBorder).toBe('solid')
   expect(motion.indicatorBorderWidth).toBe('2px')
   expect(Number.parseFloat(motion.controlTransition)).toBeLessThanOrEqual(0.00001)
+  await selectM3Option(
+    page,
+    page.getByRole('combobox', { name: 'Navigation sidebar mode' }),
+    'overlay',
+  )
+  const overlayMotion = await sidebar.evaluate((root) => ({
+    surface: getComputedStyle(root.querySelector('.yam3x-navigation-sidebar__surface')!)
+      .transitionDuration,
+    scrim: getComputedStyle(root.querySelector('.yam3x-navigation-sidebar__scrim')!)
+      .transitionDuration,
+  }))
+  expect(Number.parseFloat(overlayMotion.surface)).toBeLessThanOrEqual(0.00001)
+  expect(Number.parseFloat(overlayMotion.scrim)).toBeLessThanOrEqual(0.00001)
 })
