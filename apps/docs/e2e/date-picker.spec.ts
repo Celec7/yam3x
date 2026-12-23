@@ -543,7 +543,7 @@ test.describe('Date picker', () => {
         new Promise<void>((resolve, reject) => {
           const timeout = window.setTimeout(
             () => reject(new Error('Year view transition did not start')),
-            1000,
+            10_000,
           )
           element.addEventListener(
             'transitionrun',

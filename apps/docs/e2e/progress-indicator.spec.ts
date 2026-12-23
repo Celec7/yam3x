@@ -284,18 +284,21 @@ test('circular determinate progress interpolates visually while ARIA updates imm
   }
 
   // progress-indicator.motion.reduced
-  await circular.evaluate((element) => {
-    // Media preference changes are delivered asynchronously to component listeners.
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    query.addEventListener('change', () => element.setAttribute('data-test-motion-ready', ''), {
-      once: true,
-    })
-  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(circular).toHaveAttribute('data-test-motion-ready', '')
+  const indicator = circular.locator('path.yam3x-circular-progress__indicator')
+  let previousPath = await indicator.getAttribute('d')
+  await expect
+    .poll(async () => {
+      const currentPath = await indicator.getAttribute('d')
+      const stable = currentPath === previousPath
+      previousPath = currentPath
+      return stable
+    })
+    .toBe(true)
   await setM3SliderValue(slider, 20)
   await expect(circular).toHaveAttribute('aria-valuenow', '20')
   await expect.poll(arcLength).toBeLessThan(80)
+  await page.waitForTimeout(50)
   const reduced = await arcLength()
   await page.waitForTimeout(100)
   expect(await arcLength()).toBeCloseTo(reduced, 1)
