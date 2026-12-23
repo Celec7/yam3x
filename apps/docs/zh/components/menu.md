@@ -190,24 +190,27 @@ const items: MenuItem[] = [
 
 ### `MenuItem` 结构
 
-| 字段             | 类型                                                                            | 适用项               | 说明                                       |
-| ---------------- | ------------------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
-| `value`          | `string`                                                                        | 所有项               | 必填的唯一标识，供模型和事件使用。         |
-| `type`           | `'item' \| 'checkbox' \| 'radio' \| 'submenu' \| 'divider' \| 'label' \| 'gap'` | 所有项               | 默认为 `item`。                            |
-| `label`          | `string`                                                                        | 操作项、子菜单、标题 | 可见文本；操作项、子菜单和标题项需要提供。 |
-| `group`          | `string`                                                                        | 单选项               | 对单选项分组；默认为 `default`。           |
-| `items`          | `MenuItem[]`                                                                    | 子菜单               | 嵌套菜单项；带 `items` 的项会成为子菜单。  |
-| `href`           | `string`                                                                        | 末端操作项           | 渲染为链接而不是按钮。                     |
-| `target`         | `string`                                                                        | 末端操作项           | 链接目标，随 `href` 透传。                 |
-| `rel`            | `string`                                                                        | 末端操作项           | 链接关系，随 `href` 透传。                 |
-| `download`       | `boolean \| string`                                                             | 末端操作项           | 链接下载属性，随 `href` 透传。             |
-| `disabled`       | `boolean`                                                                       | 操作项、子菜单       | 保留焦点能力但阻止激活。                   |
-| `supportingText` | `string`                                                                        | 操作项、子菜单       | 标签下方的辅助文本。                       |
-| `trailingText`   | `string`                                                                        | 操作项、子菜单       | 尾部文本；优先于 `shortcut`。              |
-| `badge`          | `string \| number`                                                              | 操作项、子菜单       | 尾部徽标内容。                             |
-| `shortcut`       | `string`                                                                        | 操作项、子菜单       | 显示在尾部文本位置的快捷键提示。           |
-| `leadingIcon`    | `boolean`                                                                       | 操作项、子菜单       | 保留 20px 前置图标槽。                     |
-| `trailingIcon`   | `boolean`                                                                       | 末端操作项           | 保留 20px 尾部图标槽。                     |
+| 字段             | 类型                                                                            | 适用项               | 说明                                         |
+| ---------------- | ------------------------------------------------------------------------------- | -------------------- | -------------------------------------------- |
+| `value`          | `string`                                                                        | 所有项               | 必填的唯一标识，供模型和事件使用。           |
+| `type`           | `'item' \| 'checkbox' \| 'radio' \| 'submenu' \| 'divider' \| 'label' \| 'gap'` | 所有项               | 默认为 `item`。                              |
+| `label`          | `string`                                                                        | 操作项、子菜单、标题 | 可见文本；操作项、子菜单和标题项需要提供。   |
+| `group`          | `string`                                                                        | 单选项               | 对单选项分组；默认为 `default`。             |
+| `items`          | `MenuItem[]`                                                                    | 子菜单               | 嵌套菜单项；带 `items` 的项会成为子菜单。    |
+| `href`           | `string`                                                                        | 末端操作项           | 渲染为链接而不是按钮。                       |
+| `target`         | `string`                                                                        | 末端操作项           | 链接目标，随 `href` 透传。                   |
+| `rel`            | `string`                                                                        | 末端操作项           | 链接关系，随 `href` 透传。                   |
+| `download`       | `boolean \| string`                                                             | 末端操作项           | 链接下载属性，随 `href` 透传。               |
+| `disabled`       | `boolean`                                                                       | 操作项、子菜单       | 保留焦点能力但阻止激活。                     |
+| `supportingText` | `string`                                                                        | 操作项、子菜单       | 标签下方的辅助文本。                         |
+| `trailingText`   | `string`                                                                        | 操作项、子菜单       | 尾部文本；优先于 `shortcut`。                |
+| `badge`          | `string \| number`                                                              | 操作项、子菜单       | 尾部徽标内容。                               |
+| `shortcut`       | `string`                                                                        | 操作项、子菜单       | 显示在尾部文本位置的快捷键提示。             |
+| `leadingIcon`    | `boolean`                                                                       | 操作项、子菜单       | 保留 20px 前置图标槽。                       |
+| `trailingIcon`   | `boolean`                                                                       | 末端操作项           | 保留 20px 尾部图标槽。                       |
+| `ariaLabel`      | `string`                                                                        | 操作项、子菜单       | 为可见标签不明确的项覆盖无障碍名称。         |
+| `badgeLabel`     | `string`                                                                        | 操作项、子菜单       | 由 `aria-describedby` 引用的读屏描述。       |
+| `ariaCurrent`    | `'page' \| 'step' \| 'location' \| 'date' \| 'time' \| 'true' \| 'false'`       | 末端操作项           | 将当前状态标记通过 `aria-current` 暴露出来。 |
 
 ## 样式
 

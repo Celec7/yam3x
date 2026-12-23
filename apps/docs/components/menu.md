@@ -190,24 +190,27 @@ Access these through a template ref. The component also exposes `root`, its host
 
 ### `MenuItem` schema
 
-| Field            | Type                                                                            | Applies to              | Description                                                  |
-| ---------------- | ------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------ |
-| `value`          | `string`                                                                        | All items               | Required unique identifier used by models and events.        |
-| `type`           | `'item' \| 'checkbox' \| 'radio' \| 'submenu' \| 'divider' \| 'label' \| 'gap'` | All items               | Defaults to `item`.                                          |
-| `label`          | `string`                                                                        | Items, submenus, labels | Visible text; required for action, submenu, and label items. |
-| `group`          | `string`                                                                        | Radio items             | Groups radio items; defaults to `default`.                   |
-| `items`          | `MenuItem[]`                                                                    | Submenus                | Nested items; an item with `items` becomes a submenu.        |
-| `href`           | `string`                                                                        | Leaf actions            | Renders an anchor instead of a button.                       |
-| `target`         | `string`                                                                        | Leaf actions            | Anchor target, forwarded with `href`.                        |
-| `rel`            | `string`                                                                        | Leaf actions            | Anchor relationship, forwarded with `href`.                  |
-| `download`       | `boolean \| string`                                                             | Leaf actions            | Anchor download attribute, forwarded with `href`.            |
-| `disabled`       | `boolean`                                                                       | Actions, submenus       | Keeps the item focusable but prevents activation.            |
-| `supportingText` | `string`                                                                        | Actions, submenus       | Secondary line below the label.                              |
-| `trailingText`   | `string`                                                                        | Actions, submenus       | Trailing text; takes precedence over `shortcut`.             |
-| `badge`          | `string \| number`                                                              | Actions, submenus       | Trailing badge content.                                      |
-| `shortcut`       | `string`                                                                        | Actions, submenus       | Shortcut hint shown in the trailing text position.           |
-| `leadingIcon`    | `boolean`                                                                       | Actions, submenus       | Reserves the 20px leading icon slot.                         |
-| `trailingIcon`   | `boolean`                                                                       | Leaf actions            | Reserves the 20px trailing icon slot.                        |
+| Field            | Type                                                                            | Applies to              | Description                                                        |
+| ---------------- | ------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------ |
+| `value`          | `string`                                                                        | All items               | Required unique identifier used by models and events.              |
+| `type`           | `'item' \| 'checkbox' \| 'radio' \| 'submenu' \| 'divider' \| 'label' \| 'gap'` | All items               | Defaults to `item`.                                                |
+| `label`          | `string`                                                                        | Items, submenus, labels | Visible text; required for action, submenu, and label items.       |
+| `group`          | `string`                                                                        | Radio items             | Groups radio items; defaults to `default`.                         |
+| `items`          | `MenuItem[]`                                                                    | Submenus                | Nested items; an item with `items` becomes a submenu.              |
+| `href`           | `string`                                                                        | Leaf actions            | Renders an anchor instead of a button.                             |
+| `target`         | `string`                                                                        | Leaf actions            | Anchor target, forwarded with `href`.                              |
+| `rel`            | `string`                                                                        | Leaf actions            | Anchor relationship, forwarded with `href`.                        |
+| `download`       | `boolean \| string`                                                             | Leaf actions            | Anchor download attribute, forwarded with `href`.                  |
+| `disabled`       | `boolean`                                                                       | Actions, submenus       | Keeps the item focusable but prevents activation.                  |
+| `supportingText` | `string`                                                                        | Actions, submenus       | Secondary line below the label.                                    |
+| `trailingText`   | `string`                                                                        | Actions, submenus       | Trailing text; takes precedence over `shortcut`.                   |
+| `badge`          | `string \| number`                                                              | Actions, submenus       | Trailing badge content.                                            |
+| `shortcut`       | `string`                                                                        | Actions, submenus       | Shortcut hint shown in the trailing text position.                 |
+| `leadingIcon`    | `boolean`                                                                       | Actions, submenus       | Reserves the 20px leading icon slot.                               |
+| `trailingIcon`   | `boolean`                                                                       | Leaf actions            | Reserves the 20px trailing icon slot.                              |
+| `ariaLabel`      | `string`                                                                        | Actions, submenus       | Overrides the accessible name for an item with an ambiguous label. |
+| `badgeLabel`     | `string`                                                                        | Actions, submenus       | Screen-reader description referenced by `aria-describedby`.        |
+| `ariaCurrent`    | `'page' \| 'step' \| 'location' \| 'date' \| 'time' \| 'true' \| 'false'`       | Leaf actions            | Exposes the item's current-state token as `aria-current`.          |
 
 ## Styling
 

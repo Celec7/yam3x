@@ -12,6 +12,9 @@ interface MenuItemBase {
   rel?: string
   download?: boolean | string
   disabled?: boolean
+  ariaLabel?: string
+  badgeLabel?: string
+  ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'false'
 }
 
 interface ActionMenuItem extends MenuItemBase {

@@ -65,32 +65,33 @@ The [Chips family guide](components/chips.md) defines shared requirements. These
 
 These guides define project-owned compositions and behavior derived from Material guidance. They do not add official catalog entries or installable registry modules.
 
-| Component         | Guide                                                    |
-| ----------------- | -------------------------------------------------------- |
-| Avatars           | [Avatars](components/avatar.md)                          |
-| Autocomplete      | [Autocomplete](components/autocomplete.md)               |
-| Breadcrumbs       | [Breadcrumbs](components/breadcrumb.md)                  |
-| Calendar          | [Calendar](components/calendar.md)                       |
-| Cascader          | [Cascader](components/cascader.md)                       |
-| Data table        | [Data table](components/data-table.md)                   |
-| Date time input   | [Date and time input](components/date-input.md)          |
-| Descriptions      | [Descriptions](components/descriptions.md)               |
-| Drawer container  | [Drawer container](components/drawer-container.md)       |
-| Empty state       | [Empty state](components/empty-state.md)                 |
-| File upload       | [File upload](components/file-upload.md)                 |
-| Form              | [Form](components/form.md)                               |
-| Headings          | [Headings](components/heading.md)                        |
-| Icons             | [Icons](components/icon.md)                              |
-| Inline message    | [Inline message](components/inline-message.md)           |
-| Number field      | [Number field](components/number-field.md)               |
-| Options           | [Options](components/option.md)                          |
-| Pagination        | [Pagination](components/pagination.md)                   |
-| Select            | [Select](components/select.md)                           |
-| Shape library     | [Shape library](components/shape.md)                     |
-| Supporting panes  | [Supporting panes](components/split-pane.md)             |
-| Textarea autosize | [Auto-sizing text area](components/textarea-autosize.md) |
-| TreeSelect        | [TreeSelect](components/tree-select.md)                  |
-| Tree view         | [Tree view](components/tree-view.md)                     |
+| Component          | Guide                                                    |
+| ------------------ | -------------------------------------------------------- |
+| Avatars            | [Avatars](components/avatar.md)                          |
+| Autocomplete       | [Autocomplete](components/autocomplete.md)               |
+| Breadcrumbs        | [Breadcrumbs](components/breadcrumb.md)                  |
+| Calendar           | [Calendar](components/calendar.md)                       |
+| Cascader           | [Cascader](components/cascader.md)                       |
+| Data table         | [Data table](components/data-table.md)                   |
+| Date time input    | [Date and time input](components/date-input.md)          |
+| Descriptions       | [Descriptions](components/descriptions.md)               |
+| Drawer container   | [Drawer container](components/drawer-container.md)       |
+| Empty state        | [Empty state](components/empty-state.md)                 |
+| File upload        | [File upload](components/file-upload.md)                 |
+| Form               | [Form](components/form.md)                               |
+| Headings           | [Headings](components/heading.md)                        |
+| Icons              | [Icons](components/icon.md)                              |
+| Inline message     | [Inline message](components/inline-message.md)           |
+| Navigation sidebar | [Navigation sidebar](components/navigation-sidebar.md)   |
+| Number field       | [Number field](components/number-field.md)               |
+| Options            | [Options](components/option.md)                          |
+| Pagination         | [Pagination](components/pagination.md)                   |
+| Select             | [Select](components/select.md)                           |
+| Shape library      | [Shape library](components/shape.md)                     |
+| Supporting panes   | [Supporting panes](components/split-pane.md)             |
+| Textarea autosize  | [Auto-sizing text area](components/textarea-autosize.md) |
+| TreeSelect         | [TreeSelect](components/tree-select.md)                  |
+| Tree view          | [Tree view](components/tree-view.md)                     |
 
 ## Shared foundations
 

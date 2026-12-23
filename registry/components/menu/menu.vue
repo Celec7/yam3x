@@ -893,6 +893,16 @@ defineExpose({ show, hide, toggle, root: host })
 .yam3x-menu__panel .yam3x-ripple-container {
   z-index: 0;
 }
+.yam3x-menu__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @keyframes yam3x-menu-enter {
   from {
     opacity: 0;

@@ -513,6 +513,9 @@ watch(
           :download="item.disabled ? undefined : item.download"
           :role="itemRole(item)"
           :tabindex="activeIndex === index ? 0 : -1"
+          :aria-label="item.ariaLabel"
+          :aria-describedby="item.badgeLabel ? `${id}-item-${index}-badge-label` : undefined"
+          :aria-current="item.ariaCurrent"
           :aria-disabled="item.disabled || undefined"
           :aria-checked="
             item.type === 'checkbox' || item.type === 'radio' ? isSelected(item) : undefined
@@ -595,6 +598,12 @@ watch(
               :item="item"
           /></span>
         </component>
+        <span
+          v-if="item.badgeLabel"
+          :id="`${id}-item-${index}-badge-label`"
+          class="yam3x-menu__sr-only"
+          >{{ item.badgeLabel }}</span
+        >
       </template>
       <div
         v-if="group.hasGapAfter"

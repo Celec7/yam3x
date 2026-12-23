@@ -452,6 +452,14 @@ const extensions: CatalogSection[] = [
         },
       },
       {
+        path: 'navigation-sidebar',
+        title: 'Navigation sidebar',
+        summary: {
+          en: 'Navigate grouped, hierarchical desktop destinations with adaptive rail and overlay modes.',
+          zh: '在分组、层级化的桌面目的地间导航，支持自适应轨与模态覆盖模式。',
+        },
+      },
+      {
         path: 'drawer-container',
         title: 'Drawer container',
         summary: {
