@@ -1,10 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const props = defineProps<{
   period: 'AM' | 'PM'
   options: Array<{ value: 'AM' | 'PM'; label: string; disabled?: boolean }>
   label: string
   setPeriod: (period: 'AM' | 'PM') => void
 }>()
+
+const tabStop = computed(() => {
+  const selected = props.options.find((option) => option.value === props.period)
+  return selected && !selected.disabled
+    ? selected.value
+    : props.options.find((option) => !option.disabled)?.value
+})
+
+function tabIndex(option: { value: 'AM' | 'PM' }): number {
+  return option.value === tabStop.value ? 0 : -1
+}
 
 function onKeydown(event: KeyboardEvent, index: number): void {
   const delta =
@@ -41,7 +54,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       role="radio"
       :aria-checked="option.value === props.period"
       :disabled="option.disabled"
-      :tabindex="option.value === props.period ? 0 : -1"
+      :tabindex="tabIndex(option)"
       @click="props.setPeriod(option.value)"
       @keydown="onKeydown($event, index)"
     >

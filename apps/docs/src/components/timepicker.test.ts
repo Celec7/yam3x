@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import TimePeriodToggle from '../../../../registry/components/time-picker/time-period-toggle.vue'
 import {
   formatTimeValue,
   getHourDialItems,
@@ -52,5 +54,23 @@ describe('time picker utilities', () => {
     expect(getTickDialItems().map((item) => item.value)).toEqual([
       0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55,
     ])
+  })
+
+  it('keeps an enabled period in the radiogroup tab order when the selected period is disabled', () => {
+    const wrapper = mount(TimePeriodToggle, {
+      props: {
+        period: 'AM',
+        label: 'AM or PM',
+        options: [
+          { value: 'AM', label: 'AM', disabled: true },
+          { value: 'PM', label: 'PM' },
+        ],
+        setPeriod: () => {},
+      },
+    })
+    const buttons = wrapper.findAll('[role="radio"]')
+    expect(buttons[0]!.attributes('tabindex')).toBe('-1')
+    expect(buttons[1]!.attributes('tabindex')).toBe('0')
+    wrapper.unmount()
   })
 })
