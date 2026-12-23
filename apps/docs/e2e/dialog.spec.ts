@@ -376,6 +376,12 @@ test('dialog stacks confirming actions above dismissive actions at narrow 200% t
     .getByRole('button', { name: 'Continue', exact: true })
     .boundingBox())!
   expect(continueBox.y).toBeLessThan(cancelBox.y)
+
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '100%'
+  })
+  await page.setViewportSize({ width: 900, height: 640 })
+  await expect(actions).not.toHaveClass(/yam3x-dialog__actions--stacked/)
 })
 
 test('dialog plays observable enter and exit transitions', async ({ page }) => {

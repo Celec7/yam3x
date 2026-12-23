@@ -188,10 +188,12 @@ function syncActionStacking(): void {
     actionsStacked.value = false
     return
   }
-  const firstTop = items[0]!.getBoundingClientRect().top
-  actionsStacked.value = items.some(
-    (item) => Math.abs(item.getBoundingClientRect().top - firstTop) > 1,
-  )
+  const gap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0
+  const required = items.reduce(
+    (width, item) => width + item.getBoundingClientRect().width,
+    0,
+  ) + gap * (items.length - 1)
+  actionsStacked.value = required > actions.clientWidth + 1
 }
 function observeActions(): void {
   actionObserver?.disconnect()
