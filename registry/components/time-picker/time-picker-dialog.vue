@@ -112,8 +112,7 @@ function setOpen(next: boolean): void {
   emit('update:open', next)
 }
 
-async function openPicker(): Promise<void> {
-  if (props.disabled) return
+async function prepareOpen(): Promise<void> {
   const now = new Date()
   draft.value = value.value
     ? { ...value.value }
@@ -123,8 +122,8 @@ async function openPicker(): Promise<void> {
   controlVersion.value += 1
   dockedAvailableHeight.value = 0
   dockedDialRequiredHeight.value = 0
-  setOpen(true)
   await nextTick()
+  if (!opened.value) return
   if (props.presentation === 'docked') void updateDockedPosition()
   const initialFocus =
     currentMode.value === 'input' || useInputOnly.value
@@ -139,6 +138,17 @@ async function openPicker(): Promise<void> {
     surface.value
       ?.querySelector<HTMLElement>('.yam3x-time-picker__dial-item:not(:disabled)')
       ?.focus()
+}
+
+function openPicker(): void {
+  if (props.disabled) return
+  if (props.open === undefined) {
+    if (opened.value) return
+    opened.value = true
+    void prepareOpen()
+  } else {
+    emit('update:open', true)
+  }
 }
 
 function closePicker(): void {
@@ -254,7 +264,14 @@ function dismissDockedOutside(event: PointerEvent): void {
 watch(
   () => props.open,
   (next) => {
-    if (next !== undefined) opened.value = next
+    if (next === undefined) return
+    if (next) {
+      if (opened.value) return
+      opened.value = true
+      void prepareOpen()
+    } else {
+      opened.value = false
+    }
   },
   { immediate: true },
 )
@@ -301,29 +318,33 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', dismissDockedOutside, true)
   document.removeEventListener('keydown', onDocumentKeydown)
 })
-watch([opened, () => props.presentation], ([isOpen, presentation]) => {
-  const shouldLockScroll = Boolean(isOpen && presentation === 'modal')
-  if (shouldLockScroll) {
-    releasePageScrollLock ??= acquirePageScrollLock('yam3x-time-picker-scroll-lock')
-  } else {
-    releasePageScrollLock?.()
-    releasePageScrollLock = undefined
-  }
-  surfaceObserver?.disconnect()
-  stopPositionUpdate?.()
-  document.removeEventListener('pointerdown', dismissDockedOutside, true)
-  document.removeEventListener('keydown', onDocumentKeydown)
-  window.removeEventListener('resize', updateDockedViewport)
-  window.removeEventListener('resize', updateModalViewport)
-  if (isOpen) document.addEventListener('keydown', onDocumentKeydown)
-  if (isOpen && presentation === 'docked') {
-    document.addEventListener('pointerdown', dismissDockedOutside, true)
-    window.addEventListener('resize', updateDockedViewport)
-  } else if (isOpen && presentation === 'modal' && typeof ResizeObserver === 'undefined') {
-    window.addEventListener('resize', updateModalViewport)
-  }
-  if (isOpen) void nextTick(observeSurface)
-})
+watch(
+  [opened, () => props.presentation],
+  ([isOpen, presentation]) => {
+    const shouldLockScroll = Boolean(isOpen && presentation === 'modal')
+    if (shouldLockScroll) {
+      releasePageScrollLock ??= acquirePageScrollLock('yam3x-time-picker-scroll-lock')
+    } else {
+      releasePageScrollLock?.()
+      releasePageScrollLock = undefined
+    }
+    surfaceObserver?.disconnect()
+    stopPositionUpdate?.()
+    document.removeEventListener('pointerdown', dismissDockedOutside, true)
+    document.removeEventListener('keydown', onDocumentKeydown)
+    window.removeEventListener('resize', updateDockedViewport)
+    window.removeEventListener('resize', updateModalViewport)
+    if (isOpen) document.addEventListener('keydown', onDocumentKeydown)
+    if (isOpen && presentation === 'docked') {
+      document.addEventListener('pointerdown', dismissDockedOutside, true)
+      window.addEventListener('resize', updateDockedViewport)
+    } else if (isOpen && presentation === 'modal' && typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateModalViewport)
+    }
+    if (isOpen) void nextTick(observeSurface)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
